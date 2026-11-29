@@ -25,6 +25,9 @@ class PublicPulseEngineClient implements PublicPulseEngineClientInterface
     }
     public function tweets(string $engineJobId, array $filters = []): array
     {
+        // /tweets only serves X posts and does not accept a source filter.
+        unset($filters['source']);
+
         return $this->request()->get('/pulse/jobs/'.urlencode($engineJobId).'/tweets', $filters)->throw()->json();
     }
 
