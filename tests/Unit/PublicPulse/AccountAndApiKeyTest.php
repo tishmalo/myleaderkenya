@@ -33,4 +33,18 @@ class AccountAndApiKeyTest extends TestCase
         $accounts=(new PublicPulseAccountService($repo))->engineAccounts();
         $this->assertSame([['id'=>7,'username'=>'pulse_x','auth_token'=>'token','ct0'=>'csrf']],$accounts);
     }
+    public function test_cookie_values_keep_only_the_value_so_the_scraper_accepts_them(): void
+    {
+        $pasted = new PublicPulseSourceAccount(['provider'=>'x_twscrape','label'=>'Pasted','username'=>'Jonadanmutinda','encrypted_session_payload'=>json_encode(['cookies'=>[['name'=>'auth_token','value'=>'"ca134b24"'],['name'=>'ct0','value'=>'06b1f34f; twid=u%3D1691118469918429184']]])]);
+        $pasted->id=4;
+        $flat = new PublicPulseSourceAccount(['provider'=>'x_twscrape','label'=>'Flat','username'=>'cloud45wastaken','encrypted_session_payload'=>json_encode(['auth_token'=>'9231571e','ct0'=>'cf17ec01;twid=u%3D1'])]);
+        $flat->id=1;
+        $repo = $this->createMock(PublicPulseSourceAccountRepositoryInterface::class);
+        $repo->expects($this->once())->method('activeForProvider')->with('x_twscrape',10)->willReturn(new Collection([$pasted,$flat]));
+        $accounts=(new PublicPulseAccountService($repo))->engineAccounts();
+        $this->assertSame([
+            ['id'=>4,'username'=>'Jonadanmutinda','auth_token'=>'ca134b24','ct0'=>'06b1f34f'],
+            ['id'=>1,'username'=>'cloud45wastaken','auth_token'=>'9231571e','ct0'=>'cf17ec01'],
+        ],$accounts);
+    }
 }
