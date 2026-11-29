@@ -30,7 +30,9 @@ class PublicPulseSourceAccountRepository implements PublicPulseSourceAccountRepo
 
     public function create(array $data): PublicPulseSourceAccount
     {
-        return PublicPulseSourceAccount::create($data);
+        // Refresh so the column defaults (failure counters) exist in memory
+        // before the first health check updates the row.
+        return PublicPulseSourceAccount::create($data)->refresh();
     }
 
     public function update(PublicPulseSourceAccount $account, array $data): PublicPulseSourceAccount
@@ -74,8 +76,10 @@ class PublicPulseSourceAccountRepository implements PublicPulseSourceAccountRepo
     {
         $status = $result['status'] ?? PublicPulseSourceAccount::STATUS_UNKNOWN_ERROR;
         $isHealthy = $status === PublicPulseSourceAccount::STATUS_HEALTHY;
-        $failureCount = $isHealthy ? $account->failure_count : $account->failure_count + 1;
-        $consecutiveFailureCount = $isHealthy ? 0 : $account->consecutive_failure_count + 1;
+        $previousFailures = (int) $account->failure_count;
+        $previousConsecutiveFailures = (int) $account->consecutive_failure_count;
+        $failureCount = $isHealthy ? $previousFailures : $previousFailures + 1;
+        $consecutiveFailureCount = $isHealthy ? 0 : $previousConsecutiveFailures + 1;
 
         $account->forceFill([
             'status' => $status,
@@ -103,8 +107,8 @@ class PublicPulseSourceAccountRepository implements PublicPulseSourceAccountRepo
         $account->forceFill([
             'status' => $status,
             'last_health_check_at' => now(),
-            'failure_count' => $account->failure_count + 1,
-            'consecutive_failure_count' => $account->consecutive_failure_count + 1,
+            'failure_count' => (int) $account->failure_count + 1,
+            'consecutive_failure_count' => (int) $account->consecutive_failure_count + 1,
             'last_error_code' => 'pulse_engine_report',
             'last_error_message' => str($reason)->limit(2000),
             'cooldown_until' => $cooldownUntil,
