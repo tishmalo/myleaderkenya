@@ -21,6 +21,7 @@ class PublicPulseSourceAccountController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->only(['provider', 'status', 'search']);
+        $filters['include_removed'] = $request->boolean('include_removed');
         $accounts = $this->accounts->paginate($filters);
 
         return view('public-pulse.x-sessions', compact('accounts', 'filters'));

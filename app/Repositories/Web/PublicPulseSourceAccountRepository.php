@@ -12,6 +12,7 @@ class PublicPulseSourceAccountRepository implements PublicPulseSourceAccountRepo
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator
     {
         return PublicPulseSourceAccount::query()
+            ->when(! ($filters['include_removed'] ?? false), fn ($query) => $query->whereNull('replaced_at'))
             ->when($filters['provider'] ?? null, fn ($query, $provider) => $query->where('provider', $provider))
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['search'] ?? null, function ($query, $search): void {
