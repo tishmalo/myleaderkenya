@@ -401,6 +401,37 @@ class Candidate extends Model implements AuditableContract
     }
 
     /**
+     * Match a typed name against the profile name regardless of word order,
+     * so "Jonathan Kilonzo" also finds "Jonathan Mutinda Kilonzo" and
+     * "ruto william" finds "ruto samoei william".
+     *
+     * Every word must appear in one of the searched columns, but the words can
+     * appear in any order and with other names in between.
+     *
+     * @param  array<int, string>  $extraColumns
+     */
+    public function scopeMatchingName($query, ?string $term, array $extraColumns = [])
+    {
+        $columns = array_merge(['name', 'nick_name'], $extraColumns);
+        $term = str_replace(['%', '_'], '', (string) $term);
+        $tokens = array_slice(
+            preg_split('/\s+/', trim($term), -1, PREG_SPLIT_NO_EMPTY) ?: [],
+            0,
+            6,
+        );
+
+        foreach ($tokens as $token) {
+            $query->where(function ($inner) use ($token, $columns): void {
+                foreach ($columns as $column) {
+                    $inner->orWhere($column, 'like', "%{$token}%");
+                }
+            });
+        }
+
+        return $query;
+    }
+
+    /**
      * Registered aspirants first, bulk imported profiles last, so an import
      * never pushes real aspirants down a public listing.
      */

@@ -66,11 +66,7 @@ class AspirantRegistrationController extends Controller
 
 
         $candidates = $this->publicCandidateQuery()
-
-            ->where(function ($query) use ($term): void {
-                $query->where('name', 'like', "%{$term}%")
-                    ->orWhere('nick_name', 'like', "%{$term}%");
-            })
+            ->matchingName($term)
             ->orderBy('name')
             ->limit(12)
             ->get()

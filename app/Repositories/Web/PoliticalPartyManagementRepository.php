@@ -121,11 +121,7 @@ class PoliticalPartyManagementRepository implements PoliticalPartyManagementRepo
         return Candidate::with('position')
             ->where('political_party_id', $party->id)
             ->where('approval_status', 'approved')
-            ->where(function ($candidateQuery) use ($query): void {
-                $candidateQuery
-                    ->where('name', 'like', "%{$query}%")
-                    ->orWhere('nick_name', 'like', "%{$query}%");
-            })
+            ->matchingName($query)
             ->orderBy('name')
             ->limit($limit)
             ->get();
@@ -142,11 +138,7 @@ class PoliticalPartyManagementRepository implements PoliticalPartyManagementRepo
                     ->whereNull('political_party_id')
                     ->orWhere('political_party_id', '!=', $party->id);
             })
-            ->where(function ($candidateQuery) use ($query): void {
-                $candidateQuery
-                    ->where('name', 'like', "%{$query}%")
-                    ->orWhere('nick_name', 'like', "%{$query}%");
-            })
+            ->matchingName($query)
             ->orderBy('name')
             ->limit($limit)
             ->get();

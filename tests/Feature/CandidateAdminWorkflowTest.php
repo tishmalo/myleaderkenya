@@ -72,6 +72,34 @@ class CandidateAdminWorkflowTest extends TestCase
             ->assertJsonPath('results.0.text', 'Jane Doe (JD)');
     }
 
+    public function test_the_name_filter_matches_words_in_any_order(): void
+    {
+        $this->candidate(['name' => 'ruto samoei william']);
+        $this->candidate(['name' => 'Mercy Wanjiku']);
+
+        foreach (['ruto william', 'william ruto'] as $term) {
+            $this->actingAs($this->admin())
+                ->get(route('candidates.index', ['candidate' => $term]))
+                ->assertOk()
+                ->assertSee('ruto samoei william')
+                ->assertDontSee('Mercy Wanjiku');
+        }
+    }
+
+    public function test_the_search_endpoint_matches_words_in_any_order(): void
+    {
+        $kilonzo = $this->candidate(['name' => 'Jonathan Mutinda Kilonzo']);
+        $this->candidate(['name' => 'Mercy Wanjiku']);
+
+        foreach (['Kilonzo Jonathan', 'Jonathan Kilonzo'] as $term) {
+            $this->actingAs($this->admin())
+                ->getJson(route('candidates.search', ['q' => $term]))
+                ->assertOk()
+                ->assertJsonPath('results.0.id', $kilonzo->id)
+                ->assertJsonCount(1, 'results');
+        }
+    }
+
     public function test_the_search_endpoint_returns_everything_for_an_empty_term(): void
     {
         $this->candidate(['name' => 'Jane Doe']);

@@ -48,11 +48,7 @@ class CandidateRepository implements CandidateRepositoryInterface
     private function applyFilters(Builder $query, array $filters): Builder
     {
         if (! empty($filters['candidate'])) {
-            $candidate = $filters['candidate'];
-            $query->where(function ($query) use ($candidate) {
-                $query->where('name', 'like', "%{$candidate}%")
-                    ->orWhere('nick_name', 'like', "%{$candidate}%");
-            });
+            $query->matchingName($filters['candidate']);
         }
 
         if (! empty($filters['import_filter']) && Schema::hasColumn('candidates', 'is_imported')) {
@@ -233,10 +229,7 @@ class CandidateRepository implements CandidateRepositoryInterface
             ->when($county = $filters['county'] ?? null, fn ($query) => $query->where('county', $county))
             ->when($constituency = $filters['constituency'] ?? null, fn ($query) => $query->where('constituency', $constituency))
             ->when($ward = $filters['ward'] ?? null, fn ($query) => $query->where('ward', $ward))
-            ->when($search = $filters['search'] ?? null, function ($query) use ($search): void {
-                $query->where(fn ($inner) => $inner->where('name', 'like', "%{$search}%")
-                    ->orWhere('nick_name', 'like', "%{$search}%"));
-            })
+            ->when($search = $filters['search'] ?? null, fn ($query) => $query->matchingName($search))
             ->orderBy('name')
             ->limit($limit);
 
@@ -424,11 +417,7 @@ class CandidateRepository implements CandidateRepositoryInterface
 
         $candidate = $filters['candidate'] ?? $filters['search'] ?? null;
         if (! empty($candidate)) {
-            $query->where(function ($query) use ($candidate) {
-                $query->where('name', 'like', "%{$candidate}%")
-                    ->orWhere('nick_name', 'like', "%{$candidate}%")
-                    ->orWhere('about', 'like', "%{$candidate}%");
-            });
+            $query->matchingName($candidate, ['about']);
         }
 
         if (! empty($filters['country'])) {
@@ -659,12 +648,7 @@ class CandidateRepository implements CandidateRepositoryInterface
     {
         return Candidate::query()
             ->select(['id', 'name', 'nick_name'])
-            ->when($term !== '', function ($query) use ($term): void {
-                $query->where(function ($query) use ($term): void {
-                    $query->where('name', 'like', "%{$term}%")
-                        ->orWhere('nick_name', 'like', "%{$term}%");
-                });
-            })
+            ->when($term !== '', fn ($query) => $query->matchingName($term))
             ->orderBy('name')
             ->limit($limit)
             ->get();
