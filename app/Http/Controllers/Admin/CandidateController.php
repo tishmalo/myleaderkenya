@@ -10,11 +10,13 @@ use App\Http\Requests\Admin\CandidateUpdateRequest;
 use App\Http\Requests\Admin\ImportCandidatesRequest;
 use App\Http\Requests\Admin\UpdateCandidateApprovalRequest;
 use App\Http\Requests\Admin\UpdateCandidateFeaturedRequest;
+use App\Http\Requests\Admin\UpdateCandidatePasswordRequest;
 use App\Http\Requests\Web\PublicAspirantFilterRequest;
 use App\Models\Candidate;
 use App\Models\CandidateTransferRun;
 use App\Models\Constituency;
 use App\Models\County;
+use App\Services\Admin\CandidateAccountPasswordService;
 use App\Services\Admin\CandidateClaimLinkService;
 use App\Services\Admin\CandidateService;
 use App\Services\Admin\CandidateTransferService;
@@ -41,6 +43,7 @@ class CandidateController extends Controller
         private UserLinkService $userLinkService,
         private PublicCountyService $publicCountyService,
         private ViewTracker $viewTracker,
+        private CandidateAccountPasswordService $accountPasswordService,
     ) {}
 
     public function index(CandidateFilterRequest $request): View
@@ -81,7 +84,10 @@ class CandidateController extends Controller
 
     public function edit(Candidate $candidate): View
     {
-        return view('candidates.edit', $this->candidateService->getEditData($candidate));
+        $data = $this->candidateService->getEditData($candidate);
+        $data['linkedUser'] = $this->accountPasswordService->linkedUser($data['candidate']);
+
+        return view('candidates.edit', $data);
     }
 
     public function update(CandidateUpdateRequest $request, Candidate $candidate): RedirectResponse
@@ -127,6 +133,30 @@ class CandidateController extends Controller
         }
 
         return back()->with('success', 'Claim link queued for '.$candidate->email.'.');
+    }
+
+    public function updatePassword(UpdateCandidatePasswordRequest $request, Candidate $candidate): RedirectResponse
+    {
+        $warning = $this->accountPasswordService->changePassword($candidate, (string) $request->validated('password'));
+
+        if ($warning !== null) {
+            return redirect(route('candidates.edit', $candidate).'#account')->with('warning', $warning);
+        }
+
+        return redirect(route('candidates.edit', $candidate).'#account')
+            ->with('success', 'Password changed for '.$candidate->name.'.');
+    }
+
+    public function sendPasswordReset(Candidate $candidate): RedirectResponse
+    {
+        $warning = $this->accountPasswordService->sendResetLink($candidate);
+
+        if ($warning !== null) {
+            return redirect(route('candidates.edit', $candidate).'#account')->with('warning', $warning);
+        }
+
+        return redirect(route('candidates.edit', $candidate).'#account')
+            ->with('success', 'Password reset link sent to the aspirant email address.');
     }
 
     public function destroy(Request $request, Candidate $candidate): RedirectResponse|JsonResponse

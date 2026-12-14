@@ -638,7 +638,7 @@ class CandidateRepository implements CandidateRepositoryInterface
 
     public function loadForEdit(Candidate $candidate): Candidate
     {
-        return $candidate->load(['campaignPriorities.category', 'parliamentMember']);
+        return $candidate->load(['campaignPriorities.category', 'parliamentMember', 'user', 'claimRequests.user']);
     }
 
     /**

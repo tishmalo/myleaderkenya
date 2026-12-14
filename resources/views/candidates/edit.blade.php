@@ -12,6 +12,14 @@
         </div>
     @endif
 
+    @if(session('warning'))
+        <div class="fixed right-5 top-24 z-[10050] flex max-w-md items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-950/95 px-5 py-4 text-amber-100 shadow-2xl backdrop-blur" role="alert" data-candidate-warning-flash>
+            <i class="fas fa-triangle-exclamation mt-0.5 text-amber-400"></i>
+            <span class="flex-1 font-medium">{{ session('warning') }}</span>
+            <button type="button" class="text-amber-300 hover:text-white" aria-label="Dismiss warning message" data-candidate-warning-close><i class="fas fa-xmark"></i></button>
+        </div>
+    @endif
+
     <div class="flex items-center justify-between mb-8">
         <h1 class="text-3xl font-semibold text-white flex items-center gap-3">
             <i class="fas fa-user-edit text-emerald-500"></i>
@@ -40,6 +48,9 @@
                     <button type="button" data-candidate-tab-button="donations" class="candidate-tab-btn px-5 py-3 rounded-t-2xl text-sm font-semibold border border-b-0 border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white">
                         <i class="fas fa-hand-holding-heart mr-2"></i> Donations
                         @if(($donationTotals['paid_count'] ?? 0) > 0)<span class="ml-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-300">{{ $donationTotals['paid_count'] }}</span>@endif
+                    </button>
+                    <button type="button" data-candidate-tab-button="account" class="candidate-tab-btn px-5 py-3 rounded-t-2xl text-sm font-semibold border border-b-0 border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white">
+                        <i class="fas fa-key mr-2"></i> Account &amp; Password
                     </button>
                     @if($candidate->parliamentMember)
                     <button type="button" data-candidate-tab-button="parliament" class="candidate-tab-btn px-5 py-3 rounded-t-2xl text-sm font-semibold border border-b-0 border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white">
@@ -275,7 +286,7 @@
 
             </section>
 
-            <div class="mt-10 flex gap-4">
+            <div class="mt-10 flex gap-4" data-candidate-submit-row>
                 <a href="{{ route('candidates.index') }}" 
                    class="flex-1 py-4 border border-zinc-700 rounded-2xl text-center font-medium hover:bg-zinc-800">
                     Cancel
@@ -286,6 +297,64 @@
                 </button>
             </div>
         </form>
+
+        <section data-candidate-tab-panel="account" class="hidden">
+            <div class="rounded-3xl border border-zinc-800 bg-zinc-950 p-6">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-white"><i class="fas fa-key mr-2 text-emerald-500"></i>Aspirant Login &amp; Password</h2>
+                        <p class="mt-1 text-sm text-zinc-500">Set a new password for this aspirant, or email them a reset link so they choose their own.</p>
+                    </div>
+                    @if($linkedUser)
+                        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-300">
+                            <span class="block text-xs uppercase tracking-wide text-zinc-500">Login account</span>
+                            <strong class="text-white">{{ $linkedUser->name }}</strong>
+                            <span class="block text-xs text-zinc-400">{{ $linkedUser->email ?: 'No email address' }}</span>
+                        </div>
+                    @endif
+                </div>
+
+                @if(! $linkedUser)
+                    <div class="mt-6 rounded-2xl border border-amber-700/60 bg-amber-950/40 px-5 py-4 text-sm text-amber-100">
+                        <i class="fas fa-triangle-exclamation mr-2"></i>
+                        This aspirant has no login account yet. Send a claim link from the Candidates list first. Then you can set a password here.
+                    </div>
+                @else
+                    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+                        <form method="POST" action="{{ route('candidates.password.update', $candidate) }}" class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                            @csrf
+                            <h3 class="text-base font-semibold text-white"><i class="fas fa-lock mr-2 text-emerald-500"></i>Set a new password</h3>
+                            <p class="mt-1 text-sm text-zinc-500">The aspirant can log in with the new password right away.</p>
+                            <div class="mt-4">
+                                <label class="mb-2 block text-sm text-zinc-400" for="candidate_password">New password</label>
+                                <input type="password" id="candidate_password" name="password" required autocomplete="new-password" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
+                                @error('password')<p class="mt-2 text-sm text-red-400">{{ $message }}</p>@enderror
+                            </div>
+                            <div class="mt-4">
+                                <label class="mb-2 block text-sm text-zinc-400" for="candidate_password_confirmation">Confirm new password</label>
+                                <input type="password" id="candidate_password_confirmation" name="password_confirmation" required autocomplete="new-password" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
+                            </div>
+                            <button type="submit" class="mt-5 w-full rounded-2xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700">
+                                <i class="fas fa-check mr-2"></i>Update Password
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('candidates.password.reset', $candidate) }}" class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                            @csrf
+                            <h3 class="text-base font-semibold text-white"><i class="fas fa-envelope mr-2 text-emerald-500"></i>Send a reset link</h3>
+                            <p class="mt-1 text-sm text-zinc-500">We email a one-time link to the aspirant. The link expires after {{ (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60) }} minutes.</p>
+                            <p class="mt-4 rounded-2xl bg-zinc-950 px-4 py-3 text-sm text-zinc-300">
+                                <span class="block text-xs uppercase tracking-wide text-zinc-500">Send to</span>
+                                {{ $linkedUser->email ?: 'No email address on this account' }}
+                            </p>
+                            <button type="submit" @disabled(blank($linkedUser->email)) class="mt-4 w-full rounded-2xl border border-emerald-600 py-3 font-semibold text-emerald-300 hover:bg-emerald-950 disabled:cursor-not-allowed disabled:border-zinc-700 disabled:text-zinc-500">
+                                <i class="fas fa-paper-plane mr-2"></i>Email Reset Link
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </section>
     </div>
 </div>
 @endsection
@@ -306,11 +375,13 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     document.querySelector('[data-candidate-success-close]')?.addEventListener('click', dismissSuccessFlash);
     if (successFlash) window.setTimeout(dismissSuccessFlash, 6000);
+    const warningFlash = document.querySelector('[data-candidate-warning-flash]');
+    document.querySelector('[data-candidate-warning-close]')?.addEventListener('click', () => warningFlash?.remove());
     const requestedTab = (window.location.hash || '').replace('#', '');
     const requestedProfileTab = requestedTab.startsWith('profile-') ? requestedTab.replace('profile-', '') : '';
     const validCandidateTabs = Array.from(tabButtons, (button) => button.dataset.candidateTabButton);
     const validProfileTabs = Array.from(profileTabButtons, (button) => button.dataset.profileTabButton);
-    const defaultCandidateTab = '{{ $errors->hasAny(["sms_enabled", "sms_provider", "sms_base_url", "sms_sender_name", "sms_username", "sms_password"]) ? "tools" : "profile" }}';
+    const defaultCandidateTab = '{{ $errors->hasAny(["password"]) ? "account" : ($errors->hasAny(["sms_enabled", "sms_provider", "sms_base_url", "sms_sender_name", "sms_username", "sms_password"]) ? "tools" : "profile") }}';
     const defaultProfileTab = '{{ $errors->hasAny(["facebook_url", "x_url", "instagram_url", "tiktok_url", "youtube_url", "whatsapp_group_url"]) ? "social" : ($errors->hasAny(["profile_picture", "cover_photo", "campaign_video_url", "campaign_song_url", "campaign_skiza_audio", "campaign_poster"]) ? "media" : ($errors->hasAny(["position_id", "political_party_id", "country", "county", "constituency", "ward"]) ? "political" : ($errors->has('support_contacts.*') ? "support" : "basic"))) }}';
     const initialCandidateTab = requestedProfileTab ? 'profile' : (validCandidateTabs.includes(requestedTab) ? requestedTab : defaultCandidateTab);
     const initialProfileTab = validProfileTabs.includes(requestedProfileTab) ? requestedProfileTab : defaultProfileTab;
@@ -329,6 +400,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         tabPanels.forEach((panel) => {
             panel.classList.toggle('hidden', panel.dataset.candidateTabPanel !== tab);
+        });
+
+        document.querySelectorAll('[data-candidate-submit-row]').forEach((row) => {
+            row.classList.toggle('hidden', tab === 'account');
         });
     }
 

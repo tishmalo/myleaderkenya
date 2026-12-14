@@ -24,6 +24,7 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 ## Changelog
 
 - 2026-12-14: Added a branded 404 page with links back to the main public pages.
+- 2026-12-14: Added an Account & Password tab on the candidate edit page. Admins can set an aspirant password or email a reset link.
 
 ## Learning Laravel
 
