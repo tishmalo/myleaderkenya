@@ -175,6 +175,27 @@ class CandidateController extends Controller
         return $this->renderPublicIndex($filters);
     }
 
+    /**
+     * Readable county listing URL: /aspirants/county/nairobi and
+     * /aspirants/county/nairobi/dagoretti-north.
+     */
+    public function publicCountyArea(Request $request, string $county, ?string $constituency = null): View
+    {
+        $countyName = $this->countyNameForSlug($county);
+        abort_if($countyName === null, 404);
+
+        $filters = ['county' => $countyName];
+
+        if ($constituency !== null) {
+            $filters['constituency'] = $this->constituencyNameForSlug($countyName, $constituency);
+            abort_if($filters['constituency'] === null, 404);
+        }
+
+        $request->merge($filters);
+
+        return $this->renderPublicIndex($filters);
+    }
+
     private function renderPublicIndex(array $filters): View
     {
         $data = $this->candidateService->getPublicIndex($filters, 30);

@@ -64,6 +64,18 @@ final class AspirantUrl
             return route('aspirants.public.area', $params);
         }
 
+        // County-only listings: /aspirants/county/nairobi and
+        // /aspirants/county/nairobi/dagoretti-north.
+        if ($readable && $county !== '') {
+            $params = ['county' => Str::slug($county)];
+
+            if ($constituency !== '') {
+                $params['constituency'] = Str::slug($constituency);
+            }
+
+            return route('aspirants.public.county', $params);
+        }
+
         return route('aspirants.public', array_filter(
             $filters,
             fn ($value): bool => $value !== null && $value !== '' && ! is_array($value),

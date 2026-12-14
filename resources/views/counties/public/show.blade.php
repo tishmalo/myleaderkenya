@@ -57,7 +57,7 @@
                     <div class="county-hero-stat"><span>Pages &amp; links</span><strong>{{ $links->count() }}</strong></div>
                 </div>
                 <div class="county-hero-actions">
-                    <a class="county-hero-action primary" href="{{ route('aspirants.public', ['county' => $county->name]) }}"><i class="fas fa-users"></i> Browse all aspirants</a>
+                    <a class="county-hero-action primary" href="{{ \App\Support\AspirantUrl::for(['county' => $county->name]) }}"><i class="fas fa-users"></i> Browse all aspirants</a>
                     <a class="county-hero-action" href="{{ route('counties.public') }}"><i class="fas fa-arrow-left"></i> All counties</a>
                 </div>
             </div>
@@ -93,7 +93,7 @@
                 </div>
                 <div class="county-constituency-grid">
                     @foreach($constituencies as $constituency)
-                        <a class="county-constituency-card" href="{{ route('aspirants.public', ['county' => $county->name, 'constituency' => $constituency->name]) }}">
+                        <a class="county-constituency-card" href="{{ \App\Support\AspirantUrl::for(['county' => $county->name, 'constituency' => $constituency->name]) }}">
                             <span class="county-constituency-name">{{ $constituency->name }}</span>
                             <span class="county-constituency-meta">{{ $constituency->approved_aspirant_count }} aspirant{{ $constituency->approved_aspirant_count !== 1 ? 's' : '' }}</span>
                         </a>

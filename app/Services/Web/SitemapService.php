@@ -10,8 +10,11 @@ use App\Models\Event;
 use App\Models\NewsArticle;
 use App\Models\PoliticalParty;
 use App\Models\Poll;
+use App\Models\Position;
+use App\Support\AspirantUrl;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
  * Builds the public sitemap.xml (an index plus one file per section, chunked
@@ -26,6 +29,11 @@ class SitemapService
     private const TTL = 86400;
 
     private const PAGE = 500;
+
+    /**
+     * @var array<int, array{loc: string, lastmod: ?string, changefreq: string, priority: string}>|null
+     */
+    private ?array $aspirantListingUrlCache = null;
 
     public function index(): string
     {
@@ -142,6 +150,18 @@ class SitemapService
                             '0.8',
                         ),
                     ),
+                ),
+            ],
+            'locations' => [
+                'changefreq' => 'daily', 'priority' => '0.7',
+                'count' => fn (): int => count($this->aspirantListingUrls()),
+                'lastmod' => fn (): ?string => $this->maxUpdatedAt(
+                    Candidate::query()->where('approval_status', 'approved')
+                ),
+                'urls' => fn (int $chunk): array => array_slice(
+                    $this->aspirantListingUrls(),
+                    ($chunk - 1) * self::CHUNK,
+                    self::CHUNK,
                 ),
             ],
             'aspirants' => [
@@ -274,6 +294,58 @@ class SitemapService
                 ),
             ],
         ];
+    }
+
+    /**
+     * Every readable aspirant listing URL: /aspirants/mp,
+     * /aspirants/mp/nairobi, /aspirants/mp/nairobi/dagoretti-north,
+     * /aspirants/county/nairobi and /aspirants/county/nairobi/dagoretti-north.
+     * Built from the approved profiles, so a listing with no aspirants is not
+     * submitted to search engines.
+     *
+     * @return array<int, array{loc: string, lastmod: ?string, changefreq: string, priority: string}>
+     */
+    private function aspirantListingUrls(): array
+    {
+        if ($this->aspirantListingUrlCache !== null) {
+            return $this->aspirantListingUrlCache;
+        }
+
+        $positions = Position::query()->get(['id', 'name'])->keyBy('id');
+        $paths = [];
+
+        foreach (Candidate::query()->where('approval_status', 'approved')->get(['position_id', 'county', 'constituency']) as $row) {
+            $county = trim((string) $row->county);
+            $constituency = trim((string) $row->constituency);
+            $countySlug = $county === '' ? null : Str::slug($county);
+            $constituencySlug = $constituency === '' ? null : Str::slug($constituency);
+            $positionSlug = AspirantUrl::positionSlug($positions->get($row->position_id)?->name);
+
+            if ($positionSlug !== null) {
+                $paths['/aspirants/'.$positionSlug] = true;
+            }
+
+            if ($countySlug !== null) {
+                $paths['/aspirants/county/'.$countySlug] = true;
+
+                if ($constituencySlug !== null) {
+                    $paths['/aspirants/county/'.$countySlug.'/'.$constituencySlug] = true;
+                }
+            }
+
+            if ($positionSlug !== null && $countySlug !== null) {
+                $paths['/aspirants/'.$positionSlug.'/'.$countySlug] = true;
+
+                if ($constituencySlug !== null) {
+                    $paths['/aspirants/'.$positionSlug.'/'.$countySlug.'/'.$constituencySlug] = true;
+                }
+            }
+        }
+
+        return $this->aspirantListingUrlCache = array_map(
+            fn (string $path): array => $this->url(url($path), null, 'daily', '0.7'),
+            array_keys($paths),
+        );
     }
 
     /**
