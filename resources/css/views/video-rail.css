@@ -36,7 +36,7 @@
 /* Matches the campaign media card on the aspirant page. */
 .rail-video {
     overflow: hidden;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),.09);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(.09 * var(--lt-line, 1)));
     border-radius: 13px;
     background: var(--lt-bg-111111, #111);
 }

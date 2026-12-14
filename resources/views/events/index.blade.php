@@ -26,7 +26,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
     padding: 72px 32px 56px;
     text-align: center;
     overflow: hidden;
-    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.05);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-line, 1)));
 }
 .events-hero::before {
     content: '';
@@ -55,7 +55,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 .events-hero p {
-    font-size: 17px; color: rgba(var(--lt-ink, 245,245,240),0.45);
+    font-size: 17px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1)));
     max-width: 520px; margin: 0 auto;
     position: relative;
 }
@@ -73,7 +73,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 }
 .events-section-title::after {
     content: ''; flex: 1; height: 1px;
-    background: linear-gradient(90deg, rgba(var(--lt-ink, 255,255,255),0.1), transparent);
+    background: linear-gradient(90deg, rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-tint, 1))), transparent);
 }
 
 /* ── GRID & CARDS ── */
@@ -86,7 +86,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 .event-card {
     background: var(--lt-bg-141414, #141414);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.06);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
     border-radius: 24px; overflow: hidden;
     display: flex; flex-direction: column;
     min-height: 380px;
@@ -96,7 +96,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 .event-card:hover {
     border-color: rgba(0, 168, 107, 0.4);
     transform: translateY(-5px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.6 * var(--lt-shadow, 1)));
 }
 
 .event-poster-link { display: block; }
@@ -122,7 +122,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
     border: 1px solid rgba(0, 168, 107, 0.2);
 }
 .event-date {
-    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),0.4);
+    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1)));
     margin-top: 14px; display: flex; align-items: center; gap: 8px;
 }
 
@@ -142,7 +142,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 }
 .event-description {
     font-size: 14px; line-height: 1.6;
-    color: rgba(var(--lt-ink, 245,245,240),0.45);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1)));
     margin-bottom: 20px;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
     overflow: hidden;
@@ -150,11 +150,11 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 .event-meta {
     margin-top: auto;
-    padding-top: 18px; border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.05);
+    padding-top: 18px; border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-line, 1)));
     display: flex; align-items: center; justify-content: space-between;
 }
 .event-location {
-    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),0.5);
+    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     display: flex; align-items: center; gap: 6px;
 }
 .event-price {
@@ -163,8 +163,8 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 .event-card-action {
     display: block; width: 100%; text-align: center;
-    background: rgba(var(--lt-ink, 255,255,255),0.04);
-    border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.06);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.04 * var(--lt-tint, 1)));
+    border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
     padding: 16px; font-size: 14px; font-weight: 600;
     color: var(--green-bright); text-decoration: none;
     transition: all 0.2s;
@@ -182,7 +182,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 }
 .past-event-card {
     background: var(--lt-bg-111111, #111);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.04);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.04 * var(--lt-line, 1)));
     border-radius: 20px; padding: 24px;
 }
 

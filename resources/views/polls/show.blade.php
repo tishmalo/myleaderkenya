@@ -24,7 +24,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: rgba(var(--lt-ink, 245,245,240),0.4);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1)));
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -45,7 +45,7 @@
         margin: 0 0 12px;
     }
     .poll-share-sub {
-        color: rgba(var(--lt-ink, 245,245,240),0.45);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1)));
         font-size: 14px;
         margin: 0;
     }
@@ -56,15 +56,15 @@
         gap: 10px;
         margin-top: 32px;
         padding: 18px 0;
-        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
-        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     }
     .poll-share-label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         margin-right: 6px;
-        color: rgba(var(--lt-ink, 245,245,240),0.6);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.6 * var(--lt-text-k, 1)));
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -87,9 +87,9 @@
         transform: translateY(-1px);
     }
     .poll-share-btn.is-whatsapp  { background: #25D366; color: #fff; }
-    .poll-share-btn.is-x         { background: var(--lt-bg-111111, #111); border: 1px solid rgba(var(--lt-ink, 255,255,255),0.18); }
+    .poll-share-btn.is-x         { background: var(--lt-bg-111111, #111); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.18 * var(--lt-line, 1))); }
     .poll-share-btn.is-facebook  { background: #1877F2; color: #fff; }
-    .poll-share-btn.is-copy      { background: rgba(var(--lt-ink, 255,255,255),0.1); border: 1px solid rgba(var(--lt-ink, 255,255,255),0.15); cursor: pointer; }
+    .poll-share-btn.is-copy      { background: rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-tint, 1))); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.15 * var(--lt-line, 1))); cursor: pointer; }
 
     @media (max-width: 768px) {
         .poll-share-bar { justify-content: flex-start; }
@@ -121,7 +121,7 @@
             <p class="poll-share-sub">
                 {{ $poll['status_line'] }}
                 @if((int) ($poll['views'] ?? 0) > 0)
-                    &middot; <i class="fas fa-eye" aria-hidden="true"></i> {{ number_format((int) $poll['views']) }} views
+                    &middot; <i class="fas fa-eye" aria-hidden="true"></i> {{ number_format((int) $poll['views']) }} impressions
                 @endif
             </p>
         </div>

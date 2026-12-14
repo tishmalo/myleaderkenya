@@ -28,7 +28,7 @@
                 <p class="auth-panel-sub">Kenya's youth voter movement.<br>Register. Vote. Lead.</p>
                 <div class="auth-panel-flags">
                     <div class="auth-flag-bar" style="background:var(--kenya-green)"></div>
-                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(var(--lt-ink, 255,255,255),0.1)"></div>
+                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)))"></div>
                     <div class="auth-flag-bar" style="background:var(--kenya-red)"></div>
                 </div>
             </div>
@@ -230,7 +230,7 @@
         <div class="hero-card">
             <div class="hero-card-header">
                 <div class="hc-dot" style="background:var(--kenya-red)"></div>
-                <div class="hc-dot" style="background:rgba(var(--lt-ink, 255,255,255),0.15)"></div>
+                <div class="hc-dot" style="background:rgba(var(--lt-ink, 255,255,255),calc(0.15 * var(--lt-tint, 1)))"></div>
                 <div class="hc-dot" style="background:var(--kenya-green)"></div>
             </div>
             <div class="hero-card-banner">

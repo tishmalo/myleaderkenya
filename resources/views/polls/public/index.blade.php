@@ -70,7 +70,7 @@
 .polls-public-hero .section-sub { font-size: 15px; margin-top: 8px; }
 .polls-public-shell .poll-section { padding-top: 34px; }
 .polls-public-empty { padding: clamp(30px,6vw,60px) 0 clamp(60px,10vw,110px); }
-.empty-card { border:1px solid rgba(var(--lt-ink, 255,255,255),0.08); border-radius:16px; background:radial-gradient(1200px 400px at 50% 0, rgba(5,150,105,0.18), transparent); padding: clamp(28px,6vw,56px); text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; }
+.empty-card { border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1))); border-radius:16px; background:radial-gradient(1200px 400px at 50% 0, rgba(5,150,105,0.18), transparent); padding: clamp(28px,6vw,56px); text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; }
 .empty-title { margin:0; font-size:clamp(24px,4vw,36px); font-weight:800; }
 .empty-text { margin:0; color:var(--lt-fg-a1a1aa, #a1a1aa); max-width:520px; }
 </style>

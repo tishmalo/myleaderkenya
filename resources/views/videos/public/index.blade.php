@@ -126,7 +126,7 @@
                     </ul>
                 </div>
             @empty
-                <p style="font-size:13px;color:rgba(var(--lt-ink, 245,245,240),0.5)">No published videos yet.</p>
+                <p style="font-size:13px;color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)))">No published videos yet.</p>
             @endforelse
         </aside>
     </div>

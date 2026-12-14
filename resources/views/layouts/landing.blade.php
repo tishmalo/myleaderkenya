@@ -135,7 +135,7 @@
     width: 56px !important;
     height: 56px !important;
     cursor: pointer !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,calc(0.3 * var(--lt-shadow, 1))) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -158,7 +158,7 @@
     height: 520px !important;
     border-radius: 12px !important;
     overflow: hidden !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,calc(0.25 * var(--lt-shadow, 1))) !important;
     background: #fff !important;
   }
  
@@ -203,7 +203,7 @@
     width: 56px !important;
     height: 56px !important;
     cursor: pointer !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,calc(0.3 * var(--lt-shadow, 1))) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;

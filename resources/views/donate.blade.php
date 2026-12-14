@@ -35,7 +35,7 @@
     /* NAV */
     nav.main-nav {
         background: rgba(var(--lt-paper, 10,10,10),0.97);
-        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
         backdrop-filter: blur(16px);
         position: sticky; top: 0px; z-index: 100;
     }
@@ -53,7 +53,7 @@
 
     .nav-links { display: flex; gap: 36px; }
     .nav-links a {
-        font-size: 13px; font-weight: 600; color: rgba(var(--lt-ink, 255,255,255),0.55);
+        font-size: 13px; font-weight: 600; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.55 * var(--lt-text-k, 1)));
         text-decoration: none; letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--kenya-white); }
@@ -61,7 +61,7 @@
     .nav-cta { display: flex; gap: 12px; align-items: center; }
     .btn-ghost {
         padding: 9px 20px; font-size: 13px; font-weight: 600;
-        color: rgba(var(--lt-ink, 255,255,255),0.5); letter-spacing: 1px; text-transform: uppercase;
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1))); letter-spacing: 1px; text-transform: uppercase;
         background: none; border: none; cursor: pointer; text-decoration: none;
         transition: color 0.2s;
     }
@@ -76,12 +76,12 @@
     .btn-primary:hover { background: #d00; transform: translateY(-1px); }
 
     /* FOOTER */
-    footer { border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.06); background: var(--lt-bg-080808, #080808); padding: 52px 32px; text-align: center; }
-    .footer-logo  { font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; color: rgba(var(--lt-ink, 255,255,255),0.2); margin-bottom: 20px; }
-    .footer-copy  { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),0.2); }
+    footer { border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1))); background: var(--lt-bg-080808, #080808); padding: 52px 32px; text-align: center; }
+    .footer-logo  { font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.2 * var(--lt-text-k, 1))); margin-bottom: 20px; }
+    .footer-copy  { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.2 * var(--lt-text-k, 1))); }
     .footer-links { display: flex; justify-content: center; gap: 32px; margin-top: 16px; }
-    .footer-links a { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),0.25); text-decoration: none; transition: color 0.2s; }
-    .footer-links a:hover { color: rgba(var(--lt-ink, 255,255,255),0.6); }
+    .footer-links a { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.25 * var(--lt-text-k, 1))); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.6 * var(--lt-text-k, 1))); }
 
     /* DONATE SECTION */
     .donate-container {
@@ -103,7 +103,7 @@
 
     .donate-card {
         background: rgba(22,22,22,0.92);
-        border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
         border-radius: 20px;
         padding: 40px;
         backdrop-filter: blur(12px);
@@ -132,7 +132,7 @@
     .donate-why-text {
         font-size: 17px;
         line-height: 1.7;
-        color: rgba(var(--lt-ink, 245,245,240),0.8);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.8 * var(--lt-text-k, 1)));
         margin-bottom: 30px;
     }
 
@@ -154,7 +154,7 @@
 
     .whatsapp-text {
         font-size: 15px;
-        color: rgba(var(--lt-ink, 245,245,240),0.9);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.9 * var(--lt-text-k, 1)));
     }
 
     .whatsapp-link {
@@ -168,7 +168,7 @@
     }
 
     .payment-options {
-        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
         padding-top: 40px;
     }
 
@@ -188,7 +188,7 @@
 
     .payment-method {
         background: var(--lt-bg-0f0f0f, #0f0f0f);
-        border: 1px solid rgba(var(--lt-ink, 255,255,255),0.05);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-line, 1)));
         border-radius: 12px;
         padding: 24px;
         text-align: center;
@@ -203,7 +203,7 @@
     .payment-icon {
         font-size: 40px;
         margin-bottom: 16px;
-        color: rgba(var(--lt-ink, 245,245,240),0.5);
+        color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     }
 
     .payment-method-name {
@@ -321,7 +321,7 @@
                         </div>
                     @endforelse
                 </div>
-                <p style="text-align:center; font-size:12px; color:rgba(var(--lt-ink, 255,255,255),0.4); margin-top:24px;">
+                <p style="text-align:center; font-size:12px; color:rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1))); margin-top:24px;">
                     Thank you immensely for your support. Together, we can shape the future.
                 </p>
             </div>

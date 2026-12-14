@@ -1,4 +1,4 @@
-<div class="asp-card">
+<a href="{{ route('aspirants.show', $candidate) }}" class="asp-card">
     <div class="asp-card-photo">
         @if($candidate->profile_picture)
             <img src="{{ Storage::url($candidate->profile_picture) }}"
@@ -45,9 +45,9 @@
 
         <div class="asp-card-divider"></div>
 
-        <a href="{{ route('aspirants.show', $candidate) }}" class="asp-card-action">
+        <span class="asp-card-action">
             <span class="asp-card-action-text">View Profile</span>
             <span class="asp-card-action-arrow"><i class="fas fa-arrow-right"></i></span>
-        </a>
+        </span>
     </div>
-</div>
+</a>

@@ -38,7 +38,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 .pp-nav {
         background: rgba(var(--lt-paper, 10,10,10),0.97);
-        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.06);
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
         backdrop-filter: blur(16px);
         position: sticky; top: 5px; z-index: 100;
     }
@@ -66,7 +66,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     .pp-back {
         display: inline-flex; align-items: center; gap: 8px;
         font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
-        color: rgba(var(--lt-ink, 255,255,255),0.35); text-decoration: none;
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1))); text-decoration: none;
         transition: color 0.2s;
     }
     .pp-back:hover { color: var(--green-bright); }
@@ -76,7 +76,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     padding: 22px var(--site-pad) 18px;
     text-align: center;
     overflow: hidden;
-    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.06);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
 }
 .asp-hero::before {
     content: '';
@@ -118,7 +118,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 /* The subheading stays on one line; it is cut with an ellipsis rather than
    wrapping, so the aspirant cards start high on the page. */
 .asp-hero p {
-    font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),0.5);
+    font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     margin: 0 auto;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -131,10 +131,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-filter-form {
     padding: 12px 14px;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.09);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.09 * var(--lt-line, 1)));
     border-radius: 18px;
     background: var(--lt-bg-121212, #121212);
-    box-shadow: 0 18px 50px rgba(0,0,0,0.22);
+    box-shadow: 0 18px 50px rgba(0,0,0,calc(0.22 * var(--lt-shadow, 1)));
 }
 .asp-filter-grid {
     display: grid;
@@ -151,7 +151,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-filter-field label {
     display: block;
     margin: 0 0 4px;
-    color: rgba(var(--lt-ink, 245,245,240),0.5);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -161,7 +161,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     width: 100%;
     height: 40px;
     padding: 0 12px;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 10px;
     outline: none;
     background: var(--lt-bg-1b1b1d, #1b1b1d);
@@ -202,9 +202,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     min-height: 40px;
     padding: 0 16px;
     white-space: nowrap;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.12);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     border-radius: 10px;
-    color: rgba(var(--lt-ink, 245,245,240),0.65);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.65 * var(--lt-text-k, 1)));
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
@@ -219,7 +219,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     gap: 16px;
 }
 .results-count {
-    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),0.35);
+    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1)));
     letter-spacing: 0.5px;
 }
 .results-count strong { color: var(--green-bright); font-weight: 700; }
@@ -267,10 +267,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     width: min(960px, 100%);
     height: min(820px, calc(100vh - 48px));
     overflow: hidden;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.14);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.14 * var(--lt-line, 1)));
     border-radius: 18px;
     background: var(--lt-bg-0a0a0a, #0a0a0a);
-    box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    box-shadow: 0 28px 80px rgba(0,0,0,calc(0.65 * var(--lt-shadow, 1)));
 }
 .aspirant-register-head {
     display: flex;
@@ -279,7 +279,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     gap: 16px;
     min-height: 54px;
     padding: 12px 16px 12px 20px;
-    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     background: var(--lt-bg-111111, #111);
 }
 .aspirant-register-title {
@@ -292,9 +292,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .aspirant-register-close {
     width: 34px;
     height: 34px;
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.12);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(var(--lt-ink, 255,255,255),0.05);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-tint, 1)));
     color: var(--kenya-white);
     cursor: pointer;
 }
@@ -343,9 +343,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     overflow: hidden;
     display: block;
     background: var(--lt-bg-141414, #141414);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     text-decoration: none;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.35 * var(--lt-shadow, 1)));
 }
 .location-card img {
     position: absolute; inset: 0;
@@ -368,13 +368,13 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-size: 24px;
     font-weight: 600;
     line-height: 1;
-    box-shadow: 0 18px 32px rgba(0,0,0,0.18);
+    box-shadow: 0 18px 32px rgba(0,0,0,calc(0.18 * var(--lt-shadow, 1)));
 }
 .location-card-meta {
     position: absolute; left: 24px; bottom: 18px; z-index: 2;
     color: var(--lt-fg-ffffff, #fff);
     background: rgba(var(--lt-paper, 0,0,0),0.5);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.16);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.16 * var(--lt-line, 1)));
     border-radius: 999px;
     padding: 8px 13px;
     font-size: 13px;
@@ -397,7 +397,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .county-navigation-head {
     padding-top: 32px;
     margin-bottom: 24px;
-    border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
 }
 .county-navigation-head h2 {
     margin: 0;
@@ -406,7 +406,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .county-navigation-head p {
     margin: 8px 0 0;
-    color: rgba(var(--lt-ink, 245,245,240),0.5);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
 }
 .county-navigation .location-card-grid {
     max-width: none;
@@ -422,7 +422,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .county-aspirant-section {
     background: rgba(var(--lt-paper, 20,20,20),0.78);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     border-radius: 24px;
     overflow: hidden;
 }
@@ -430,7 +430,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     display: flex; align-items: center; justify-content: space-between;
     gap: 16px;
     padding: 24px 28px;
-    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
 }
 .county-aspirant-title {
     font-family: 'Oswald', sans-serif;
@@ -442,7 +442,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .county-aspirant-meta {
     margin-top: 8px;
-    color: rgba(var(--lt-ink, 245,245,240),0.42);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.42 * var(--lt-text-k, 1)));
     font-size: 13px;
 }
 .county-aspirant-link {
@@ -471,17 +471,21 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .county-aspirant-section > .asp-pagination { padding: 0 28px 28px; }
 .asp-card {
     background: var(--lt-bg-141414, #141414);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 20px;
     overflow: hidden;
     position: relative;
     transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
     display: flex; flex-direction: column;
 }
+/* The whole card links to the profile. */
+a.asp-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; }
+a.asp-card:focus-visible { outline: 2px solid #00A86B; outline-offset: 3px; }
+
 .asp-card:hover {
     border-color: rgba(0,168,107,0.35);
     transform: translateY(-4px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,168,107,0.15);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.5 * var(--lt-shadow, 1))), 0 0 0 1px rgba(0,168,107,0.15);
 }
 
 /* Photo area */
@@ -504,7 +508,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-photo-placeholder .initials {
     font-family: 'Oswald', sans-serif;
     font-size: 52px; font-weight: 700;
-    color: rgba(var(--lt-ink, 255,255,255),0.12);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.12 * var(--lt-text-k, 1)));
     line-height: 1;
 }
 
@@ -520,12 +524,12 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     position: absolute; top: 14px; left: 14px;
     background: rgba(var(--lt-paper, 0,0,0),0.65);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
     padding: 5px 12px;
     font-size: 11px; font-weight: 700;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(var(--lt-ink, 245,245,240),0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 
 /* County flag tag on photo */
@@ -560,7 +564,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-views {
     display: flex; align-items: center; gap: 6px;
     margin: 0 0 8px;
-    color: rgba(var(--lt-ink, 245,245,240),0.45); font-size: 12px;
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1))); font-size: 12px;
 }
 .asp-card-views i { font-size: 10px; }
 .asp-card-nick {
@@ -569,7 +573,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-card-location {
     display: flex; align-items: center; gap: 6px;
-    font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),0.35);
+    font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1)));
     margin-bottom: 12px;
 }
 .asp-card-location i { font-size: 10px; }
@@ -584,8 +588,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-action {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px;
-    background: rgba(var(--lt-ink, 255,255,255),0.03);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.03 * var(--lt-tint, 1)));
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 10px;
     text-decoration: none;
     transition: background 0.2s, border-color 0.2s;
@@ -599,7 +603,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-family: 'Oswald', sans-serif;
     font-size: 13px; font-weight: 600;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(var(--lt-ink, 245,245,240),0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 .asp-card-action:hover .asp-card-action-text { color: var(--green-bright); }
 .asp-card-action-arrow {
@@ -625,10 +629,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-empty h3 {
     font-family: 'Oswald', sans-serif;
-    font-size: 28px; color: rgba(var(--lt-ink, 245,245,240),0.4);
+    font-size: 28px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1)));
     margin-bottom: 8px;
 }
-.asp-empty p { font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),0.2); }
+.asp-empty p { font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.2 * var(--lt-text-k, 1))); }
 
 /* PAGINATION */
 .asp-pagination {
@@ -643,9 +647,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     display: flex; align-items: center; justify-content: center;
     width: 40px; height: 40px;
     background: var(--lt-bg-161616, #161616);
-    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     border-radius: 10px;
-    color: rgba(var(--lt-ink, 245,245,240),0.5);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     font-size: 14px; text-decoration: none;
     transition: all 0.2s;
 }

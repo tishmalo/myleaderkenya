@@ -147,7 +147,7 @@
     .pages-links-lock { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid rgba(16, 185, 129, .35); background: rgba(16, 185, 129, .1); padding: 6px 11px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--lt-fg-6ee7b7, #6ee7b7); }
     .pages-links-modal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(var(--lt-paper, 0,0,0),.78); }
     .pages-links-modal[hidden] { display: none; }
-    .pages-links-modal-card { width: 100%; max-width: 430px; border: 1px solid var(--lt-bd-27272a, #27272a); border-radius: 22px; background: var(--lt-bg-141416, #141416); padding: 28px 24px; text-align: center; box-shadow: 0 30px 70px rgba(0, 0, 0, .55); }
+    .pages-links-modal-card { width: 100%; max-width: 430px; border: 1px solid var(--lt-bd-27272a, #27272a); border-radius: 22px; background: var(--lt-bg-141416, #141416); padding: 28px 24px; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,calc(.55 * var(--lt-shadow, 1))); }
     .pages-links-modal-icon { display: grid; width: 54px; height: 54px; margin: 0 auto 16px; place-items: center; border-radius: 16px; background: rgba(5, 150, 105, .16); color: var(--lt-fg-34d399, #34d399); font-size: 22px; }
     .pages-links-modal-title { margin: 0 0 10px; font-size: 19px; font-weight: 800; color: var(--lt-fg-ffffff, #fff); }
     .pages-links-modal-copy { margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: var(--lt-fg-a1a1aa, #a1a1aa); }

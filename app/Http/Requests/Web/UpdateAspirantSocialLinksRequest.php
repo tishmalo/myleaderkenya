@@ -19,6 +19,8 @@ class UpdateAspirantSocialLinksRequest extends FormRequest
             'instagram_url' => ['nullable', 'url', 'max:255'],
             'tiktok_url' => ['nullable', 'url', 'max:255'],
             'youtube_url' => ['nullable', 'url', 'max:255'],
+            'linkedin_url' => ['nullable', 'url', 'max:255'],
+            'palscity_url' => ['nullable', 'url', 'max:255'],
             'whatsapp_group_url' => ['nullable', 'url', 'max:255'],
         ];
     }

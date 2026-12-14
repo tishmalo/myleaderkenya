@@ -42,6 +42,8 @@ class AspirantApiPresenter
                 'instagram_url' => $candidate->instagram_url,
                 'tiktok_url' => $candidate->tiktok_url,
                 'youtube_url' => $candidate->youtube_url,
+                'linkedin_url' => $candidate->linkedin_url,
+                'palscity_url' => $candidate->palscity_url,
                 'whatsapp_group_url' => $candidate->whatsapp_group_url,
             ],
             'media' => [

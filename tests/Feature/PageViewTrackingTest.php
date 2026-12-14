@@ -90,7 +90,7 @@ class PageViewTrackingTest extends TestCase
         $this->visitorFrom('10.1.0.1')
             ->get(route('news.public.show', $article->slug))
             ->assertOk()
-            ->assertSee('1 views');
+            ->assertSee('1 impressions');
 
         $this->assertSame(1, $article->fresh()->views);
     }
@@ -106,7 +106,7 @@ class PageViewTrackingTest extends TestCase
             ->assertOk()
             ->assertSee('article-meta-bar')
             ->assertSee('min read')
-            ->assertSee('1 views');
+            ->assertSee('1 impressions');
 
         $this->assertSame(1, $article->fresh()->views);
     }
@@ -183,9 +183,9 @@ class PageViewTrackingTest extends TestCase
         $poll = $this->poll();
         $party = $this->party();
 
-        $this->visitorFrom('10.1.0.9')->get(route('aspirants.show', $aspirant))->assertOk()->assertSee('Profile views');
-        $this->visitorFrom('10.1.0.9')->get(route('poll.show', $poll->slug))->assertOk()->assertSee('1 views');
-        $this->visitorFrom('10.1.0.9')->get(route('parties.show', $party->slug))->assertOk()->assertSee('1 views');
+        $this->visitorFrom('10.1.0.9')->get(route('aspirants.show', $aspirant))->assertOk()->assertSee('Profile impressions');
+        $this->visitorFrom('10.1.0.9')->get(route('poll.show', $poll->slug))->assertOk()->assertSee('1 impressions');
+        $this->visitorFrom('10.1.0.9')->get(route('parties.show', $party->slug))->assertOk()->assertSee('1 impressions');
     }
 
     public function test_the_admin_sees_what_is_popular(): void
