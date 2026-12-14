@@ -2,6 +2,7 @@
 
 namespace App\Services\Web;
 
+use App\Contracts\Repositories\Admin\SettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
 use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
@@ -24,10 +25,60 @@ use Illuminate\Validation\ValidationException;
  */
 class AspirantFundingService
 {
+    public const DEFAULT_SPENDING_NOTICE = 'Kenya\'s election campaign financing rules cap how much an aspirant may spend on a campaign. For aspirants vying for the {position} seat, the spending limit is {limit}.';
+
     public function __construct(
         private AspirantFundingRepositoryInterface $funding,
-        private OneKittyService $onekitty
+        private OneKittyService $onekitty,
+        private SettingRepositoryInterface $settings,
     ) {}
+
+    /**
+     * What the admin has chosen to show on the public support page.
+     *
+     * @return array{show_charges: bool, show_spending_limit: bool, spending_notice: string}
+     */
+    public function displaySettings(): array
+    {
+        return [
+            'show_charges' => $this->settings->getByKey('funding_show_charges') === '1',
+            'show_spending_limit' => ($this->settings->getByKey('funding_show_spending_limit') ?? '1') === '1',
+            'spending_notice' => filled($notice = $this->settings->getByKey('funding_spending_notice'))
+                ? $notice
+                : self::DEFAULT_SPENDING_NOTICE,
+        ];
+    }
+
+    /**
+     * The campaign spending limit for the candidate's position, with how much
+     * has been raised against it, or null when no limit is set.
+     */
+    public function spendingLimitFor(Candidate $candidate, array $totals, ?array $display = null): ?array
+    {
+        $display ??= $this->displaySettings();
+        $candidate->loadMissing('position');
+        $limit = (float) ($candidate->position?->campaign_spending_limit ?? 0);
+
+        if ($limit <= 0) {
+            return null;
+        }
+
+        $raised = (float) ($totals['raised'] ?? 0);
+        $formatted = 'KES '.number_format($limit, 0);
+
+        return [
+            'limit' => $limit,
+            'position' => $candidate->position->name,
+            'raised' => $raised,
+            'remaining' => max(0, round($limit - $raised, 2)),
+            'percent' => min(100, (int) floor($raised / $limit * 100)),
+            'message' => strtr($display['spending_notice'], [
+                '{position}' => $candidate->position->name,
+                '{limit}' => $formatted,
+                '{aspirant}' => $candidate->name,
+            ]),
+        ];
+    }
 
     // ── Public ──────────────────────────────────────────────────────────
 
@@ -50,8 +101,11 @@ class AspirantFundingService
     {
         $account = $this->accountFor($candidate);
         $totals = $this->funding->candidateTotals($candidate->id);
+        $display = $this->displaySettings();
 
         return [
+            'display' => $display,
+            'spendingLimit' => $display['show_spending_limit'] ? $this->spendingLimitFor($candidate, $totals, $display) : null,
             'candidate' => $candidate,
             'account' => $account,
             'open' => $this->acceptsContributions($candidate),
@@ -408,9 +462,12 @@ class AspirantFundingService
 
     public function dashboardData(Candidate $candidate): array
     {
+        $totals = $this->funding->candidateTotals($candidate->id);
+
         return [
             'account' => $this->accountFor($candidate),
-            'totals' => $this->funding->candidateTotals($candidate->id),
+            'totals' => $totals,
+            'spendingLimit' => $this->spendingLimitFor($candidate, $totals),
             'contributions' => $this->funding->contributionsForCandidate($candidate->id),
             'withdrawals' => $this->funding->withdrawalsForCandidate($candidate->id),
             'usageCategories' => config('funding.usage_categories', []),

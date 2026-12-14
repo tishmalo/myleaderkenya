@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FundingAccountRequest;
 use App\Http\Requests\Admin\FundingChargeRequest;
+use App\Http\Requests\Admin\FundingPageSettingsRequest;
 use App\Http\Requests\Admin\WithdrawalReviewRequest;
 use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
@@ -65,6 +66,18 @@ class FundingController extends Controller
         $withdrawal = $this->funding->reviewWithdrawal($withdrawal->id, $request->user(), $request->validated());
 
         return back()->with('success', 'Withdrawal marked '.$withdrawal->status.'.');
+    }
+
+    public function settings(): View
+    {
+        return view('funding.settings', $this->funding->pageSettings());
+    }
+
+    public function updateSettings(FundingPageSettingsRequest $request): RedirectResponse
+    {
+        $this->funding->updatePageSettings($request->validated());
+
+        return back()->with('success', 'Support page settings saved.');
     }
 
     public function charges(): View

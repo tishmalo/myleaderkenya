@@ -8,55 +8,56 @@
     $badges = ['pending' => 'is-amber', 'approved' => 'is-sky', 'paid' => 'is-green', 'rejected' => 'is-red', 'cancelled' => 'is-grey'];
 @endphp
 <style>
-.fund-layout{display:flex;gap:28px;padding:28px;min-height:100vh;background:#080808;color:#f5f5f0}
+.fund-layout{display:flex;gap:28px;padding:28px;min-height:100vh;background:var(--lt-bg-080808, #080808);color:var(--lt-fg-f5f5f0, #f5f5f0)}
 .fund-main{min-width:0;flex:1;display:grid;gap:22px;align-content:start}
-.fund-kicker{color:#34d399;font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.fund-kicker{color:var(--lt-fg-34d399, #34d399);font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
 .fund-title{margin:7px 0 6px;font:700 36px 'Oswald',sans-serif}
-.fund-muted{color:#a1a1aa;font-size:14px;line-height:1.55}
+.fund-muted{color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:14px;line-height:1.55}
 .fund-alert{border-radius:12px;padding:12px 14px;font-size:14px}
-.fund-alert.ok{background:rgba(16,185,129,.12);color:#a7f3d0}
-.fund-alert.err{background:rgba(239,68,68,.12);color:#fecaca}
-.fund-card{border:1px solid #29292d;border-radius:18px;background:#151517;padding:22px}
+.fund-alert.ok{background:rgba(16,185,129,.12);color:var(--lt-fg-a7f3d0, #a7f3d0)}
+.fund-alert.err{background:rgba(239,68,68,.12);color:var(--lt-fg-fecaca, #fecaca)}
+.fund-card{border:1px solid var(--lt-bd-29292d, #29292d);border-radius:18px;background:var(--lt-bg-151517, #151517);padding:22px}
 .fund-card h2{font:600 20px 'Oswald',sans-serif;margin:0 0 6px}
+.fund-limit-bar{height:10px;margin:12px 0 8px;border-radius:999px;background:rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-tint, 1)));overflow:hidden}.fund-limit-bar span{display:block;height:100%;background:linear-gradient(90deg,#a88a20,#D4AF37)}
 .fund-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.fund-stat{border:1px solid #29292d;border-radius:16px;background:#111113;padding:16px}
-.fund-stat span{display:block;color:#a1a1aa;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.fund-stat{border:1px solid var(--lt-bd-29292d, #29292d);border-radius:16px;background:var(--lt-bg-111113, #111113);padding:16px}
+.fund-stat span{display:block;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .fund-stat strong{display:block;margin-top:6px;font:700 22px 'Oswald',sans-serif}
 .fund-stat.hl{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
-.fund-stat.hl strong{color:#6ee7b7}
+.fund-stat.hl strong{color:var(--lt-fg-6ee7b7, #6ee7b7)}
 .fund-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fund-field{display:grid;gap:6px;font-size:13px;color:#d4d4d8}
+.fund-field{display:grid;gap:6px;font-size:13px;color:var(--lt-fg-d4d4d8, #d4d4d8)}
 .fund-field.full{grid-column:1/-1}
-.fund-field input,.fund-field select,.fund-field textarea{width:100%;border:1px solid #3f3f46;border-radius:12px;background:#0d0d0f;padding:11px 12px;color:#fff;font:inherit}
+.fund-field input,.fund-field select,.fund-field textarea{width:100%;border:1px solid var(--lt-bd-3f3f46, #3f3f46);border-radius:12px;background:var(--lt-bg-0d0d0f, #0d0d0f);padding:11px 12px;color:var(--lt-fg-ffffff, #fff);font:inherit}
 .fund-field textarea{min-height:96px;resize:vertical}
 .fund-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;background:#059669;padding:11px 16px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none}
-.fund-btn.ghost{background:#242427;color:#e4e4e7}
+.fund-btn.ghost{background:var(--lt-bg-242427, #242427);color:var(--lt-fg-e4e4e7, #e4e4e7)}
 .fund-btn.small{padding:7px 11px;font-size:12px}
 .fund-share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.fund-share input{flex:1;min-width:220px;border:1px solid #3f3f46;border-radius:11px;background:#0d0d0f;padding:10px 12px;color:#d4d4d8}
+.fund-share input{flex:1;min-width:220px;border:1px solid var(--lt-bd-3f3f46, #3f3f46);border-radius:11px;background:var(--lt-bg-0d0d0f, #0d0d0f);padding:10px 12px;color:var(--lt-fg-d4d4d8, #d4d4d8)}
 .fund-badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.fund-badge.is-amber{background:rgba(245,158,11,.15);color:#fcd34d}.fund-badge.is-sky{background:rgba(14,165,233,.15);color:#7dd3fc}
-.fund-badge.is-green{background:rgba(16,185,129,.15);color:#6ee7b7}.fund-badge.is-red{background:rgba(239,68,68,.15);color:#fca5a5}
-.fund-badge.is-grey{background:#27272a;color:#a1a1aa}
+.fund-badge.is-amber{background:rgba(245,158,11,.15);color:var(--lt-fg-fcd34d, #fcd34d)}.fund-badge.is-sky{background:rgba(14,165,233,.15);color:var(--lt-fg-7dd3fc, #7dd3fc)}
+.fund-badge.is-green{background:rgba(16,185,129,.15);color:var(--lt-fg-6ee7b7, #6ee7b7)}.fund-badge.is-red{background:rgba(239,68,68,.15);color:var(--lt-fg-fca5a5, #fca5a5)}
+.fund-badge.is-grey{background:var(--lt-bg-27272a, #27272a);color:var(--lt-fg-a1a1aa, #a1a1aa)}
 .fund-list{display:grid;gap:12px;margin-top:14px}
-.fund-item{border:1px solid #27272a;border-radius:14px;background:#111113;padding:16px}
+.fund-item{border:1px solid var(--lt-bd-27272a, #27272a);border-radius:14px;background:var(--lt-bg-111113, #111113);padding:16px}
 .fund-item-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
 .fund-item-head strong{font-size:16px}
-.fund-item p{margin:8px 0 0;color:#d4d4d8;font-size:14px;white-space:pre-line}
-.fund-meta{color:#a1a1aa;font-size:12px;margin-top:4px}
+.fund-item p{margin:8px 0 0;color:var(--lt-fg-d4d4d8, #d4d4d8);font-size:14px;white-space:pre-line}
+.fund-meta{color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:12px;margin-top:4px}
 .fund-receipts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.fund-receipts a,.fund-receipts span{border-radius:9px;background:#1f1f23;padding:5px 9px;color:#d4d4d8;font-size:12px;text-decoration:none}
+.fund-receipts a,.fund-receipts span{border-radius:9px;background:var(--lt-bg-1f1f23, #1f1f23);padding:5px 9px;color:var(--lt-fg-d4d4d8, #d4d4d8);font-size:12px;text-decoration:none}
 .fund-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.fund-inline input[type=text]{flex:1;min-width:180px;border:1px solid #3f3f46;border-radius:10px;background:#0d0d0f;padding:8px 10px;color:#fff;font-size:13px}
-.fund-inline input[type=file]{color:#a1a1aa;font-size:12px}
+.fund-inline input[type=text]{flex:1;min-width:180px;border:1px solid var(--lt-bd-3f3f46, #3f3f46);border-radius:10px;background:var(--lt-bg-0d0d0f, #0d0d0f);padding:8px 10px;color:var(--lt-fg-ffffff, #fff);font-size:13px}
+.fund-inline input[type=file]{color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:12px}
 .fund-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
-.fund-table th{color:#a1a1aa;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid #27272a}
-.fund-table td{padding:12px 10px;border-bottom:1px solid #1f1f23;vertical-align:top}
+.fund-table th{color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid var(--lt-bd-27272a, #27272a)}
+.fund-table td{padding:12px 10px;border-bottom:1px solid var(--lt-bd-1f1f23, #1f1f23);vertical-align:top}
 .fund-table .num{text-align:right;white-space:nowrap}
-.fund-note{margin-top:6px;color:#a1a1aa;font-size:13px;font-style:italic}
-.fund-old{margin-top:8px;border-left:3px solid #10b981;padding:10px 14px;background:#101412;color:#d4d4d8}
+.fund-note{margin-top:6px;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:13px;font-style:italic}
+.fund-old{margin-top:8px;border-left:3px solid #10b981;padding:10px 14px;background:var(--lt-bg-101412, #101412);color:var(--lt-fg-d4d4d8, #d4d4d8)}
 .fund-reply-form{display:grid;gap:9px;margin-top:12px}
-.fund-reply-form textarea{min-height:80px;border:1px solid #3f3f46;border-radius:12px;background:#242427;padding:12px;color:#fff}
+.fund-reply-form textarea{min-height:80px;border:1px solid var(--lt-bd-3f3f46, #3f3f46);border-radius:12px;background:var(--lt-bg-242427, #242427);padding:12px;color:var(--lt-fg-ffffff, #fff)}
 .fund-reply-form button{justify-self:start}
 @media(max-width:900px){.fund-layout{display:block;padding:16px}.fund-main{margin-top:22px}.fund-grid{grid-template-columns:1fr}.fund-item-head{display:block}.fund-table{display:block;overflow-x:auto}}
 </style>
@@ -77,7 +78,7 @@
         @unless($open)
             <section class="fund-card">
                 @if($status === 'requested')
-                    <h2><i class="fas fa-hourglass-half" style="color:#fcd34d"></i> Request sent</h2>
+                    <h2><i class="fas fa-hourglass-half" style="color:var(--lt-fg-fcd34d, #fcd34d)"></i> Request sent</h2>
                     <p class="fund-muted">An admin is reviewing your request to receive contributions. You will get an email once it is switched on. You can still edit what supporters will read.</p>
                 @else
                     <h2>Receive contributions from supporters</h2>
@@ -111,6 +112,15 @@
                 <div class="fund-stat"><span>In review</span><strong>{{ $money($totals['in_review']) }}</strong></div>
                 <div class="fund-stat hl"><span>Available</span><strong>{{ $money($totals['available']) }}</strong></div>
             </section>
+
+            @if($spendingLimit)
+                <section class="fund-card" data-spending-limit>
+                    <h2><i class="fas fa-scale-balanced" style="color:var(--gold, #D4AF37)"></i> Campaign spending limit</h2>
+                    <p class="fund-muted">{{ $spendingLimit['message'] }}</p>
+                    <div class="fund-limit-bar"><span style="width: {{ $spendingLimit['percent'] }}%"></span></div>
+                    <p class="fund-muted">{{ $money($spendingLimit['raised']) }} raised of the {{ $money($spendingLimit['limit']) }} limit &middot; {{ $money($spendingLimit['remaining']) }} remaining. Plan your spending to stay within the limit.</p>
+                </section>
+            @endif
 
             <section class="fund-card">
                 <h2>Your support page</h2>
@@ -241,7 +251,7 @@
                         <article class="fund-item">
                             <div class="fund-item-head">
                                 <div><strong>{{ $support->supporter_name }}</strong><div class="fund-meta">{{ $support->paid_at?->format('d M Y, H:i') }}</div></div>
-                                <strong style="color:#6ee7b7">{{ $money($support->aspirant_amount) }}</strong>
+                                <strong style="color:var(--lt-fg-6ee7b7, #6ee7b7)">{{ $money($support->aspirant_amount) }}</strong>
                             </div>
                             <div class="fund-old">{{ $support->message }}</div>
                             @if($support->replied_at)

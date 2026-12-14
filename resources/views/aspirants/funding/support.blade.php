@@ -42,7 +42,7 @@
             @if(! $open)
                 <div class="fs-alert warn">{{ $candidate->name }} is not receiving contributions right now. Please check back later.</div>
             @else
-                <form method="POST" action="{{ route('aspirants.support.store', $candidate) }}" id="fsForm" data-charges='@json($chargeRules)'>
+                <form method="POST" action="{{ route('aspirants.support.store', $candidate) }}" id="fsForm" @if($display['show_charges']) data-charges='@json($chargeRules)' @endif>
                     @csrf
                     <span class="fs-label">Amount (KES)</span>
                     <div class="fs-presets">
@@ -77,7 +77,9 @@
 
                     <label class="fs-check"><input type="checkbox" name="anonymous" value="1" @checked(old('anonymous'))> Hide my name from the public list of supporters</label>
 
-                    <div class="fs-breakdown" id="fsBreakdown" aria-live="polite"></div>
+                    @if($display['show_charges'])
+                        <div class="fs-breakdown" id="fsBreakdown" aria-live="polite"></div>
+                    @endif
 
                     @guest
                         <div class="fs-account">
@@ -117,6 +119,15 @@
                 <div class="fs-figure"><strong>{{ $money($totals['paid_out']) }}</strong><span>Spent</span></div>
             </div>
         </div>
+
+        @if($spendingLimit)
+            <div class="fs-card fs-limit" data-spending-limit>
+                <h2><i class="fas fa-scale-balanced"></i> Campaign spending limit</h2>
+                <p class="fs-muted">{{ $spendingLimit['message'] }}</p>
+                <div class="fs-progress"><span style="width: {{ $spendingLimit['percent'] }}%"></span></div>
+                <div class="fs-small">{{ $money($spendingLimit['raised']) }} raised of the {{ $money($spendingLimit['limit']) }} limit &middot; {{ $money($spendingLimit['remaining']) }} remaining</div>
+            </div>
+        @endif
 
         <div class="fs-card">
             <h2>How the money is used</h2>
@@ -161,12 +172,14 @@
         @endif
 
         <div class="fs-card">
-            <h2>Charges</h2>
+            <h2>{{ $display['show_charges'] ? 'Charges' : 'How withdrawals work' }}</h2>
             <p class="fs-muted">
-                @if($charges->isEmpty())
-                    The full contribution goes to {{ $candidate->name }}.
-                @else
-                    My Leader Kenya keeps {{ $charges->map(fn ($c) => $c->label().' ('.strtolower($c->name).')')->join(', ', ' and ') }} of each contribution to run the platform; the rest goes to {{ $candidate->name }}'s campaign balance.
+                @if($display['show_charges'])
+                    @if($charges->isEmpty())
+                        The full contribution goes to {{ $candidate->name }}.
+                    @else
+                        My Leader Kenya keeps {{ $charges->map(fn ($c) => $c->label().' ('.strtolower($c->name).')')->join(', ', ' and ') }} of each contribution to run the platform; the rest goes to {{ $candidate->name }}'s campaign balance.
+                    @endif
                 @endif
                 Withdrawals are approved by the My Leader Kenya team and must state what they are for.
             </p>
@@ -186,6 +199,7 @@
     var fmt = function (v) { return 'KES ' + v.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
     function render() {
+        if (!out) return;
         var gross = Math.max(0, parseInt(amount.value, 10) || 0);
         var total = 0;
         var rows = charges.map(function (c) {

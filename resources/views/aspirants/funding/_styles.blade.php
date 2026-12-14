@@ -50,6 +50,9 @@ h1, h2, h3 { font-family: 'Oswald', sans-serif; }
 .fs-account button, .fs-account a { color: var(--lt-fg-34d399, #34d399); background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
 .fs-progress { height: 10px; border-radius: 999px; background: rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-tint, 1))); overflow: hidden; margin: 10px 0 6px; }
+.fs-limit { border-color: rgba(212,175,55,.35); }
+.fs-limit h2 i { color: var(--gold, #D4AF37); margin-right: 6px; }
+.fs-limit .fs-progress span { background: linear-gradient(90deg, #a88a20, #D4AF37); }
 .fs-progress span { display: block; height: 100%; background: linear-gradient(90deg, #006600, #00A86B); }
 .fs-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .fs-figure { border-radius: 12px; background: rgba(var(--lt-ink, 255,255,255),calc(0.03 * var(--lt-tint, 1))); padding: 12px; }

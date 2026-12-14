@@ -2,12 +2,14 @@
 
 namespace App\Services\Admin;
 
+use App\Contracts\Repositories\Admin\SettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
 use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
 use App\Models\FundingCharge;
+use App\Models\Position;
 use App\Models\User;
 use App\Notifications\FundingEmailNotification;
 use App\Services\Api\OneKittyService;
@@ -20,7 +22,8 @@ class FundingAdminService
     public function __construct(
         private AspirantFundingRepositoryInterface $funding,
         private AspirantFundingService $aspirantFunding,
-        private OneKittyService $onekitty
+        private OneKittyService $onekitty,
+        private SettingRepositoryInterface $settings,
     ) {}
 
     public function overview(array $filters): array
@@ -196,6 +199,34 @@ class FundingAdminService
                 '{tracking_url}' => route('contributions.track', $contribution->tracking_token),
             ]));
         }
+    }
+
+    /**
+     * Support page display switches, the spending-limit notice and the
+     * campaign spending limit for each position.
+     */
+    public function pageSettings(): array
+    {
+        return [
+            'display' => $this->aspirantFunding->displaySettings(),
+            'defaultNotice' => AspirantFundingService::DEFAULT_SPENDING_NOTICE,
+            'positions' => Position::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'campaign_spending_limit']),
+        ];
+    }
+
+    public function updatePageSettings(array $data): void
+    {
+        DB::transaction(function () use ($data): void {
+            $this->settings->updateOrCreate('funding_show_charges', ! empty($data['show_charges']) ? '1' : '0');
+            $this->settings->updateOrCreate('funding_show_spending_limit', ! empty($data['show_spending_limit']) ? '1' : '0');
+            $this->settings->updateOrCreate('funding_spending_notice', trim((string) ($data['spending_notice'] ?? '')));
+
+            foreach ((array) ($data['limits'] ?? []) as $positionId => $limit) {
+                Position::query()->whereKey((int) $positionId)->update([
+                    'campaign_spending_limit' => filled($limit) ? round((float) $limit, 2) : null,
+                ]);
+            }
+        });
     }
 
     public function charges(): array

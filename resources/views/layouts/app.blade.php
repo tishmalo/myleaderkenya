@@ -13,12 +13,13 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-theme-head />
     @stack('styles')
 
     <style>
         .sidebar-link { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .sidebar-link:hover { background-color: #18181b; transform: translateX(6px); }
-        .sidebar-link.active { background-color: #27272a; border-left: 4px solid rgb(16 185 129); color: white; }
+        .sidebar-link:hover { background-color: var(--lt-bg-18181b, #18181b); transform: translateX(6px); }
+        .sidebar-link.active { background-color: var(--lt-bg-27272a, #27272a); border-left: 4px solid rgb(16 185 129); color: var(--lt-fg-ffffff, white); }
         .sidebar-dropdown-summary { list-style: none; transition: background-color 0.2s ease, color 0.2s ease; }
         .sidebar-dropdown-summary::-webkit-details-marker { display: none; }
         .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
@@ -46,6 +47,10 @@
                 <h2 class="truncate text-xl font-semibold text-white md:text-2xl">@yield('page_title', 'Dashboard Overview')</h2>
             </div>
             <div class="flex shrink-0 items-center gap-3 md:gap-6">
+                <button class="theme-toggle" type="button" onclick="window.mlkToggleTheme()" aria-label="Switch between light and dark theme" title="Switch theme" data-theme-toggle>
+                    <i class="fas fa-sun theme-toggle-dark" aria-hidden="true"></i>
+                    <i class="fas fa-moon theme-toggle-light" aria-hidden="true"></i>
+                </button>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="flex items-center gap-2 text-zinc-400 hover:text-red-400 transition-colors" data-loading-label="Logging out...">

@@ -67,6 +67,7 @@ use App\Http\Controllers\Web\AspirantRegistrationController;
 use App\Http\Controllers\Web\AspirantSmsBalanceRequestController;
 use App\Http\Controllers\Web\AspirantSupportController;
 use App\Http\Controllers\Web\AspirantContributionController;
+use App\Http\Controllers\Web\AccountPasswordController;
 use App\Http\Controllers\Web\ForcedPasswordChangeController;
 use App\Http\Controllers\Web\AspirantTokenController;
 use App\Http\Controllers\Web\AspirantToolActivationRequestController;
@@ -210,6 +211,8 @@ Route::get('/events/payment/callback', [WebEventController::class, 'callback'])-
 Route::middleware('auth')->group(function () {
     Route::get('/my-account/change-password', [ForcedPasswordChangeController::class, 'edit'])->name('account.password.force.edit');
     Route::put('/my-account/change-password', [ForcedPasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('account.password.force.update');
+    Route::get('/my-account/password', [AccountPasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/my-account/password', [AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('account.password.update');
     Route::get('/my-account/profile', [UserProfileController::class, 'edit'])->name('account.profile.edit');
     Route::put('/my-account/profile', [UserProfileController::class, 'update'])->middleware('throttle:10,1')->name('account.profile.update');
     Route::post('/news/{slug}/comments', [WebNewsCommentController::class, 'store'])->middleware('throttle:5,10')->name('news.comments.store');
@@ -243,6 +246,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware('aspirant')->group(function () {
             Route::get('/aspirant/dashboard', AspirantDashboardController::class)->name('aspirant.dashboard');
+            Route::get('/aspirant/password', [AccountPasswordController::class, 'editAspirant'])->name('aspirant.password.edit');
             Route::get('/aspirant/news', [AspirantNewsArticleController::class, 'index'])->name('aspirant.news.index');
             Route::get('/aspirant/news/submit', [AspirantNewsArticleController::class, 'create'])->name('aspirant.news.create');
             Route::get('/aspirant/news/candidates/search', [AspirantNewsArticleController::class, 'searchCandidates'])->middleware('throttle:30,1')->name('aspirant.news.candidates.search');
@@ -428,6 +432,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/admin/funding/contributions/{contribution}/recheck', [FundingController::class, 'recheck'])->middleware('permission:funding.manage')->name('funding.contributions.recheck');
             Route::get('/admin/funding/withdrawals', [FundingController::class, 'withdrawals'])->middleware('permission:funding.view')->name('funding.withdrawals');
             Route::patch('/admin/funding/withdrawals/{withdrawal}', [FundingController::class, 'reviewWithdrawal'])->middleware('permission:funding.withdrawals')->name('funding.withdrawals.review');
+            Route::get('/admin/funding/settings', [FundingController::class, 'settings'])->middleware('permission:funding.charges')->name('funding.settings');
+            Route::put('/admin/funding/settings', [FundingController::class, 'updateSettings'])->middleware('permission:funding.charges')->name('funding.settings.update');
             Route::get('/admin/funding/charges', [FundingController::class, 'charges'])->middleware('permission:funding.charges')->name('funding.charges');
             Route::post('/admin/funding/charges', [FundingController::class, 'storeCharge'])->middleware('permission:funding.charges')->name('funding.charges.store');
             Route::put('/admin/funding/charges/{charge}', [FundingController::class, 'updateCharge'])->middleware('permission:funding.charges')->name('funding.charges.update');

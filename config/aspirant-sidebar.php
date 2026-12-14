@@ -127,5 +127,11 @@ return [
             'route' => 'aspirant.support.index',
             'active' => ['aspirant.support.*'],
         ],
+        [
+            'label' => 'Change Password',
+            'icon' => 'fas fa-key',
+            'route' => 'aspirant.password.edit',
+            'active' => ['aspirant.password.*'],
+        ],
     ],
 ];

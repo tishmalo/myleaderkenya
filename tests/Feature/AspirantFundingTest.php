@@ -127,7 +127,7 @@ class AspirantFundingTest extends TestCase
         $this->assertSame('active', $candidate->fundingAccount()->first()->status);
         auth()->logout();
 
-        $this->get(route('aspirants.support', $candidate))->assertOk()->assertSee('Support Amina Wekesa')->assertSee('Platform fee');
+        $this->get(route('aspirants.support', $candidate))->assertOk()->assertSee('Support Amina Wekesa')->assertDontSee('Platform fee');
         $this->get(route('aspirants.show', $candidate))->assertOk()->assertSee(route('aspirants.support', $candidate), false);
     }
 

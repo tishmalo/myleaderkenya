@@ -4,6 +4,7 @@
         ['route' => 'funding.contributions', 'label' => 'Contributions', 'icon' => 'fa-receipt', 'permission' => 'funding.view'],
         ['route' => 'funding.withdrawals', 'label' => 'Withdrawals', 'icon' => 'fa-money-bill-transfer', 'permission' => 'funding.view'],
         ['route' => 'funding.charges', 'label' => 'Charges & Fees', 'icon' => 'fa-percent', 'permission' => 'funding.charges'],
+        ['route' => 'funding.settings', 'label' => 'Page Settings & Limits', 'icon' => 'fa-sliders', 'permission' => 'funding.charges'],
     ];
 @endphp
 <div class="flex flex-wrap gap-2 mb-6">

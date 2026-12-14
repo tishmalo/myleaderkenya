@@ -21,6 +21,12 @@ return [
             'active' => ['account.profile.*'],
         ],
         [
+            'label' => 'Change Password',
+            'icon' => 'fas fa-key',
+            'route' => 'account.password.edit',
+            'active' => ['account.password.edit'],
+        ],
+        [
             'label' => 'Add Aspirant',
             'icon' => 'fas fa-user-plus',
             'route' => 'aspirants.register',
