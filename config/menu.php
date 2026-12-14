@@ -35,6 +35,11 @@ return [
             'active' => ['news.public', 'news.public.show'],
         ],
         [
+            'label' => 'Videos',
+            'route' => 'videos.public',
+            'active' => ['videos.public', 'videos.public.*'],
+        ],
+        [
             'label' => 'Events',
             'route' => 'events.public',
             'active' => ['events.public', 'events.show'],

@@ -12,6 +12,7 @@ use App\Models\NewsArticle;
 use App\Models\PoliticalParty;
 use App\Models\Poll;
 use App\Models\Position;
+use App\Models\Video;
 use App\Support\AspirantUrl;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -237,6 +238,24 @@ class SitemapService
                             $article->updated_at ?? $article->published_at,
                             'weekly',
                             '0.7',
+                        ),
+                    ),
+                ),
+            ],
+            'videos' => [
+                'changefreq' => 'daily', 'priority' => '0.6',
+                'count' => fn (): int => 1 + Video::query()->published()->count(),
+                'lastmod' => fn (): ?string => $this->maxUpdatedAt(Video::query()->published()),
+                'urls' => fn (int $chunk): array => array_merge(
+                    [$this->url(route('videos.public'), null, 'daily', '0.7')],
+                    $this->chunkModels(
+                        Video::query()->published()->orderBy('id'),
+                        $chunk,
+                        fn (Video $video): array => $this->url(
+                            route('videos.public.show', $video),
+                            $video->updated_at,
+                            'monthly',
+                            '0.6',
                         ),
                     ),
                 ),

@@ -24,6 +24,14 @@
 .page-rail > * { flex-shrink: 0; }
 
 .rail-videos { display: flex; flex-direction: column; gap: 18px; }
+.rail-videos-more {
+    align-self: flex-end;
+    color: #00A86B;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.rail-videos-more:hover { text-decoration: underline; }
 
 /* Matches the campaign media card on the aspirant page. */
 .rail-video {

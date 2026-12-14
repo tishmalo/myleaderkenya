@@ -72,6 +72,7 @@ return [
                     ['label' => 'Frontend Pages', 'route' => 'frontend-pages.index', 'icon' => 'fas fa-file-alt', 'active' => ['frontend-pages.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'SEO Pages', 'route' => 'seo-pages.index', 'icon' => 'fas fa-magnifying-glass-chart', 'active' => ['seo-pages.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'News', 'route' => 'news.index', 'icon' => 'fas fa-newspaper', 'active' => ['news.*'], 'permission' => 'news.view'],
+                    ['label' => 'Videos', 'route' => 'videos.index', 'icon' => 'fas fa-video', 'active' => ['videos.index', 'videos.create', 'videos.edit'], 'permission' => 'videos.view'],
                     ['label' => 'Polls', 'route' => 'polls.index', 'icon' => 'fas fa-chart-simple', 'active' => ['polls.*', 'poll-comments.*'], 'permission' => 'polls.view'],
                     ['label' => 'Events', 'route' => 'events.index', 'icon' => 'fas fa-calendar-alt', 'active' => ['events.*'], 'permission' => 'events.view'],
                     ['label' => 'Pages & Links', 'route' => 'links.index', 'icon' => 'fas fa-link', 'active' => ['links.*'], 'permission' => 'links.view'],

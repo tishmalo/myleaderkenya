@@ -321,6 +321,11 @@ class Candidate extends Model implements AuditableContract
         return $this->belongsTo(PoliticalParty::class);
     }
 
+    public function videos()
+    {
+        return $this->belongsToMany(Video::class)->withTimestamps();
+    }
+
     public function bloc()
     {
         return $this->belongsTo(Bloc::class);

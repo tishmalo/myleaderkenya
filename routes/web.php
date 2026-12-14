@@ -55,6 +55,7 @@ use App\Http\Controllers\Admin\PopularContentController;
 use App\Http\Controllers\Admin\CoordinatorsGuideController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Admin\WardController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Web\AspirantAuditController;
@@ -90,6 +91,7 @@ use App\Http\Controllers\Web\UserEventController;
 use App\Http\Controllers\Web\UserLinkController;
 use App\Http\Controllers\Web\UserNewsArticleController;
 use App\Http\Controllers\Web\UserProfileController;
+use App\Http\Controllers\Web\VideoController as PublicVideoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:web')->group(function () {
@@ -121,6 +123,17 @@ Route::middleware('throttle:web')->group(function () {
 
     Route::get('/news', [NewsArticleController::class, 'publicIndex'])->name('news.public');
     Route::get('/news/{slug}', [NewsArticleController::class, 'publicShow'])->name('news.public.show');
+
+    // Video library: a timeline with readable filter paths.
+    Route::middleware('throttle:public-data')->group(function () {
+        Route::get('/videos', [PublicVideoController::class, 'index'])->name('videos.public');
+        Route::get('/videos/aspirant/{candidate}', [PublicVideoController::class, 'aspirant'])->name('videos.public.aspirant');
+        Route::get('/videos/party/{party}', [PublicVideoController::class, 'party'])->name('videos.public.party');
+        Route::get('/videos/{year}/{month?}', [PublicVideoController::class, 'period'])
+            ->where(['year' => '[0-9]{4}', 'month' => '[0-9]{1,2}'])
+            ->name('videos.public.period');
+        Route::get('/videos/{video}', [PublicVideoController::class, 'show'])->name('videos.public.show');
+    });
 
     Route::get('/polls', [WebPollController::class, 'index'])->middleware('throttle:public-data')->name('polls.public');
     // A poll's stable, shareable URL. The homepage sections are the same
@@ -390,6 +403,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/news/{news}/edit', [NewsArticleController::class, 'edit'])->middleware('permission:news.update')->name('news.edit');
             Route::put('/admin/news/{news}', [NewsArticleController::class, 'update'])->middleware('permission:news.update')->name('news.update');
             Route::delete('/admin/news/{news}', [NewsArticleController::class, 'destroy'])->middleware('permission:news.delete')->name('news.destroy');
+
+            Route::get('/admin/videos', [VideoController::class, 'index'])->middleware('permission:videos.view')->name('videos.index');
+            Route::get('/admin/videos/create', [VideoController::class, 'create'])->middleware('permission:videos.create')->name('videos.create');
+            Route::post('/admin/videos', [VideoController::class, 'store'])->middleware('permission:videos.create')->name('videos.store');
+            Route::get('/admin/videos/{video}/edit', [VideoController::class, 'edit'])->middleware('permission:videos.update')->name('videos.edit');
+            Route::put('/admin/videos/{video}', [VideoController::class, 'update'])->middleware('permission:videos.update')->name('videos.update');
+            Route::delete('/admin/videos/{video}', [VideoController::class, 'destroy'])->middleware('permission:videos.delete')->name('videos.destroy');
 
             Route::get('/news-comments', [NewsCommentController::class, 'index'])->middleware('permission:news-comments.moderate')->name('news-comments.index');
             Route::put('/news-comments/{newsComment}', [NewsCommentController::class, 'update'])->middleware('permission:news-comments.moderate')->name('news-comments.update');
