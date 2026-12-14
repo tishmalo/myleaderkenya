@@ -462,6 +462,17 @@
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .chart-card  { background: var(--lt-bg-161616, #161616); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1))); border-radius: 20px; padding: 32px; }
     .chart-card-title { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 24px; letter-spacing: 0.5px; }
+    /* Light theme: a cream band so the white stat and chart cards stand out,
+       with labels strong enough to read on the tinted cards. */
+    html[data-theme="light"] .analytics-section { background: #ece6d8; }
+    html[data-theme="light"] .chart-card { background: #fdfcf8; border-color: #dcd3bf; box-shadow: 0 1px 2px rgba(29,27,23,.05); }
+    html[data-theme="light"] .stat-card { border-color: #dcd3bf; }
+    html[data-theme="light"] .stat-card.white { background: #fdfcf8; }
+    html[data-theme="light"] .stat-label { color: #3a3731; font-weight: 600; }
+    html[data-theme="light"] .stat-meta,
+    html[data-theme="light"] .live-text { color: #5e5a51; }
+    html[data-theme="light"] .stat-card.green .stat-num,
+    html[data-theme="light"] .stat-meta span { color: #047857; }
     .chart-wrap { height: 340px; }
 
     /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•

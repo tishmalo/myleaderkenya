@@ -16,6 +16,14 @@ window.mlkSetTheme = function (theme) {
     document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
         button.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
     });
+    window.dispatchEvent(new CustomEvent('mlk:themechange', { detail: { theme: theme } }));
+};
+// Colours for canvas charts, which CSS cannot reach.
+window.mlkChartTheme = function () {
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    return light
+        ? { text: '#4a463e', grid: 'rgba(29,27,23,0.08)', axis: 'rgba(29,27,23,0.18)', muted: 'rgba(29,27,23,0.2)', surface: '#fdfcf8' }
+        : { text: 'rgba(245,245,240,0.55)', grid: 'rgba(255,255,255,0.04)', axis: 'rgba(255,255,255,0.06)', muted: 'rgba(245,245,240,0.15)', surface: '#161616' };
 };
 window.mlkToggleTheme = function () {
     window.mlkSetTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
