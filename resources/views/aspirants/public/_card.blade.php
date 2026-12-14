@@ -32,6 +32,13 @@
             <span>{{ $candidate->politicalParty?->abbreviation ?: ($candidate->politicalParty?->name ?: 'Independent') }}</span>
         </div>
 
+        @if((int) ($candidate->views ?? 0) > 0)
+            <div class="asp-card-views">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+                {{ number_format((int) $candidate->views) }} {{ Str::plural('impression', (int) $candidate->views) }}
+            </div>
+        @endif
+
         @if($candidate->nick_name)
             <div class="asp-card-nick">"{{ $candidate->nick_name }}"</div>
         @endif

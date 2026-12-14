@@ -94,6 +94,12 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
     color: var(--green-bright); font-size: 12px; font-weight: 700;
 }
 .asp-card-party i { font-size: 10px; opacity: .8; }
+.asp-card-views {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 8px;
+    color: rgba(245,245,240,0.45); font-size: 12px;
+}
+.asp-card-views i { font-size: 10px; }
 .asp-card-nick {
     font-size: 13px; color: rgba(0,168,107,0.8);
     font-style: italic; margin-bottom: 10px;

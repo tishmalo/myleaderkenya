@@ -409,8 +409,9 @@ class CandidateRepository implements CandidateRepositoryInterface
     {
         $query = Candidate::with('position', 'politicalParty')
             ->where('approval_status', 'approved')
-            // Registered aspirants come first on every public listing; imported
-            // profiles follow, however recently they were created.
+            // The most viewed aspirants lead every public listing. Among equal
+            // impressions, registered aspirants come before imported profiles.
+            ->orderByDesc('views')
             ->registeredFirst();
 
         if (array_key_exists('featured', $filters) && $filters['featured'] !== null) {

@@ -557,6 +557,12 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-location i { font-size: 10px; }
 
 /* Bottom accent line */
+.asp-card-views {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 8px;
+    color: rgba(245,245,240,0.45); font-size: 12px;
+}
+.asp-card-views i { font-size: 10px; }
 .asp-card-divider {
     height: 1px;
     background: linear-gradient(90deg, rgba(0,168,107,0.2), rgba(187,0,0,0.2), transparent);
