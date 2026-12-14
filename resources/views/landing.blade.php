@@ -193,20 +193,13 @@
     </div>
 
     <div class="hero-inner">
-        <div>
+        <div class="hero-copy">
             <h1 class="hero-headline">
                 <span class="line-2 typing-headline" aria-label="2027 Kenya Candidates">
                     <span class="typing-line typing-line-one">2027 Kenya</span>
                     <span class="typing-line typing-line-two">Candidates</span>
                 </span>
             </h1>
-
-            <div class="hero-promo">
-                @include('components.video-rail', [
-                    'videos' => [['id' => 'SNAMMJbnSFo', 'title' => 'My Leader Kenya']],
-                    'railSticky' => false,
-                ])
-            </div>
 
             <p class="hero-sub">
                 Your future. Your voice. Your vote.<br>
@@ -222,8 +215,14 @@
                     <i class="fas fa-bullhorn"></i> Campaign Tools
                 </a>
             </div>
-            <div class="hero-divider">
-                <span class="hero-divider-text">MY LEADER KENYA &bull; 2027 AGENDA &bull; CANDIDATES &bull; KENYA</span>
+        </div>
+
+        <div class="hero-media">
+            <div class="hero-promo">
+                @include('components.video-rail', [
+                    'videos' => [['id' => 'SNAMMJbnSFo', 'title' => 'My Leader Kenya']],
+                    'railSticky' => false,
+                ])
             </div>
         </div>
 
@@ -273,6 +272,10 @@
                     More News <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
+        </div>
+
+        <div class="hero-divider">
+            <span class="hero-divider-text">MY LEADER KENYA &bull; 2027 AGENDA &bull; CANDIDATES &bull; KENYA</span>
         </div>
     </div>
 
