@@ -87,8 +87,21 @@ class User extends Authenticatable implements AuditableContract
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
             'year_of_birth' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // A password the user sets themselves (reset link, profile, forced
+        // change) clears the admin-set flag. Admin code sets the flag in the
+        // same save as the password, so it stays on there.
+        static::saving(function (User $user): void {
+            if ($user->isDirty('password') && ! $user->isDirty('must_change_password')) {
+                $user->must_change_password = false;
+            }
+        });
     }
 
     public function getEmailAttribute($value): ?string

@@ -86,6 +86,33 @@
 
             @include('candidates.partials.support-contacts')
 
+            <div class="mt-8 rounded-2xl border border-zinc-800 bg-zinc-950 p-5" data-account-section>
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input type="hidden" name="create_account" value="0">
+                    <input type="checkbox" name="create_account" value="1" class="mt-1 h-4 w-4 accent-emerald-600" data-account-toggle @checked(old('create_account'))>
+                    <span>
+                        <span class="block font-semibold text-white"><i class="fas fa-key mr-2 text-emerald-500"></i>Create a login account for this aspirant</span>
+                        <span class="block text-sm text-zinc-500">The aspirant logs in with these details and must choose a new password the first time.</span>
+                    </span>
+                </label>
+                <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 {{ old('create_account') ? '' : 'hidden' }}" data-account-fields>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm text-zinc-400 mb-2" for="account_email">Login email</label>
+                        <input type="email" id="account_email" name="account_email" value="{{ old('account_email') }}" placeholder="Leave blank to use the email above" autocomplete="off" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white">
+                        @error('account_email')<p class="mt-2 text-sm text-red-400">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-2" for="account_password">Temporary password</label>
+                        <input type="password" id="account_password" name="account_password" autocomplete="new-password" placeholder="Leave blank to generate one" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white">
+                        @error('account_password')<p class="mt-2 text-sm text-red-400">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-2" for="account_password_confirmation">Confirm temporary password</label>
+                        <input type="password" id="account_password_confirmation" name="account_password_confirmation" autocomplete="new-password" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white">
+                    </div>
+                </div>
+            </div>
+
             <div class="mt-10">
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 py-4 rounded-2xl font-semibold">
                     Save Candidate
@@ -98,6 +125,11 @@
 
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const accountToggle = document.querySelector('[data-account-toggle]');
+    const accountFields = document.querySelector('[data-account-fields]');
+    accountToggle?.addEventListener('change', () => accountFields?.classList.toggle('hidden', !accountToggle.checked));
+});
 const positionSelect = document.getElementById('positionSelect');
 const jurisdictionFields = document.getElementById('jurisdictionFields');
 

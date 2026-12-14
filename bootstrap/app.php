@@ -4,6 +4,7 @@ use App\Http\Middleware\AuditMutatingRequests;
 use App\Http\Middleware\BlockSpamIps;
 use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserIsAspirant;
 use App\Http\Middleware\EnsureUserIsPartyOfficial;
 use App\Http\Middleware\EnsureUserProfileIsComplete;
@@ -40,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(FixApiTokenHeader::class);
         // OneKitty posts payment results server-to-server, without a CSRF token.
         $middleware->validateCsrfTokens(except: ['webhooks/onekitty/*']);
-        $middleware->appendToGroup('web', [PreventStaleCsrfPages::class, BlockSpamIps::class, AuditMutatingRequests::class]);
+        $middleware->appendToGroup('web', [PreventStaleCsrfPages::class, BlockSpamIps::class, AuditMutatingRequests::class, EnsurePasswordIsChanged::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->shouldRenderJsonWhen(function ($request, $e) {

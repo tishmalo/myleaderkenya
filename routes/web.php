@@ -67,6 +67,7 @@ use App\Http\Controllers\Web\AspirantRegistrationController;
 use App\Http\Controllers\Web\AspirantSmsBalanceRequestController;
 use App\Http\Controllers\Web\AspirantSupportController;
 use App\Http\Controllers\Web\AspirantContributionController;
+use App\Http\Controllers\Web\ForcedPasswordChangeController;
 use App\Http\Controllers\Web\AspirantTokenController;
 use App\Http\Controllers\Web\AspirantToolActivationRequestController;
 use App\Http\Controllers\Web\AspirantToolController;
@@ -207,6 +208,8 @@ Route::post('/webhooks/onekitty/contributions', [AspirantContributionController:
 Route::get('/events/payment/callback', [WebEventController::class, 'callback'])->name('events.payment.callback');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/my-account/change-password', [ForcedPasswordChangeController::class, 'edit'])->name('account.password.force.edit');
+    Route::put('/my-account/change-password', [ForcedPasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('account.password.force.update');
     Route::get('/my-account/profile', [UserProfileController::class, 'edit'])->name('account.profile.edit');
     Route::put('/my-account/profile', [UserProfileController::class, 'update'])->middleware('throttle:10,1')->name('account.profile.update');
     Route::post('/news/{slug}/comments', [WebNewsCommentController::class, 'store'])->middleware('throttle:5,10')->name('news.comments.store');
@@ -374,6 +377,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/candidates/{candidate}/featured', [CandidateController::class, 'toggleFeatured'])->middleware('permission:aspirants.update')->name('candidates.featured');
             Route::patch('/candidates/{candidate}/approval', [CandidateController::class, 'updateApproval'])->middleware('permission:aspirants.approve')->name('candidates.approval');
             Route::post('/candidates/{candidate}/claim-link', [CandidateController::class, 'sendClaimLink'])->middleware(['permission:aspirants.update', 'throttle:30,1'])->name('candidates.claim-link');
+            Route::post('/candidates/{candidate}/account', [CandidateController::class, 'storeAccount'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.account.store');
             Route::post('/candidates/{candidate}/password', [CandidateController::class, 'updatePassword'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.password.update');
             Route::post('/candidates/{candidate}/password-reset', [CandidateController::class, 'sendPasswordReset'])->middleware(['permission:aspirants.update', 'throttle:10,1'])->name('candidates.password.reset');
             Route::post('/candidates/{candidate}/login-as/{user}', [AspirantImpersonationController::class, 'start'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.login-as');

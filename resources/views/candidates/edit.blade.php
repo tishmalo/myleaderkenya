@@ -305,22 +305,60 @@
                 <p class="mt-1 text-sm text-zinc-500">
                     @if($linkedUser)
                         Login account: <span class="text-zinc-300">{{ $linkedUser->name }}</span> &bull; {{ $linkedUser->email ?: 'no email address' }}
+                        @if($linkedUser->must_change_password)
+                            <span class="ml-2 inline-flex items-center rounded-full border border-amber-600/60 px-2 py-0.5 text-xs text-amber-300">Must change password at next login</span>
+                        @endif
                     @else
-                        Set a new password for this aspirant, or email them a reset link so they choose their own.
+                        Create a login account for this aspirant. They must choose a new password the first time they log in.
                     @endif
                 </p>
 
-                @if(! $linkedUser)
-                    <div class="mt-6 rounded-2xl border border-amber-700/60 bg-amber-950/40 px-5 py-4 text-sm text-amber-100">
-                        <i class="fas fa-triangle-exclamation mr-2"></i>
-                        This aspirant has no login account yet. Send a claim link from the Candidates list first. Then you can set a password here.
+                @if($credentials = session('account_credentials'))
+                    <div class="mt-6 rounded-2xl border border-emerald-700/60 bg-emerald-950/40 px-5 py-4 text-sm text-emerald-100" data-account-credentials>
+                        <p class="font-semibold"><i class="fas fa-circle-check mr-2"></i>Share these login details with the aspirant</p>
+                        <dl class="mt-3 grid gap-2 sm:grid-cols-[140px_1fr]">
+                            <dt class="text-emerald-300/80">Login page</dt><dd class="break-all">{{ route('login') }}</dd>
+                            <dt class="text-emerald-300/80">Email</dt><dd class="break-all font-mono">{{ $credentials['email'] }}</dd>
+                            <dt class="text-emerald-300/80">Password</dt>
+                            <dd class="font-mono">{{ $credentials['password'] ?? 'The temporary password you entered' }}</dd>
+                        </dl>
+                        @if($credentials['password'] ?? null)
+                            <p class="mt-3 text-xs text-emerald-300/80">This generated password is shown only once. Copy it now.</p>
+                        @endif
                     </div>
+                @endif
+
+                @if(! $linkedUser)
+                    <form method="POST" action="{{ route('candidates.account.store', $candidate) }}" class="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                        @csrf
+                        <h3 class="text-base font-semibold text-white"><i class="fas fa-user-plus mr-2 text-emerald-500"></i>Create login account</h3>
+                        <p class="mt-1 text-sm text-zinc-500">The account gets this aspirant's dashboard. Leave the password blank to generate one.</p>
+                        <div class="mt-4 grid gap-4 md:grid-cols-2">
+                            <div class="md:col-span-2">
+                                <label class="mb-2 block text-sm text-zinc-400" for="account_email">Login email</label>
+                                <input type="email" id="account_email" name="account_email" required value="{{ old('account_email', $candidate->email) }}" autocomplete="off" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
+                                @error('account_email')<p class="mt-2 text-sm text-red-400">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm text-zinc-400" for="account_password">Temporary password</label>
+                                <input type="password" id="account_password" name="account_password" autocomplete="new-password" placeholder="Leave blank to generate one" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
+                                @error('account_password')<p class="mt-2 text-sm text-red-400">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm text-zinc-400" for="account_password_confirmation">Confirm temporary password</label>
+                                <input type="password" id="account_password_confirmation" name="account_password_confirmation" autocomplete="new-password" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-5 w-full rounded-2xl bg-emerald-600 py-3 font-semibold text-white hover:bg-emerald-700">
+                            <i class="fas fa-user-plus mr-2"></i>Create Login Account
+                        </button>
+                    </form>
                 @else
                     <div class="mt-6 grid gap-6 lg:grid-cols-2">
                         <form method="POST" action="{{ route('candidates.password.update', $candidate) }}" class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
                             @csrf
                             <h3 class="text-base font-semibold text-white"><i class="fas fa-lock mr-2 text-emerald-500"></i>Set a new password</h3>
-                            <p class="mt-1 text-sm text-zinc-500">The aspirant can log in with the new password right away.</p>
+                            <p class="mt-1 text-sm text-zinc-500">The aspirant logs in with this password and must then choose a new one.</p>
                             <div class="mt-4">
                                 <label class="mb-2 block text-sm text-zinc-400" for="candidate_password">New password</label>
                                 <input type="password" id="candidate_password" name="password" required autocomplete="new-password" class="w-full rounded-2xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-white">
@@ -373,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const requestedProfileTab = requestedTab.startsWith('profile-') ? requestedTab.replace('profile-', '') : '';
     const validCandidateTabs = Array.from(tabButtons, (button) => button.dataset.candidateTabButton);
     const validProfileTabs = Array.from(profileTabButtons, (button) => button.dataset.profileTabButton);
-    const defaultCandidateTab = '{{ $errors->hasAny(["password"]) ? "account" : ($errors->hasAny(["sms_enabled", "sms_provider", "sms_base_url", "sms_sender_name", "sms_username", "sms_password"]) ? "tools" : "profile") }}';
+    const defaultCandidateTab = '{{ $errors->hasAny(["password", "account_email", "account_password"]) ? "account" : ($errors->hasAny(["sms_enabled", "sms_provider", "sms_base_url", "sms_sender_name", "sms_username", "sms_password"]) ? "tools" : "profile") }}';
     const defaultProfileTab = '{{ $errors->hasAny(["facebook_url", "x_url", "instagram_url", "tiktok_url", "youtube_url", "whatsapp_group_url", "linkedin_url", "palscity_url"]) ? "social" : ($errors->hasAny(["profile_picture", "cover_photo", "campaign_video_url", "campaign_song_url", "campaign_skiza_audio", "campaign_poster"]) ? "media" : ($errors->hasAny(["position_id", "political_party_id", "country", "county", "constituency", "ward"]) ? "political" : ($errors->has('support_contacts.*') ? "support" : "basic"))) }}';
     const initialCandidateTab = requestedProfileTab ? 'profile' : (validCandidateTabs.includes(requestedTab) ? requestedTab : defaultCandidateTab);
     const initialProfileTab = validProfileTabs.includes(requestedProfileTab) ? requestedProfileTab : defaultProfileTab;

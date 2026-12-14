@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\CandidateUpdateRequest;
 use App\Http\Requests\Admin\ImportCandidatesRequest;
 use App\Http\Requests\Admin\UpdateCandidateApprovalRequest;
 use App\Http\Requests\Admin\UpdateCandidateFeaturedRequest;
+use App\Http\Requests\Admin\StoreCandidateAccountRequest;
 use App\Http\Requests\Admin\UpdateCandidatePasswordRequest;
 use App\Http\Requests\Web\PublicAspirantFilterRequest;
 use App\Models\Candidate;
@@ -72,8 +73,8 @@ class CandidateController extends Controller
 
     public function store(CandidateStoreRequest $request): RedirectResponse
     {
-        $this->candidateService->createCandidate(
-            $this->candidateService->withPermittedSupportContacts($request->validated(), null, $request->user()),
+        $candidate = $this->candidateService->createCandidate(
+            $this->candidateService->withPermittedSupportContacts($request->candidateData(), null, $request->user()),
             $request->file('profile_picture'),
             $request->file('cover_photo'),
             $request->file('campaign_poster'),
@@ -81,8 +82,55 @@ class CandidateController extends Controller
             $request->file('campaign_skiza_audio')
         );
 
-        return redirect()->route('candidates.index')
-            ->with('success', 'Aspirant added successfully.');
+        if (! $request->wantsAccount()) {
+            return redirect()->route('candidates.index')
+                ->with('success', 'Aspirant added successfully.');
+        }
+
+        try {
+            $account = $this->accountPasswordService->createAccount(
+                $candidate,
+                (string) $request->validated('account_email'),
+                $request->validated('account_password'),
+            );
+        } catch (ValidationException $exception) {
+            return redirect(route('candidates.edit', $candidate).'#account')
+                ->withErrors($exception->errors())
+                ->with('warning', 'Aspirant added, but the login account was not created.');
+        }
+
+        return $this->accountCreatedRedirect($candidate, $account, 'Aspirant added with a login account.');
+    }
+
+    public function storeAccount(StoreCandidateAccountRequest $request, Candidate $candidate): RedirectResponse
+    {
+        try {
+            $account = $this->accountPasswordService->createAccount(
+                $candidate,
+                (string) $request->validated('account_email'),
+                $request->validated('account_password'),
+            );
+        } catch (ValidationException $exception) {
+            return redirect(route('candidates.edit', $candidate).'#account')
+                ->withErrors($exception->errors())
+                ->withInput();
+        }
+
+        return $this->accountCreatedRedirect($candidate, $account, 'Login account created for '.$candidate->name.'.');
+    }
+
+    /**
+     * Show the credentials once on the account tab. A password the admin
+     * typed is not echoed back; a generated one must be, or nobody knows it.
+     */
+    private function accountCreatedRedirect(Candidate $candidate, array $account, string $message): RedirectResponse
+    {
+        return redirect(route('candidates.edit', $candidate).'#account')
+            ->with('success', $message)
+            ->with('account_credentials', [
+                'email' => $account['user']->email,
+                'password' => $account['generated'] ? $account['password'] : null,
+            ]);
     }
 
     public function edit(Candidate $candidate): View
