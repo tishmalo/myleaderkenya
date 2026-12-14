@@ -40,7 +40,7 @@ class SeoPageService
             return $seo;
         }
 
-        $seo->setTitle($page->title)
+        $seo->setManagedTitle($page->title)
             ->setDescription($page->description);
 
         $canonical = $page->canonical

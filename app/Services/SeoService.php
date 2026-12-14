@@ -16,10 +16,28 @@ class SeoService
 
     protected array $schemas = [];
 
+    /**
+     * True when an admin typed this title (SEO Pages screen). A managed title
+     * is kept as the browser title instead of the page heading.
+     */
+    protected bool $titleManaged = false;
+
     public function setTitle(string $title): self
     {
         $this->title = $title;
         return $this;
+    }
+
+    public function setManagedTitle(string $title): self
+    {
+        $this->title = $title;
+        $this->titleManaged = true;
+        return $this;
+    }
+
+    public function hasManagedTitle(): bool
+    {
+        return $this->titleManaged;
     }
 
     public function setDescription(string $description): self

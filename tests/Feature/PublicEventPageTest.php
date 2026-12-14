@@ -74,7 +74,8 @@ class PublicEventPageTest extends TestCase
             ->assertSee('Upcoming Rally')
             ->assertSee('Past Rally')
             ->assertDontSee('Pending Rally')
-            ->assertSee('<title>Kenya 2027 Election Events &amp; Campaign Rallies | My Leader Kenya</title>', false);
+            // The browser title follows the page heading.
+            ->assertSee('<title>Events &amp; Forums | My Leader Kenya</title>', false);
     }
 
     public function test_the_event_page_shows_the_event_with_seo_and_schema(): void
@@ -84,7 +85,7 @@ class PublicEventPageTest extends TestCase
         $this->get(route('events.show', $event->slug))
             ->assertOk()
             ->assertSee('Nairobi Town Hall')
-            ->assertSee('<title>Nairobi Town Hall | Kenya 2027 Event</title>', false)
+            ->assertSee('<title>Nairobi Town Hall | My Leader Kenya</title>', false)
             ->assertSee('application/ld+json', false)
             ->assertSee('"@type": "Event"', false)
             ->assertSee('rel="canonical"', false);

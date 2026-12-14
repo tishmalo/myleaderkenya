@@ -1,6 +1,7 @@
 @extends('layouts.landing')
 
 @section('title', $pageData['content']['meta_title'] ?: ($pageData['content']['title'] . ' - My Leader Kenya'))
+@if(filled($pageData['content']['meta_title']))@section('managed_title', $pageData['content']['meta_title'])@endif
 @section('meta_description', $pageData['content']['meta_description'] ?: $pageData['content']['excerpt'])
 
 @if($pageData['key'] === 'live-stats')

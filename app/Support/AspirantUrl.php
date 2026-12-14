@@ -30,16 +30,6 @@ final class AspirantUrl
         'member-of-county-assembly',
     ];
 
-    /**
-     * @var array<int, string>
-     */
-    private static array $positionSlugsById = [];
-
-    /**
-     * @var array<int, string>
-     */
-    private static array $blocSlugsById = [];
-
     public static function for(array $filters): string
     {
         $position = self::positionSlug($filters['position'] ?? null);
@@ -96,9 +86,7 @@ final class AspirantUrl
             return null;
         }
 
-        $id = (int) $bloc;
-        $slug = self::$blocSlugsById[$id]
-            ??= Str::slug((string) Bloc::query()->whereKey($id)->value('name'));
+        $slug = self::blocSlugForId((int) $bloc);
 
         return $slug === '' ? null : $slug;
     }
@@ -126,13 +114,25 @@ final class AspirantUrl
         }
 
         if (is_numeric($position)) {
-            $id = (int) $position;
-            $slug = self::$positionSlugsById[$id]
-                ??= Str::slug((string) Position::query()->whereKey($id)->value('name'));
+            $slug = self::positionSlugForId((int) $position);
         } else {
             $slug = Str::slug((string) $position);
         }
 
         return in_array($slug, self::POSITION_SLUGS, true) ? $slug : null;
+    }
+
+    /**
+     * Memoised for the current request only (once() is flushed between
+     * requests and tests), so a renamed position or bloc is never stale.
+     */
+    private static function positionSlugForId(int $id): string
+    {
+        return once(fn (): string => Str::slug((string) Position::query()->whereKey($id)->value('name')));
+    }
+
+    private static function blocSlugForId(int $id): string
+    {
+        return once(fn (): string => Str::slug((string) Bloc::query()->whereKey($id)->value('name')));
     }
 }

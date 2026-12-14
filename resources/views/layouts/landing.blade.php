@@ -9,10 +9,12 @@
     @php
         // The browser title follows the page's visible heading. The page body
         // is rendered before this layout, so its first <h1> can be read here.
-        // The home page keeps its curated title.
-        $pageTitle = request()->routeIs('landing')
-            ? null
-            : \App\Support\PageTitle::forPage($__env->yieldContent('content'));
+        // A title an admin typed (SEO Pages, or a record's meta title) wins,
+        // and the home page keeps its curated title.
+        $managedTitle = $seo->hasManagedTitle() ? $seo->getTitle() : trim($__env->yieldContent('managed_title'));
+        $pageTitle = $managedTitle !== ''
+            ? $managedTitle
+            : (request()->routeIs('landing') ? null : \App\Support\PageTitle::forPage($__env->yieldContent('content')));
     @endphp
     <title>{{ $pageTitle ?? ($seo->getTitle() !== 'My Leader Kenya | 2027 Kenya Elections' ? $seo->getTitle() : trim($__env->yieldContent('title', 'My Leader Kenya - Niko Kadi, Kenya Election Campaign Software Tools, Aspirants'))) }}</title>
     <meta name="description" content="{{ $seo->getDescription() !== 'My Leader Kenya – Non-partisan platform for Kenya 2027 aspirants, candidates, voter registration (Niko Kadi), news, polls and campaign tools.' ? $seo->getDescription() : trim($__env->yieldContent('meta_description', 'Find 2027 Kenya Aspirants, Niko Kadi Voters, Campaign Software Tools for Elections Candidates Databases')) }}">

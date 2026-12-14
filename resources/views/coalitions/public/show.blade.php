@@ -1,6 +1,7 @@
 @extends('layouts.landing')
 
 @section('title', ($coalition->meta_title ?: $coalition->name) . ' - Coalition')
+@if(filled($coalition->meta_title))@section('managed_title', $coalition->meta_title)@endif
 @section('meta_description', $coalition->meta_description ?: ($coalition->excerpt ?: Str::limit(strip_tags($coalition->content), 155)))
 @section('og_image', $coalition->logo ? Storage::url($coalition->logo) : asset('images/myleader.png'))
 

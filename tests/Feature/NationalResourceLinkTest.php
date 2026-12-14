@@ -154,13 +154,13 @@ class NationalResourceLinkTest extends TestCase
         $countyLink = ResourceLink::query()->whereNotNull('county_id')->firstOrFail();
 
         // Links only publish once approved.
-        $this->get(route('aspirants.public', ['position' => $candidate->position_id]))
+        $this->followingRedirects()->get(route('aspirants.public', ['position' => $candidate->position_id]))
             ->assertOk()
             ->assertDontSee('Edwin W Sifuna FB Page');
 
         ResourceLink::query()->update(['approval_status' => ResourceLink::STATUS_APPROVED]);
 
-        $this->get(route('aspirants.public', ['position' => $candidate->position_id]))
+        $this->followingRedirects()->get(route('aspirants.public', ['position' => $candidate->position_id]))
             ->assertOk()
             ->assertSee('National pages & links')
             ->assertSee('Edwin W Sifuna FB Page')

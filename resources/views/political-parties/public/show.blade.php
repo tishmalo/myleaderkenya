@@ -1,6 +1,7 @@
 @extends('layouts.landing')
 
 @section('title', ($politicalParty->meta_title ?: $politicalParty->name) . ' - Political Party')
+@if(filled($politicalParty->meta_title))@section('managed_title', $politicalParty->meta_title)@endif
 @section('meta_description', $politicalParty->meta_description ?: ($politicalParty->excerpt ?: Str::limit(strip_tags($politicalParty->content), 155)))
 @section('og_image', $politicalParty->logo ? Storage::url($politicalParty->logo) : asset('images/myleader.png'))
 
