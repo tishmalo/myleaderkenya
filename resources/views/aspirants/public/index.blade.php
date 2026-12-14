@@ -43,7 +43,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
         position: sticky; top: 5px; z-index: 100;
     }
     .pp-nav-inner {
-        max-width: 1100px; margin: 0 auto; padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto; padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .pp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -73,7 +73,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 /* PAGE HERO */
 .asp-hero {
     position: relative;
-    padding: 80px 32px 60px;
+    padding: 22px var(--site-pad) 18px;
     text-align: center;
     overflow: hidden;
     border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -89,15 +89,14 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-hero-stripe {
     height: 4px;
     background: linear-gradient(90deg, var(--kenya-green) 33%, #1a1a1a 33% 66%, var(--kenya-red) 66%);
-    margin-bottom: 56px;
 }
 .asp-hero-eyebrow {
     display: inline-flex; align-items: center; gap: 10px;
     border: 1px solid rgba(187,0,0,0.4);
     background: rgba(187,0,0,0.08);
-    padding: 6px 18px; border-radius: 40px;
-    font-size: 11px; font-weight: 700; letter-spacing: 3px;
-    color: #ff6666; text-transform: uppercase; margin-bottom: 24px;
+    padding: 4px 12px; border-radius: 40px;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    color: #ff6666; text-transform: uppercase; margin-bottom: 10px;
 }
 .asp-hero-eyebrow .dot {
     width: 6px; height: 6px; border-radius: 50%;
@@ -107,28 +106,31 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.6)} }
 
 .asp-hero h1 {
-    font-size: clamp(44px, 6vw, 76px);
-    font-weight: 700; line-height: 0.95;
-    letter-spacing: -1px; margin-bottom: 16px;
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.5px; margin-bottom: 6px;
 }
 .asp-hero h1 em {
     font-style: normal;
     background: linear-gradient(135deg, var(--green-bright), var(--kenya-green));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
+/* The subheading stays on one line; it is cut with an ellipsis rather than
+   wrapping, so the aspirant cards start high on the page. */
 .asp-hero p {
-    font-size: 18px; color: rgba(245,245,240,0.45);
-    max-width: 460px; margin: 0 auto;
+    font-size: 15px; color: rgba(245,245,240,0.5);
+    margin: 0 auto;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* -- SEARCH FILTERS -- */
 .asp-filters {
-    max-width: 1280px;
-    margin: 28px auto;
-    padding: 0 32px;
+    max-width: var(--site-max);
+    margin: 14px auto;
+    padding: 0 var(--site-pad);
 }
 .asp-filter-form {
-    padding: 22px;
+    padding: 12px 14px;
     border: 1px solid rgba(255,255,255,0.09);
     border-radius: 18px;
     background: #121212;
@@ -137,12 +139,18 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-filter-grid {
     display: grid;
     grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(160px, 1fr));
-    gap: 14px;
+    gap: 10px;
+}
+/* Wide screens fit every filter and the buttons on a single row. */
+@media (min-width: 1280px) {
+    .asp-filter-form { display: flex; align-items: flex-end; gap: 10px; }
+    .asp-filter-grid { flex: 1; grid-template-columns: minmax(180px, 1.5fr) repeat(6, minmax(0, 1fr)); }
+    .asp-filter-actions { margin-top: 0; flex-wrap: nowrap; }
 }
 .asp-filter-field { min-width: 0; }
 .asp-filter-field label {
     display: block;
-    margin: 0 0 7px;
+    margin: 0 0 4px;
     color: rgba(245,245,240,0.5);
     font-size: 10px;
     font-weight: 700;
@@ -151,8 +159,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-filter-control {
     width: 100%;
-    height: 48px;
-    padding: 0 14px;
+    height: 40px;
+    padding: 0 12px;
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 10px;
     outline: none;
@@ -171,11 +179,12 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 10px;
 }
 .asp-filter-button {
-    min-height: 44px;
-    padding: 0 20px;
+    min-height: 40px;
+    padding: 0 18px;
+    white-space: nowrap;
     border: 1px solid var(--green-bright);
     border-radius: 10px;
     background: var(--green-bright);
@@ -190,8 +199,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-filter-reset {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
+    min-height: 40px;
+    padding: 0 16px;
+    white-space: nowrap;
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 10px;
     color: rgba(245,245,240,0.65);
@@ -203,8 +213,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 /* -- RESULTS META -- */
 .results-meta {
-    max-width: 1280px; margin: 0 auto 28px;
-    padding: 0 32px;
+    max-width: var(--site-max); margin: 0 auto 16px;
+    padding: 0 var(--site-pad);
     display: flex; align-items: center; justify-content: space-between;
     gap: 16px;
 }
@@ -303,24 +313,25 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 /* 3 aspirant cards per row beside the sticky video rail, matching the
    public news page. The 70/30 split comes from the shared rail layer. */
 .asp-rail-wrap {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
 }
 /* The listing blocks bring their own 1280 max-width and 32px padding, which
    would fight the rail layout, so drop them when nested in the rail wrap. */
 .asp-rail-wrap .county-aspirant-groups,
 .asp-rail-wrap .asp-grid { max-width:none; margin:0; padding:0; }
 .asp-grid {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Wider screens add columns instead of stretching each card. */
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 18px;
 }
 
 .location-card-grid {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 28px;
@@ -379,9 +390,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-weight: 800;
 }
 .county-navigation {
-    max-width: 1280px;
+    max-width: var(--site-max);
     margin: 0 auto;
-    padding: 0 32px 80px;
+    padding: 0 var(--site-pad) 80px;
 }
 .county-navigation-head {
     padding-top: 32px;
@@ -403,8 +414,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 /* CANDIDATE CARD */
 .county-aspirant-groups {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
     grid-template-columns: 1fr;
     gap: 36px;
@@ -449,7 +460,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .county-aspirant-grid {
     padding: 24px 28px 28px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Wider screens add columns instead of stretching each card. */
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 18px;
 }
 .county-aspirant-grid .asp-card-photo { height: auto; }
@@ -545,6 +557,12 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     color: var(--green-bright); font-size: 12px; font-weight: 700;
 }
 .asp-card-party i { font-size: 10px; opacity: .8; }
+.asp-card-views {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 8px;
+    color: rgba(245,245,240,0.45); font-size: 12px;
+}
+.asp-card-views i { font-size: 10px; }
 .asp-card-nick {
     font-size: 13px; color: rgba(0,168,107,0.8);
     font-style: italic; margin-bottom: 10px;
@@ -557,12 +575,6 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-location i { font-size: 10px; }
 
 /* Bottom accent line */
-.asp-card-views {
-    display: flex; align-items: center; gap: 6px;
-    margin: 0 0 8px;
-    color: rgba(245,245,240,0.45); font-size: 12px;
-}
-.asp-card-views i { font-size: 10px; }
 .asp-card-divider {
     height: 1px;
     background: linear-gradient(90deg, rgba(0,168,107,0.2), rgba(187,0,0,0.2), transparent);
@@ -620,8 +632,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 /* PAGINATION */
 .asp-pagination {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
 }
 .asp-pagination .pagination {
     display: flex; justify-content: center;
@@ -649,6 +661,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
+    .asp-hero p { white-space: normal; font-size: 14px; }
     .asp-filters { padding: 0 16px; }
     .asp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .asp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 60px; }
@@ -663,8 +676,14 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     .results-tri { order: 3; flex-basis: 100%; }
 }
 @media (max-width: 480px) {
-    .asp-filter-form { padding: 16px; }
-    .asp-filter-grid { grid-template-columns: 1fr; }
+    /* Phones: two compact columns without labels (each control names itself),
+       so the first aspirants show without scrolling past the filters. */
+    .asp-filter-form { padding: 10px; }
+    .asp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .asp-filter-field:first-child { grid-column: 1 / -1; }
+    .asp-filter-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .asp-filter-control { height: 38px; font-size: 13px; padding: 0 10px; }
+    .asp-hero { padding: 16px 12px 14px; }
     .asp-filter-actions { justify-content: stretch; }
     .asp-filter-button, .asp-filter-reset { flex: 1; justify-content: center; }
     .asp-grid { grid-template-columns: 1fr; }

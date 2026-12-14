@@ -15,7 +15,7 @@ h1,h2,h3 { font-family:'Oswald', sans-serif; }
 .ct-hero h1 em { color:var(--green-bright); font-style:normal; }
 .ct-hero p { max-width:720px; margin:0 auto; color:rgba(245,245,240,0.62); font-size:18px; line-height:1.7; }
     .ct-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
-    .ct-rail-wrap { max-width:1280px; margin:0 auto; padding:64px 32px 90px; }
+    .ct-rail-wrap { max-width: var(--site-max); margin:0 auto; padding:64px var(--site-pad) 90px; }
 .ct-card { position:relative; display:flex; flex-direction:column; min-height:360px; background:#151515; border:1px solid rgba(255,255,255,0.07); border-radius:18px; overflow:hidden; text-decoration:none; transition:border-color .25s, transform .25s, box-shadow .25s; }
 .ct-card:hover { border-color:rgba(0,168,107,0.35); transform:translateY(-4px); box-shadow:0 24px 60px rgba(0,0,0,0.45); }
 .ct-card-img { height:190px; background:#0f0f0f; overflow:hidden; }
@@ -46,9 +46,9 @@ h1,h2,h3 { font-family:'Oswald', sans-serif; }
 .ct-request-error { border:1px solid rgba(239,68,68,.3); border-radius:8px; background:rgba(239,68,68,.1); color:#fca5a5; padding:10px 12px; font-size:13px; }
 body.ct-modal-open { overflow:hidden; }
 .ct-empty { grid-column:1/-1; text-align:center; padding:80px 20px; color:rgba(245,245,240,0.35); }
-.ct-flash { max-width:1280px; margin:24px auto 0; padding:0 32px; }
+.ct-flash { max-width: var(--site-max); margin:24px auto 0; padding:0 var(--site-pad); }
 .ct-flash div { border:1px solid rgba(34,197,94,.3); border-radius:12px; background:rgba(34,197,94,.12); color:#bbf7d0; padding:14px 16px; }
-.ct-pagination { max-width:1280px; margin:-50px auto 80px; padding:0 32px; display:flex; justify-content:center; }
+.ct-pagination { max-width: var(--site-max); margin:-50px auto 80px; padding:0 var(--site-pad); display:flex; justify-content:center; }
 @media (max-width:768px) { .ct-hero { padding:58px 18px 42px; } .ct-rail-wrap { padding:42px 18px 72px; } .ct-request-fields { grid-template-columns:1fr; } .ct-request-tool-options { grid-template-columns:1fr; } .ct-card-actions,.ct-card-link,.ct-card-request { width:100%; justify-content:center; } .ct-card-link { padding-left:13px; } }
 </style>
 

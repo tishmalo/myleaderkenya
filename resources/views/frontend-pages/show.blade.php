@@ -21,7 +21,7 @@ body { font-family:'Barlow',sans-serif; background:#0a0a0a; color:var(--kenya-wh
 .fp-content { max-width:820px; color:rgba(245,245,240,.76); font-size:18px; line-height:1.85; white-space:pre-line; }
 .fp-cta { display:inline-flex; margin-top:34px; align-items:center; gap:10px; background:#bb0000; color:white; padding:14px 22px; border-radius:8px; text-decoration:none; font-weight:700; }
 .analytics-section { background:#0d0d0d; padding:80px 0 100px; }
-.section-inner { max-width:1280px; margin:0 auto; padding:0 32px; }
+.section-inner { max-width: var(--site-max); margin:0 auto; padding:0 var(--site-pad); }
 .section-header { text-align:center; margin-bottom:64px; }
 .section-label { display:inline-block; font-size:10px; font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--kenya-red); margin-bottom:16px; }
 .section-title { font-family:'Oswald',sans-serif; font-size:clamp(36px,4vw,52px); font-weight:700; line-height:1.05; }

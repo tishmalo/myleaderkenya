@@ -40,8 +40,8 @@
         position: sticky; top: 0px; z-index: 100;
     }
     .nav-inner {
-        max-width: 1280px; margin: 0 auto;
-        padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto;
+        padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }

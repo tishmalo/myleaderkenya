@@ -106,7 +106,7 @@
 
 <style>
     .county-page { min-height: 100vh; background: #0a0a0a; color: #f5f5f0; }
-    .county-page-shell { max-width: 1240px; margin: 0 auto; padding: 0 18px 60px; }
+    .county-page-shell { max-width: var(--site-max); margin: 0 auto; padding: 0 18px 60px; }
     .county-hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: center; border: 1px solid #26262a; border-radius: 20px; background: #111113; padding: clamp(22px, 4vw, 40px); margin-top: 22px; }
     .county-hero-kicker { margin: 0; color: #34d399; font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
     .county-hero-name { margin: 8px 0 0; font-size: clamp(30px, 5vw, 46px); font-weight: 800; }

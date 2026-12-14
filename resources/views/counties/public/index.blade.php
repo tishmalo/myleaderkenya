@@ -38,11 +38,11 @@
 
 <style>
     .county-directory { min-height: 100vh; background: #0a0a0a; color: #f5f5f0; }
-    .county-directory-hero { max-width: 1280px; margin: 0 auto; padding: 56px 32px 10px; }
+    .county-directory-hero { max-width: var(--site-max); margin: 0 auto; padding: 56px var(--site-pad) 10px; }
     .county-directory-kicker { margin: 0; color: #34d399; font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
     .county-directory-title { margin: 8px 0 0; font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
     .county-directory-sub { margin: 10px 0 0; color: #a1a1aa; font-size: 15px; }
-    .county-directory-shell { max-width: 1280px; margin: 0 auto; padding: 26px 32px 80px; }
+    .county-directory-shell { max-width: var(--site-max); margin: 0 auto; padding: 26px var(--site-pad) 80px; }
     .county-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
     .county-card { position: relative; min-height: 200px; border-radius: 18px; overflow: hidden; display: block; background: #141414; border: 1px solid rgba(255,255,255,0.08); text-decoration: none; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
     .county-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }

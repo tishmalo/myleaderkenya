@@ -18,7 +18,7 @@ h1,h2,h3 { font-family:'Oswald',sans-serif; }
 .party-hero h1 { font-size:clamp(42px,6vw,72px); line-height:1; margin:0 0 18px; }
 .party-hero h1 em { color:var(--green-bright); font-style:normal; }
 .party-hero p { max-width:720px; margin:0 auto; color:rgba(245,245,240,0.62); font-size:18px; line-height:1.7; }
-.party-grid { max-width:1280px; margin:0 auto; padding:64px 32px 90px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+.party-grid { max-width: var(--site-max); margin:0 auto; padding:64px var(--site-pad) 90px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
 .party-card { position:relative; display:flex; flex-direction:column; min-height:360px; background:#151515; border:1px solid rgba(255,255,255,0.07); border-radius:18px; overflow:hidden; text-decoration:none; transition:border-color .25s, transform .25s, box-shadow .25s; }
 .party-card:hover { border-color:rgba(0,168,107,0.35); transform:translateY(-4px); box-shadow:0 24px 60px rgba(0,0,0,0.45); }
 .party-card-img { height:190px; background:#0f0f0f; overflow:hidden; }
@@ -31,7 +31,7 @@ h1,h2,h3 { font-family:'Oswald',sans-serif; }
 .party-card-excerpt { color:rgba(245,245,240,0.55); line-height:1.65; font-size:14px; }
 .party-card-footer { margin-top:auto; padding-top:22px; color:#ff6666; font-size:12px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
 .party-empty { grid-column:1/-1; text-align:center; padding:80px 20px; color:rgba(245,245,240,0.35); }
-.party-pagination { max-width:1280px; margin:-50px auto 80px; padding:0 32px; display:flex; justify-content:center; }
+.party-pagination { max-width: var(--site-max); margin:-50px auto 80px; padding:0 var(--site-pad); display:flex; justify-content:center; }
 .party-back { max-width:960px; margin:0 auto; padding:30px 32px 0; }
 .party-back a { display:inline-flex; align-items:center; gap:8px; color:rgba(245,245,240,0.38); text-decoration:none; font-size:12px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; }
 .party-back a:hover { color:var(--green-bright); }

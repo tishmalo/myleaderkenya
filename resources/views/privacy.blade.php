@@ -62,7 +62,7 @@
         position: sticky; top: 5px; z-index: 100;
     }
     .pp-nav-inner {
-        max-width: 1100px; margin: 0 auto; padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto; padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .pp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }

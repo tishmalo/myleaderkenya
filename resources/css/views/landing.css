@@ -41,8 +41,8 @@
         position: sticky; top: 5px; z-index: 100;
     }
     .nav-inner {
-        max-width: 1280px; margin: 0 auto;
-        padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto;
+        padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
@@ -319,7 +319,7 @@
     .slider-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: background 0.3s, transform 0.3s; border: none; padding: 0; }
     .slider-dot.active { background: white; transform: scale(1.3); }
 
-    .hero-inner { position: relative; z-index: 5; max-width: 1280px; margin: 0 auto; padding: 80px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 64px; align-items: center; width: 100%; }
+    .hero-inner { position: relative; z-index: 5; max-width: var(--site-max); margin: 0 auto; padding: 80px var(--site-pad); display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 64px; align-items: center; width: 100%; }
     .hero-inner > * { min-width: 0; }
 
     /* Featured promo video, sitting between the headline and the hero copy. */
@@ -434,7 +434,7 @@
        ANALYTICS
     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
     .analytics-section { background: #0d0d0d; padding: 100px 0; }
-    .section-inner  { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+    .section-inner  { max-width: var(--site-max); margin: 0 auto; padding: 0 var(--site-pad); }
     .section-header { text-align: center; margin-bottom: 64px; }
     .section-label  { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--kenya-red); margin-bottom: 16px; }
     .section-title  { font-size: clamp(36px, 4vw, 52px); font-weight: 700; line-height: 1.05; }
@@ -685,5 +685,5 @@
         .poll-actions { flex-direction: column; align-items: flex-start; }
     }
 
-    .ct-flash { max-width: 1280px; margin: 24px auto 0; padding: 0 32px; }
+    .ct-flash { max-width: var(--site-max); margin: 24px auto 0; padding: 0 var(--site-pad); }
     .ct-flash div { border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; background: rgba(34, 197, 94, 0.12); color: #bbf7d0; padding: 14px 16px; font-weight: 500; font-size: 15px; }

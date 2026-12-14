@@ -29,7 +29,7 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
         position: sticky; top: 5px; z-index: 100;
     }
     .pp-nav-inner {
-        max-width: 1100px; margin: 0 auto; padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto; padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .pp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -114,8 +114,8 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 /* ── TAG FILTER BAR ── */
 .news-filter-wrap {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad);
     margin-top: -24px; margin-bottom: 48px;
     position: relative; z-index: 10;
 }
@@ -167,8 +167,8 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 /* ── RESULTS META ── */
 .news-results-meta {
-    max-width: 1280px; margin: 0 auto 28px;
-    padding: 0 32px;
+    max-width: var(--site-max); margin: 0 auto 28px;
+    padding: 0 var(--site-pad);
     display: flex; align-items: center; gap: 16px;
 }
 .news-results-count {
@@ -185,12 +185,13 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 /* 3 cards per row beside the 523px sticky video rail, which leaves the cards
    at ~210px against the aspirant 217px. */
 .news-rail-wrap {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
 }
 .news-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Wider screens add columns instead of stretching each card. */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 18px;
 }
 
@@ -353,8 +354,8 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 /* ── PAGINATION ── */
 .news-pagination {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: flex; justify-content: center;
 }
 .news-pagination nav { display: flex; gap: 6px; }

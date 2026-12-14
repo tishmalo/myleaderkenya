@@ -62,8 +62,8 @@ h1,h2,h3,h4 { font-family: 'Oswald', sans-serif; }
 
 /* ── LAYOUT ── */
 .events-container {
-    max-width: 1280px; margin: 0 auto;
-    padding: 48px 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 48px var(--site-pad) 80px;
 }
 
 .events-section-title {
