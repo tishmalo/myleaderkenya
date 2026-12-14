@@ -38,6 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'profile.complete' => EnsureUserProfileIsComplete::class,
         ]);
         $middleware->prepend(FixApiTokenHeader::class);
+        // OneKitty posts payment results server-to-server, without a CSRF token.
+        $middleware->validateCsrfTokens(except: ['webhooks/onekitty/*']);
         $middleware->appendToGroup('web', [PreventStaleCsrfPages::class, BlockSpamIps::class, AuditMutatingRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\Repositories\Admin\BlocRepositoryInterface;
 use App\Contracts\Repositories\Admin\VideoRepositoryInterface;
+use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
 use App\Contracts\Repositories\Admin\CampaignPriorityCategoryRepositoryInterface;
 use App\Contracts\Repositories\Admin\CampaignToolRepositoryInterface;
 use App\Contracts\Repositories\Admin\CampaignToolRequestRepositoryInterface as AdminCampaignToolRequestRepositoryInterface;
@@ -87,6 +88,7 @@ use App\Observers\NewsArticleObserver;
 use App\Policies\UserAccessPolicy;
 use App\Repositories\Admin\BlocRepository;
 use App\Repositories\Admin\VideoRepository;
+use App\Repositories\Web\AspirantFundingRepository;
 use App\Repositories\Admin\CampaignPriorityCategoryRepository;
 use App\Repositories\Admin\CampaignToolRepository;
 use App\Repositories\Admin\CampaignToolRequestRepository as AdminCampaignToolRequestRepository;
@@ -191,6 +193,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuditRepositoryInterface::class, AuditRepository::class);
         $this->app->bind(BlocRepositoryInterface::class, BlocRepository::class);
         $this->app->bind(VideoRepositoryInterface::class, VideoRepository::class);
+        $this->app->bind(AspirantFundingRepositoryInterface::class, AspirantFundingRepository::class);
         $this->app->bind(CandidateRepositoryInterface::class, CandidateRepository::class);
         $this->app->bind(CandidateTransferRunRepositoryInterface::class, CandidateTransferRunRepository::class);
         $this->app->bind(CandidateSmsBalanceRequestRepositoryInterface::class, CandidateSmsBalanceRequestRepository::class);

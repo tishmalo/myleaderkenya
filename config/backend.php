@@ -57,6 +57,15 @@ return [
                 ],
             ],
             [
+                'label' => 'Aspirant Funding',
+                'items' => [
+                    ['label' => 'Funding Accounts', 'route' => 'funding.index', 'icon' => 'fas fa-hand-holding-dollar', 'active' => ['funding.index'], 'permission' => 'funding.view'],
+                    ['label' => 'Contributions', 'route' => 'funding.contributions', 'icon' => 'fas fa-receipt', 'active' => ['funding.contributions*'], 'permission' => 'funding.view'],
+                    ['label' => 'Withdrawals', 'route' => 'funding.withdrawals', 'icon' => 'fas fa-money-bill-transfer', 'active' => ['funding.withdrawals*'], 'permission' => 'funding.view'],
+                    ['label' => 'Charges & Fees', 'route' => 'funding.charges', 'icon' => 'fas fa-percent', 'active' => ['funding.charges*'], 'permission' => 'funding.charges'],
+                ],
+            ],
+            [
                 'label' => 'Token Management',
                 'items' => [
                     ['label' => 'Token Packages', 'route' => 'candidate-token-packages.index', 'icon' => 'fas fa-box', 'active' => ['candidate-token-packages.*'], 'permission' => 'tokens.view'],

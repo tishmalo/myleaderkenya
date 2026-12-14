@@ -122,7 +122,7 @@ return [
             'active' => ['aspirant.tokens.*'],
         ],
         [
-            'label' => 'Support Received',
+            'label' => 'Support & Contributions',
             'icon' => 'fas fa-hand-holding-heart',
             'route' => 'aspirant.support.index',
             'active' => ['aspirant.support.*'],

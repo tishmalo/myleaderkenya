@@ -5,6 +5,7 @@ use App\Jobs\RefreshPublicApprovalScores;
 use App\Jobs\SyncPublicPulseJobs;
 use App\Jobs\VerifyMissingParliamentMemberDetails;
 use App\Console\Commands\PurgeCampaignSpam;
+use App\Console\Commands\ReconcileContributions;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -12,6 +13,11 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Contributions whose OneKitty callback was missed.
+Schedule::command(ReconcileContributions::class)
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
 
 Schedule::command(PurgeCampaignSpam::class)
     ->dailyAt('03:30')

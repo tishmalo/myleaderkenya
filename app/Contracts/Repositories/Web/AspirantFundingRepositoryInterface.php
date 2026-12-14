@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Contracts\Repositories\Web;
+
+use App\Models\AspirantContribution;
+use App\Models\AspirantFundingAccount;
+use App\Models\AspirantWithdrawal;
+use App\Models\AspirantWithdrawalReceipt;
+use App\Models\ContributionAllocation;
+use App\Models\FundingCharge;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+
+interface AspirantFundingRepositoryInterface
+{
+    // Accounts
+    public function accountForCandidate(int $candidateId): ?AspirantFundingAccount;
+    public function saveAccount(int $candidateId, array $data): AspirantFundingAccount;
+    public function paginateAccounts(array $filters, int $perPage = 25): LengthAwarePaginator;
+    public function accountCounts(): array;
+
+    // Charges
+    public function activeCharges(): Collection;
+    public function allCharges(): Collection;
+    public function createCharge(array $data): FundingCharge;
+    public function updateCharge(FundingCharge $charge, array $data): bool;
+    public function deleteCharge(FundingCharge $charge): void;
+
+    // Contributions
+    public function createContribution(array $data): AspirantContribution;
+    public function updateContribution(AspirantContribution $contribution, array $data): bool;
+    public function contributionByReference(string $reference): ?AspirantContribution;
+    public function lockedContributionByReference(string $reference): ?AspirantContribution;
+    public function contributionByToken(string $token): ?AspirantContribution;
+    public function referenceExists(string $reference): bool;
+    public function pendingContributionsToCheck(int $limit = 50): Collection;
+    public function paginateContributions(array $filters, int $perPage = 30): LengthAwarePaginator;
+    public function contributionsForCandidate(int $candidateId, int $perPage = 20): LengthAwarePaginator;
+    public function contributionsForUser(int $userId, int $limit = 100): Collection;
+    public function recentSupporters(int $candidateId, int $limit = 8): Collection;
+    public function candidateTotals(int $candidateId): array;
+    public function platformTotals(): array;
+
+    // Withdrawals
+    public function createWithdrawal(array $data): AspirantWithdrawal;
+    public function updateWithdrawal(AspirantWithdrawal $withdrawal, array $data): bool;
+    public function withdrawalsForCandidate(int $candidateId, int $limit = 50): Collection;
+    public function findWithdrawalForCandidate(int $withdrawalId, int $candidateId): ?AspirantWithdrawal;
+    public function lockedWithdrawal(int $withdrawalId): ?AspirantWithdrawal;
+    public function paginateWithdrawals(array $filters, int $perPage = 30): LengthAwarePaginator;
+    public function paidWithdrawalsForCandidate(int $candidateId, int $limit = 20): Collection;
+    public function contributionsWithUnspentMoney(int $candidateId): Collection;
+    public function createAllocation(array $data): ContributionAllocation;
+    public function createReceipt(array $data): AspirantWithdrawalReceipt;
+}

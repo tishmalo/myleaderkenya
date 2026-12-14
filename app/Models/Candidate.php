@@ -141,6 +141,21 @@ class Candidate extends Model implements AuditableContract
         return $this->hasMany(AspirantSupportPayment::class);
     }
 
+    public function fundingAccount(): HasOne
+    {
+        return $this->hasOne(AspirantFundingAccount::class);
+    }
+
+    public function contributions(): HasMany
+    {
+        return $this->hasMany(AspirantContribution::class);
+    }
+
+    public function withdrawals(): HasMany
+    {
+        return $this->hasMany(AspirantWithdrawal::class);
+    }
+
     public function getRouteKey()
     {
         return $this->slug ?: $this->getKey();

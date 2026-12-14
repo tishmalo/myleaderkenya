@@ -45,6 +45,12 @@ return [
             'active' => ['account.toolbox.*'],
         ],
         [
+            'label' => 'My Contributions',
+            'icon' => 'fas fa-hand-holding-heart',
+            'route' => 'account.contributions.index',
+            'active' => ['account.contributions.*'],
+        ],
+        [
             'label' => 'Submit News',
             'icon' => 'fas fa-pen-to-square',
             'route' => 'account.news.create',

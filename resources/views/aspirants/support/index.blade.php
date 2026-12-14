@@ -1,33 +1,259 @@
 @extends('layouts.aspirant')
-@section('title', 'Support Received')
+@section('title', 'Support & Contributions')
 @section('content')
+@php
+    $money = fn ($v) => 'KES '.number_format((float) $v, 2);
+    $status = $account?->status;
+    $open = in_array($status, ['active', 'paused', 'closed'], true);
+    $badges = ['pending' => 'is-amber', 'approved' => 'is-sky', 'paid' => 'is-green', 'rejected' => 'is-red', 'cancelled' => 'is-grey'];
+@endphp
 <style>
-.support-layout{display:flex;gap:28px;padding:28px;min-height:100vh;background:#080808;color:#f5f5f0}.support-main{min-width:0;flex:1}.support-kicker{color:#34d399;font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}.support-title{margin:7px 0 8px;font:700 38px 'Oswald',sans-serif}.support-muted{color:#a1a1aa}.support-total{margin:24px 0;padding:22px;border:1px solid rgba(16,185,129,.3);border-radius:18px;background:rgba(16,185,129,.09)}.support-total strong{display:block;margin-top:5px;color:#6ee7b7;font:700 38px 'Oswald',sans-serif}.support-list{display:grid;gap:14px}.support-card{border:1px solid #29292d;border-radius:18px;background:#151517;padding:20px}.support-head{display:flex;justify-content:space-between;gap:18px}.support-money{color:#6ee7b7;font-weight:900}.support-breakdown{margin-top:8px;color:#a1a1aa;font-size:13px}.support-note{margin-top:15px;border-left:3px solid #10b981;padding:10px 14px;background:#101412;color:#d4d4d8}.support-reply{margin-top:14px;padding:13px;border-radius:12px;background:rgba(16,185,129,.08);color:#a7f3d0}.support-form{display:grid;gap:9px;margin-top:14px}.support-form textarea{min-height:90px;border:1px solid #3f3f46;border-radius:12px;background:#242427;padding:12px;color:#fff}.support-form button{justify-self:start;border:0;border-radius:10px;background:#059669;padding:10px 15px;color:#fff;font-weight:800}.support-alert{margin-bottom:16px;border-radius:12px;background:rgba(16,185,129,.12);padding:12px;color:#a7f3d0}@media(max-width:900px){.support-layout{display:block;padding:16px}.support-main{margin-top:22px}.support-head{display:block}.support-money{display:block;margin-top:8px}}
+.fund-layout{display:flex;gap:28px;padding:28px;min-height:100vh;background:#080808;color:#f5f5f0}
+.fund-main{min-width:0;flex:1;display:grid;gap:22px;align-content:start}
+.fund-kicker{color:#34d399;font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.fund-title{margin:7px 0 6px;font:700 36px 'Oswald',sans-serif}
+.fund-muted{color:#a1a1aa;font-size:14px;line-height:1.55}
+.fund-alert{border-radius:12px;padding:12px 14px;font-size:14px}
+.fund-alert.ok{background:rgba(16,185,129,.12);color:#a7f3d0}
+.fund-alert.err{background:rgba(239,68,68,.12);color:#fecaca}
+.fund-card{border:1px solid #29292d;border-radius:18px;background:#151517;padding:22px}
+.fund-card h2{font:600 20px 'Oswald',sans-serif;margin:0 0 6px}
+.fund-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.fund-stat{border:1px solid #29292d;border-radius:16px;background:#111113;padding:16px}
+.fund-stat span{display:block;color:#a1a1aa;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.fund-stat strong{display:block;margin-top:6px;font:700 22px 'Oswald',sans-serif}
+.fund-stat.hl{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
+.fund-stat.hl strong{color:#6ee7b7}
+.fund-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fund-field{display:grid;gap:6px;font-size:13px;color:#d4d4d8}
+.fund-field.full{grid-column:1/-1}
+.fund-field input,.fund-field select,.fund-field textarea{width:100%;border:1px solid #3f3f46;border-radius:12px;background:#0d0d0f;padding:11px 12px;color:#fff;font:inherit}
+.fund-field textarea{min-height:96px;resize:vertical}
+.fund-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;background:#059669;padding:11px 16px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none}
+.fund-btn.ghost{background:#242427;color:#e4e4e7}
+.fund-btn.small{padding:7px 11px;font-size:12px}
+.fund-share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.fund-share input{flex:1;min-width:220px;border:1px solid #3f3f46;border-radius:11px;background:#0d0d0f;padding:10px 12px;color:#d4d4d8}
+.fund-badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.fund-badge.is-amber{background:rgba(245,158,11,.15);color:#fcd34d}.fund-badge.is-sky{background:rgba(14,165,233,.15);color:#7dd3fc}
+.fund-badge.is-green{background:rgba(16,185,129,.15);color:#6ee7b7}.fund-badge.is-red{background:rgba(239,68,68,.15);color:#fca5a5}
+.fund-badge.is-grey{background:#27272a;color:#a1a1aa}
+.fund-list{display:grid;gap:12px;margin-top:14px}
+.fund-item{border:1px solid #27272a;border-radius:14px;background:#111113;padding:16px}
+.fund-item-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.fund-item-head strong{font-size:16px}
+.fund-item p{margin:8px 0 0;color:#d4d4d8;font-size:14px;white-space:pre-line}
+.fund-meta{color:#a1a1aa;font-size:12px;margin-top:4px}
+.fund-receipts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fund-receipts a,.fund-receipts span{border-radius:9px;background:#1f1f23;padding:5px 9px;color:#d4d4d8;font-size:12px;text-decoration:none}
+.fund-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.fund-inline input[type=text]{flex:1;min-width:180px;border:1px solid #3f3f46;border-radius:10px;background:#0d0d0f;padding:8px 10px;color:#fff;font-size:13px}
+.fund-inline input[type=file]{color:#a1a1aa;font-size:12px}
+.fund-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.fund-table th{color:#a1a1aa;font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:1px solid #27272a}
+.fund-table td{padding:12px 10px;border-bottom:1px solid #1f1f23;vertical-align:top}
+.fund-table .num{text-align:right;white-space:nowrap}
+.fund-note{margin-top:6px;color:#a1a1aa;font-size:13px;font-style:italic}
+.fund-old{margin-top:8px;border-left:3px solid #10b981;padding:10px 14px;background:#101412;color:#d4d4d8}
+.fund-reply-form{display:grid;gap:9px;margin-top:12px}
+.fund-reply-form textarea{min-height:80px;border:1px solid #3f3f46;border-radius:12px;background:#242427;padding:12px;color:#fff}
+.fund-reply-form button{justify-self:start}
+@media(max-width:900px){.fund-layout{display:block;padding:16px}.fund-main{margin-top:22px}.fund-grid{grid-template-columns:1fr}.fund-item-head{display:block}.fund-table{display:block;overflow-x:auto}}
 </style>
-<div class="support-layout">
+<div class="fund-layout">
     @include('components.aspirant-sidebar')
-    <main class="support-main">
-        <p class="support-kicker">{{ $candidate->name }}</p>
-        <h1 class="support-title">Support Received</h1>
-        <p class="support-muted">Direct financial support and messages from your supporters.</p>
-        @if(session('success'))<div class="support-alert">{{ session('success') }}</div>@endif
-        <div class="support-total"><span class="support-muted">Total available after platform fees</span><strong>KES {{ number_format($supportTotal, 2) }}</strong></div>
-        <div class="support-list">
-            @forelse($supports as $support)
-                <article class="support-card">
-                    <div class="support-head"><div><h2>{{ $support->supporter_name }}</h2><p class="support-muted">{{ $support->paid_at?->format('d M Y, H:i') }}</p></div><span class="support-money">KES {{ number_format($support->aspirant_amount, 2) }}</span></div>
-                    <div class="support-breakdown">Net support received after applicable transaction and platform fees.</div>
-                    <div class="support-note">{{ $support->message }}</div>
-                    @if($support->replied_at)
-                        <div class="support-reply"><strong>Your reply</strong><br>{{ $support->aspirant_reply }}</div>
-                    @else
-                        <form method="POST" action="{{ route('aspirant.support.reply', $support) }}" class="support-form">@csrf<textarea name="reply" maxlength="1000" required placeholder="Write a thank-you reply..."></textarea><button type="submit">Send reply</button></form>
-                    @endif
-                </article>
-            @empty
-                <div class="support-card support-muted">No confirmed direct support payments yet.</div>
-            @endforelse
-        </div>
+    <main class="fund-main">
+        <header>
+            <p class="fund-kicker">{{ $candidate->name }}</p>
+            <h1 class="fund-title">Support &amp; Contributions</h1>
+            <p class="fund-muted">Supporters contribute to your campaign through My Leader Kenya. Every shilling you withdraw is recorded with what it was used for, and your contributors can follow it.</p>
+        </header>
+
+        @if(session('success'))<div class="fund-alert ok">{{ session('success') }}</div>@endif
+        @if($errors->any())
+            <div class="fund-alert err">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>
+        @endif
+
+        @unless($open)
+            <section class="fund-card">
+                @if($status === 'requested')
+                    <h2><i class="fas fa-hourglass-half" style="color:#fcd34d"></i> Request sent</h2>
+                    <p class="fund-muted">An admin is reviewing your request to receive contributions. You will get an email once it is switched on. You can still edit what supporters will read.</p>
+                @else
+                    <h2>Receive contributions from supporters</h2>
+                    <p class="fund-muted">Ask the My Leader Kenya team to switch on contributions for your profile. Supporters pay by M-Pesa, Airtel Money, T-Kash or card.</p>
+                @endif
+                @if($charges->isNotEmpty())
+                    <p class="fund-muted" style="margin-top:8px">Platform charges per contribution: {{ $charges->map(fn ($c) => $c->name.' '.$c->label())->join(', ') }}.</p>
+                @endif
+                <form method="POST" action="{{ route('aspirant.support.activation') }}" class="fund-grid" style="margin-top:16px">
+                    @csrf
+                    <label class="fund-field full">Tell supporters why they should back your campaign
+                        <textarea name="pitch" required minlength="30" maxlength="2000" placeholder="What you stand for and what the money will do…">{{ old('pitch', $account?->pitch) }}</textarea>
+                    </label>
+                    <label class="fund-field">Fundraising goal in KES (optional)
+                        <input type="number" name="goal_amount" min="1000" value="{{ old('goal_amount', $account?->goal_amount) }}">
+                    </label>
+                    <div class="fund-field" style="align-content:end">
+                        <button class="fund-btn" type="submit"><i class="fas fa-paper-plane"></i> {{ $status === 'requested' ? 'Update request' : 'Request activation' }}</button>
+                    </div>
+                </form>
+            </section>
+        @else
+            @if($status !== 'active')
+                <div class="fund-alert err">Contributions are <strong>{{ $status }}</strong> for your profile{{ $account->admin_note ? ': '.$account->admin_note : '' }}. You can still withdraw your balance.</div>
+            @endif
+
+            <section class="fund-stats">
+                <div class="fund-stat"><span>Raised</span><strong>{{ $money($totals['raised']) }}</strong><div class="fund-meta">{{ $totals['contributions'] }} contributions</div></div>
+                <div class="fund-stat"><span>Platform charges</span><strong>{{ $money($totals['fees']) }}</strong></div>
+                <div class="fund-stat"><span>Paid out to you</span><strong>{{ $money($totals['paid_out']) }}</strong></div>
+                <div class="fund-stat"><span>In review</span><strong>{{ $money($totals['in_review']) }}</strong></div>
+                <div class="fund-stat hl"><span>Available</span><strong>{{ $money($totals['available']) }}</strong></div>
+            </section>
+
+            <section class="fund-card">
+                <h2>Your support page</h2>
+                <p class="fund-muted">Share this link with your supporters.</p>
+                <div class="fund-share">
+                    <input type="text" readonly value="{{ route('aspirants.support', $candidate) }}" onclick="this.select()">
+                    <a class="fund-btn ghost" href="{{ route('aspirants.support', $candidate) }}" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i> Open</a>
+                </div>
+                <details style="margin-top:14px">
+                    <summary class="fund-muted" style="cursor:pointer">Edit your message to supporters</summary>
+                    <form method="POST" action="{{ route('aspirant.support.activation') }}" class="fund-grid" style="margin-top:12px">
+                        @csrf
+                        <label class="fund-field full">Message
+                            <textarea name="pitch" required minlength="30" maxlength="2000">{{ old('pitch', $account->pitch) }}</textarea>
+                        </label>
+                        <label class="fund-field">Goal in KES (optional)
+                            <input type="number" name="goal_amount" min="1000" value="{{ old('goal_amount', $account->goal_amount) }}">
+                        </label>
+                        <div class="fund-field" style="align-content:end"><button class="fund-btn" type="submit">Save</button></div>
+                    </form>
+                </details>
+            </section>
+
+            <section class="fund-card">
+                <h2>Withdraw</h2>
+                <p class="fund-muted">State what the money is for. Your contributors will see this, along with any receipts you add after the payout. Minimum {{ $money($minWithdrawal) }}.</p>
+                @if($totals['available'] >= $minWithdrawal)
+                    <form method="POST" action="{{ route('aspirant.support.withdrawals.store') }}" class="fund-grid" style="margin-top:14px">
+                        @csrf
+                        <label class="fund-field">Amount (KES)
+                            <input type="number" name="amount" step="0.01" min="{{ $minWithdrawal }}" max="{{ $totals['available'] }}" value="{{ old('amount') }}" required>
+                        </label>
+                        <label class="fund-field">Usage
+                            <select name="usage_category" required>
+                                <option value="">Choose…</option>
+                                @foreach($usageCategories as $key => $label)
+                                    <option value="{{ $key }}" @selected(old('usage_category') === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="fund-field full">What exactly will this money pay for?
+                            <textarea name="usage_description" required minlength="20" maxlength="2000" placeholder="e.g. Printing 2,000 posters and 500 T-shirts for the Kiambu ward tour.">{{ old('usage_description') }}</textarea>
+                        </label>
+                        <label class="fund-field">Pay me by
+                            <select name="payout_method" required>
+                                @foreach($payoutMethods as $key => $label)
+                                    <option value="{{ $key }}" @selected(old('payout_method') === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label class="fund-field">M-Pesa number or bank details
+                            <input type="text" name="payout_account" maxlength="255" value="{{ old('payout_account') }}" required placeholder="0712 345 678 / Bank, branch, account name & number">
+                        </label>
+                        <div class="fund-field full"><button class="fund-btn" type="submit"><i class="fas fa-money-bill-transfer"></i> Request withdrawal</button></div>
+                    </form>
+                @else
+                    <p class="fund-muted" style="margin-top:10px">You need at least {{ $money($minWithdrawal) }} available to withdraw.</p>
+                @endif
+
+                <div class="fund-list">
+                    @foreach($withdrawals as $withdrawal)
+                        <article class="fund-item">
+                            <div class="fund-item-head">
+                                <div>
+                                    <strong>{{ $money($withdrawal->amount) }}</strong> · {{ $withdrawal->usageLabel() }}
+                                    <div class="fund-meta">Requested {{ $withdrawal->created_at->format('d M Y') }} · to {{ $withdrawal->payoutMethodLabel() }}{{ $withdrawal->payout_reference ? ' · ref '.$withdrawal->payout_reference : '' }}</div>
+                                </div>
+                                <span class="fund-badge {{ $badges[$withdrawal->status] ?? 'is-grey' }}">{{ $withdrawal->status }}</span>
+                            </div>
+                            <p>{{ $withdrawal->usage_description }}</p>
+                            @if($withdrawal->admin_note)<div class="fund-note">Admin: {{ $withdrawal->admin_note }}</div>@endif
+                            @if($withdrawal->receipts->isNotEmpty())
+                                <div class="fund-receipts">
+                                    @foreach($withdrawal->receipts as $receipt)
+                                        @if($receipt->fileUrl())<a href="{{ $receipt->fileUrl() }}" target="_blank"><i class="fas fa-paperclip"></i> {{ $receipt->original_name ?: 'Receipt' }}</a>@endif
+                                        @if($receipt->note)<span>{{ $receipt->note }}</span>@endif
+                                    @endforeach
+                                </div>
+                            @endif
+                            @if($withdrawal->status === 'pending')
+                                <form method="POST" action="{{ route('aspirant.support.withdrawals.cancel', $withdrawal) }}" class="fund-inline">
+                                    @csrf
+                                    <button class="fund-btn ghost small" type="submit">Cancel request</button>
+                                </form>
+                            @elseif(in_array($withdrawal->status, ['approved', 'paid'], true))
+                                <form method="POST" action="{{ route('aspirant.support.withdrawals.receipts', $withdrawal) }}" enctype="multipart/form-data" class="fund-inline">
+                                    @csrf
+                                    <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                                    <input type="text" name="note" maxlength="500" placeholder="Note on how it was spent">
+                                    <button class="fund-btn ghost small" type="submit"><i class="fas fa-upload"></i> Add receipt</button>
+                                </form>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+
+            <section class="fund-card">
+                <h2>Contributions</h2>
+                @if($contributions->isEmpty())
+                    <p class="fund-muted">No confirmed contributions yet. Share your support page to get started.</p>
+                @else
+                    <table class="fund-table">
+                        <thead><tr><th>Supporter</th><th>Date</th><th class="num">Amount</th><th class="num">To you</th><th class="num">Used</th></tr></thead>
+                        <tbody>
+                            @foreach($contributions as $contribution)
+                                <tr>
+                                    <td>{{ $contribution->displayName() }}@if($contribution->message)<div class="fund-note">“{{ $contribution->message }}”</div>@endif</td>
+                                    <td>{{ $contribution->paid_at?->format('d M Y') }}</td>
+                                    <td class="num">{{ $money($contribution->amount) }}</td>
+                                    <td class="num">{{ $money($contribution->net_amount) }}</td>
+                                    <td class="num">{{ $money($contribution->spent_amount ?? 0) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <div style="margin-top:12px">{{ $contributions->links() }}</div>
+                @endif
+            </section>
+        @endunless
+
+        @if($supports->isNotEmpty())
+            <section class="fund-card">
+                <h2>Earlier direct support</h2>
+                <p class="fund-muted">Support received before contributions moved to OneKitty. Total after fees: {{ $money($supportTotal) }}.</p>
+                <div class="fund-list">
+                    @foreach($supports as $support)
+                        <article class="fund-item">
+                            <div class="fund-item-head">
+                                <div><strong>{{ $support->supporter_name }}</strong><div class="fund-meta">{{ $support->paid_at?->format('d M Y, H:i') }}</div></div>
+                                <strong style="color:#6ee7b7">{{ $money($support->aspirant_amount) }}</strong>
+                            </div>
+                            <div class="fund-old">{{ $support->message }}</div>
+                            @if($support->replied_at)
+                                <div class="fund-note">Your reply: {{ $support->aspirant_reply }}</div>
+                            @else
+                                <form method="POST" action="{{ route('aspirant.support.reply', $support) }}" class="fund-reply-form">@csrf<textarea name="reply" maxlength="1000" required placeholder="Write a thank-you reply..."></textarea><button class="fund-btn small" type="submit">Send reply</button></form>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </main>
 </div>
 @endsection

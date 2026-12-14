@@ -56,6 +56,7 @@ use App\Http\Controllers\Admin\CoordinatorsGuideController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\Admin\FundingController;
 use App\Http\Controllers\Admin\WardController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Web\AspirantAuditController;
@@ -65,6 +66,7 @@ use App\Http\Controllers\Web\AspirantNewsArticleController;
 use App\Http\Controllers\Web\AspirantRegistrationController;
 use App\Http\Controllers\Web\AspirantSmsBalanceRequestController;
 use App\Http\Controllers\Web\AspirantSupportController;
+use App\Http\Controllers\Web\AspirantContributionController;
 use App\Http\Controllers\Web\AspirantTokenController;
 use App\Http\Controllers\Web\AspirantToolActivationRequestController;
 use App\Http\Controllers\Web\AspirantToolController;
@@ -160,6 +162,11 @@ Route::middleware('throttle:web')->group(function () {
     Route::post('/aspirants/register', [AspirantRegistrationController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.register.store');
     Route::get('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'show'])->middleware('cache.headers:no_store;private')->name('aspirants.claim.show');
     Route::post('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'store'])->middleware(['throttle:6,1', 'cache.headers:no_store;private'])->name('aspirants.claim.store');
+    // Contributions to an aspirant through the platform's OneKitty kitty.
+    Route::get('/aspirants/{candidate}/support', [AspirantContributionController::class, 'create'])->middleware('throttle:public-data')->name('aspirants.support');
+    Route::post('/aspirants/{candidate}/support', [AspirantContributionController::class, 'store'])->middleware(['throttle:6,10', 'cache.headers:no_store;private'])->name('aspirants.support.store');
+    Route::get('/support/contributions/{token}', [AspirantContributionController::class, 'track'])->middleware('cache.headers:no_store;private')->name('contributions.track');
+    Route::get('/support/contributions/{token}/status', [AspirantContributionController::class, 'status'])->middleware(['throttle:40,1', 'cache.headers:no_store;private'])->name('contributions.status');
     Route::post('/aspirants/{candidate}/claim-requests', [CandidateClaimRequestController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.claim-requests.store');
     Route::get('/aspirants', [CandidateController::class, 'publicIndex'])->middleware('throttle:public-data')->name('aspirants.public');
     // Readable county listing URLs: /aspirants/county/nairobi,
@@ -196,6 +203,7 @@ Route::get('/payments/ipay/callback', [AspirantTokenController::class, 'ipayCall
 Route::get('/party/payments/ipay/callback', [PoliticalPartyDashboardController::class, 'callback'])->name('party.payments.ipay.callback');
 Route::get('/toolbox/payments/ipay/callback', [DonorToolboxController::class, 'callback'])->name('toolbox.payments.ipay.callback');
 Route::get('/toolbox/supports/ipay/callback', [DonorToolboxController::class, 'supportCallback'])->name('toolbox.supports.ipay.callback');
+Route::post('/webhooks/onekitty/contributions', [AspirantContributionController::class, 'callback'])->middleware('throttle:120,1')->name('onekitty.callback');
 Route::get('/events/payment/callback', [WebEventController::class, 'callback'])->name('events.payment.callback');
 
 Route::middleware('auth')->group(function () {
@@ -212,6 +220,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/my-account', [MyAccountController::class, 'index'])->name('my-account');
         Route::post('/my-account/aspirants/select', [MyAccountController::class, 'select'])->middleware('throttle:20,1')->name('my-account.aspirants.select');
         Route::get('/my-account/toolbox', [DonorToolboxController::class, 'index'])->name('account.toolbox.index');
+        Route::get('/my-account/contributions', [AspirantContributionController::class, 'mine'])->name('account.contributions.index');
         Route::post('/my-account/toolbox/purchase', [DonorToolboxController::class, 'purchase'])->middleware('throttle:6,10')->name('account.toolbox.purchase');
         Route::post('/my-account/toolbox/adoptions/{campaignToolRequest}/pay', [DonorToolboxController::class, 'pay'])->middleware('throttle:10,1')->name('account.toolbox.adoptions.pay');
         Route::post('/my-account/toolbox/tools/{campaignToolRequest}/redeem', [CampaignToolPaymentController::class, 'redeem'])->middleware('throttle:10,1')->name('account.toolbox.tools.redeem');
@@ -247,6 +256,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/aspirant/tool-activation-requests', [AspirantToolActivationRequestController::class, 'store'])->middleware('throttle:6,10')->name('aspirant.tool-activation-requests.store');
             Route::get('/aspirant/tokens', [AspirantTokenController::class, 'index'])->name('aspirant.tokens.index');
             Route::get('/aspirant/support', [AspirantSupportController::class, 'index'])->name('aspirant.support.index');
+            Route::post('/aspirant/support/activation', [AspirantSupportController::class, 'requestActivation'])->middleware('throttle:6,10')->name('aspirant.support.activation');
+            Route::post('/aspirant/support/withdrawals', [AspirantSupportController::class, 'storeWithdrawal'])->middleware('throttle:6,10')->name('aspirant.support.withdrawals.store');
+            Route::post('/aspirant/support/withdrawals/{withdrawal}/cancel', [AspirantSupportController::class, 'cancelWithdrawal'])->middleware('throttle:10,1')->name('aspirant.support.withdrawals.cancel');
+            Route::post('/aspirant/support/withdrawals/{withdrawal}/receipts', [AspirantSupportController::class, 'storeReceipt'])->middleware('throttle:20,10')->name('aspirant.support.withdrawals.receipts');
             Route::post('/aspirant/support/{aspirantSupportPayment}/reply', [AspirantSupportController::class, 'reply'])->middleware('throttle:10,1')->name('aspirant.support.reply');
             Route::post('/aspirant/tokens/purchase', [AspirantTokenController::class, 'purchase'])->name('aspirant.tokens.purchase');
             Route::post('/aspirant/sms-balance-requests', [AspirantSmsBalanceRequestController::class, 'store'])->middleware('throttle:6,10')->name('aspirant.sms-balance-requests.store');
@@ -403,6 +416,18 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/news/{news}/edit', [NewsArticleController::class, 'edit'])->middleware('permission:news.update')->name('news.edit');
             Route::put('/admin/news/{news}', [NewsArticleController::class, 'update'])->middleware('permission:news.update')->name('news.update');
             Route::delete('/admin/news/{news}', [NewsArticleController::class, 'destroy'])->middleware('permission:news.delete')->name('news.destroy');
+
+            Route::get('/admin/funding', [FundingController::class, 'index'])->middleware('permission:funding.view')->name('funding.index');
+            Route::post('/admin/funding/accounts', [FundingController::class, 'storeAccount'])->middleware('permission:funding.manage')->name('funding.accounts.store');
+            Route::patch('/admin/funding/accounts/{account}', [FundingController::class, 'updateAccount'])->middleware('permission:funding.manage')->name('funding.accounts.update');
+            Route::get('/admin/funding/contributions', [FundingController::class, 'contributions'])->middleware('permission:funding.view')->name('funding.contributions');
+            Route::post('/admin/funding/contributions/{contribution}/recheck', [FundingController::class, 'recheck'])->middleware('permission:funding.manage')->name('funding.contributions.recheck');
+            Route::get('/admin/funding/withdrawals', [FundingController::class, 'withdrawals'])->middleware('permission:funding.view')->name('funding.withdrawals');
+            Route::patch('/admin/funding/withdrawals/{withdrawal}', [FundingController::class, 'reviewWithdrawal'])->middleware('permission:funding.withdrawals')->name('funding.withdrawals.review');
+            Route::get('/admin/funding/charges', [FundingController::class, 'charges'])->middleware('permission:funding.charges')->name('funding.charges');
+            Route::post('/admin/funding/charges', [FundingController::class, 'storeCharge'])->middleware('permission:funding.charges')->name('funding.charges.store');
+            Route::put('/admin/funding/charges/{charge}', [FundingController::class, 'updateCharge'])->middleware('permission:funding.charges')->name('funding.charges.update');
+            Route::delete('/admin/funding/charges/{charge}', [FundingController::class, 'destroyCharge'])->middleware('permission:funding.charges')->name('funding.charges.destroy');
 
             Route::get('/admin/videos', [VideoController::class, 'index'])->middleware('permission:videos.view')->name('videos.index');
             Route::get('/admin/videos/create', [VideoController::class, 'create'])->middleware('permission:videos.create')->name('videos.create');
