@@ -11,7 +11,7 @@
 <section class="news-account-content">
 <p class="news-kicker">Aspirant Dashboard</p><h1 class="news-title">Submit an event</h1><p class="news-subtitle">Your event stays private until an administrator approves it. Set your own ticket price — enter 0 for a free event.</p>
 <div class="news-actions"><a class="news-button" href="{{ route('aspirant.events.index') }}">&larr; My Events</a></div>
-@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#fecaca">{{ $errors->first() }}</div>@endif
+@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--lt-fg-fecaca, #fecaca)">{{ $errors->first() }}</div>@endif
 <form class="news-form" method="POST" action="{{ route('aspirant.events.store') }}" enctype="multipart/form-data">@csrf
 <div class="news-form-grid">
 <div class="news-field full"><label for="title">Event title *</label><input id="title" name="title" value="{{ old('title') }}" maxlength="255" required placeholder="e.g. Youth Town Hall on County Development">@error('title')<p class="news-error">{{ $message }}</p>@enderror</div>

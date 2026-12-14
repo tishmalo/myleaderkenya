@@ -7,8 +7,8 @@
     /* Import variables and base styles from landing */
     :root {
         --kenya-red:    #BB0000;
-        --kenya-black:  #111111;
-        --kenya-white:  #F5F5F0;
+        --kenya-black:  var(--lt-pg-111111, #111111);
+        --kenya-white:  var(--lt-fg-f5f5f0, #F5F5F0);
         --gold:         #D4AF37;
         --green-bright: #00A86B;
         --red-bright:   #E8001A;
@@ -34,8 +34,8 @@
 
     /* NAV */
     nav.main-nav {
-        background: rgba(10,10,10,0.97);
-        border-bottom: 1px solid rgba(255,255,255,0.07);
+        background: rgba(var(--lt-paper, 10,10,10),0.97);
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
         backdrop-filter: blur(16px);
         position: sticky; top: 0px; z-index: 100;
     }
@@ -48,12 +48,12 @@
     .brand-logo { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; }
     .logo-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
     .brand-text { line-height: 1.1; }
-    .brand-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; color: white; letter-spacing: 1px; }
+    .brand-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; color: var(--lt-fg-ffffff, white); letter-spacing: 1px; }
     .brand-sub  { font-size: 11px; color: var(--green-bright); letter-spacing: 2px; margin-top: -2px; font-weight: 500; }
 
     .nav-links { display: flex; gap: 36px; }
     .nav-links a {
-        font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.55);
+        font-size: 13px; font-weight: 600; color: rgba(var(--lt-ink, 255,255,255),0.55);
         text-decoration: none; letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--kenya-white); }
@@ -61,11 +61,11 @@
     .nav-cta { display: flex; gap: 12px; align-items: center; }
     .btn-ghost {
         padding: 9px 20px; font-size: 13px; font-weight: 600;
-        color: rgba(255,255,255,0.5); letter-spacing: 1px; text-transform: uppercase;
+        color: rgba(var(--lt-ink, 255,255,255),0.5); letter-spacing: 1px; text-transform: uppercase;
         background: none; border: none; cursor: pointer; text-decoration: none;
         transition: color 0.2s;
     }
-    .btn-ghost:hover { color: white; }
+    .btn-ghost:hover { color: var(--lt-fg-ffffff, white); }
     .btn-primary {
         padding: 10px 24px; font-size: 13px; font-weight: 700;
         background: var(--kenya-red); color: white; border-radius: 6px;
@@ -76,12 +76,12 @@
     .btn-primary:hover { background: #d00; transform: translateY(-1px); }
 
     /* FOOTER */
-    footer { border-top: 1px solid rgba(255,255,255,0.06); background: #080808; padding: 52px 32px; text-align: center; }
-    .footer-logo  { font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; color: rgba(255,255,255,0.2); margin-bottom: 20px; }
-    .footer-copy  { font-size: 13px; color: rgba(255,255,255,0.2); }
+    footer { border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.06); background: var(--lt-bg-080808, #080808); padding: 52px 32px; text-align: center; }
+    .footer-logo  { font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 2px; color: rgba(var(--lt-ink, 255,255,255),0.2); margin-bottom: 20px; }
+    .footer-copy  { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),0.2); }
     .footer-links { display: flex; justify-content: center; gap: 32px; margin-top: 16px; }
-    .footer-links a { font-size: 13px; color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
-    .footer-links a:hover { color: rgba(255,255,255,0.6); }
+    .footer-links a { font-size: 13px; color: rgba(var(--lt-ink, 255,255,255),0.25); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: rgba(var(--lt-ink, 255,255,255),0.6); }
 
     /* DONATE SECTION */
     .donate-container {
@@ -103,7 +103,7 @@
 
     .donate-card {
         background: rgba(22,22,22,0.92);
-        border: 1px solid rgba(255,255,255,0.1);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
         border-radius: 20px;
         padding: 40px;
         backdrop-filter: blur(12px);
@@ -132,7 +132,7 @@
     .donate-why-text {
         font-size: 17px;
         line-height: 1.7;
-        color: rgba(245,245,240,0.8);
+        color: rgba(var(--lt-ink, 245,245,240),0.8);
         margin-bottom: 30px;
     }
 
@@ -154,7 +154,7 @@
 
     .whatsapp-text {
         font-size: 15px;
-        color: rgba(245,245,240,0.9);
+        color: rgba(var(--lt-ink, 245,245,240),0.9);
     }
 
     .whatsapp-link {
@@ -168,7 +168,7 @@
     }
 
     .payment-options {
-        border-top: 1px solid rgba(255,255,255,0.1);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
         padding-top: 40px;
     }
 
@@ -187,8 +187,8 @@
     }
 
     .payment-method {
-        background: #0f0f0f;
-        border: 1px solid rgba(255,255,255,0.05);
+        background: var(--lt-bg-0f0f0f, #0f0f0f);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),0.05);
         border-radius: 12px;
         padding: 24px;
         text-align: center;
@@ -203,7 +203,7 @@
     .payment-icon {
         font-size: 40px;
         margin-bottom: 16px;
-        color: rgba(245,245,240,0.5);
+        color: rgba(var(--lt-ink, 245,245,240),0.5);
     }
 
     .payment-method-name {
@@ -321,7 +321,7 @@
                         </div>
                     @endforelse
                 </div>
-                <p style="text-align:center; font-size:12px; color:rgba(255,255,255,0.4); margin-top:24px;">
+                <p style="text-align:center; font-size:12px; color:rgba(var(--lt-ink, 255,255,255),0.4); margin-top:24px;">
                     Thank you immensely for your support. Together, we can shape the future.
                 </p>
             </div>

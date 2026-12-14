@@ -49,6 +49,8 @@
     <link rel="preload" as="image" href="{{ asset('images/mlkfav.png') }}" fetchpriority="high">
     <link rel="preload" as="image" href="{{ asset('images/ml1.jpg') }}" fetchpriority="high">
 
+    <x-theme-head />
+
     @stack('styles')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -79,7 +81,7 @@
     z-index: 100000;
     display: grid;
     place-items: center;
-    background: #000;
+    background: var(--lt-bg-000000, #000);
     transition: opacity .28s ease, visibility .28s ease;
   }
   .site-boot-loader.is-hidden {
@@ -140,7 +142,7 @@
   }
  
   .material-icons-telvoip {
-    color: white !important;
+    color: var(--lt-fg-ffffff, white) !important;
     font-family: 'Material Icons' !important;
     font-size: 28px !important;
   }
@@ -175,7 +177,7 @@
     top: 8px !important;
     right: 10px !important;
     background: red !important;
-    color: white !important;
+    color: var(--lt-fg-ffffff, white) !important;
     border: none !important;
     border-radius: 50% !important;
     width: 28px !important;
@@ -211,7 +213,7 @@
   .whatsapp-button svg {
     width: 32px !important;
     height: 32px !important;
-    fill: white !important;
+    fill: var(--lt-fg-ffffff, white) !important;
   }
 </style>
  

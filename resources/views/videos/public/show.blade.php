@@ -6,36 +6,36 @@
 .vid-watch { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .vid-player {
     position: relative; aspect-ratio: 16 / 9; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: #000;
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.08); border-radius: 18px; background: var(--lt-bg-000000, #000);
 }
 .vid-player iframe, .vid-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .vid-player.is-portrait { aspect-ratio: 9 / 16; max-height: 78vh; margin: 0 auto; }
 .vid-linkout {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: linear-gradient(135deg, rgba(187,0,0,0.25), rgba(0,102,0,0.25)); color: #fff; text-decoration: none; text-align: center; padding: 20px;
+    background: linear-gradient(135deg, rgba(187,0,0,0.25), rgba(0,102,0,0.25)); color: var(--lt-fg-ffffff, #fff); text-decoration: none; text-align: center; padding: 20px;
 }
 .vid-linkout i { font-size: 40px; }
 .vid-watch h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; margin: 16px 0 8px; }
-.vid-watch-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: rgba(245,245,240,0.5); margin-bottom: 14px; }
+.vid-watch-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),0.5); margin-bottom: 14px; }
 .vid-watch-meta a { color: inherit; }
-.vid-description { font-size: 16px; line-height: 1.7; color: rgba(245,245,240,0.75); white-space: pre-line; }
+.vid-description { font-size: 16px; line-height: 1.7; color: rgba(var(--lt-ink, 245,245,240),0.75); white-space: pre-line; }
 .vid-people { display: grid; gap: 10px; margin-top: 18px; }
 .vid-person {
     display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: #141414; text-decoration: none; color: var(--kenya-white);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.08); border-radius: 14px; background: var(--lt-bg-141414, #141414); text-decoration: none; color: var(--kenya-white);
 }
 .vid-person img, .vid-person .vid-person-mark {
     width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none;
-    display: flex; align-items: center; justify-content: center; background: #1b1b1d; color: var(--green-bright);
+    display: flex; align-items: center; justify-content: center; background: var(--lt-bg-1b1b1d, #1b1b1d); color: var(--green-bright);
 }
-.vid-person small { display: block; color: rgba(245,245,240,0.45); font-size: 12px; }
+.vid-person small { display: block; color: rgba(var(--lt-ink, 245,245,240),0.45); font-size: 12px; }
 .vid-person-links { margin-left: auto; display: flex; gap: 10px; font-size: 12px; }
 .vid-person-links a { color: var(--green-bright); text-decoration: none; }
 .vid-side h3 { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
 .vid-side .vid-grid { grid-template-columns: 1fr; }
-.vid-back { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 14px; color: rgba(245,245,240,0.55); text-decoration: none; font-size: 13px; }
+.vid-back { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 14px; color: rgba(var(--lt-ink, 245,245,240),0.55); text-decoration: none; font-size: 13px; }
 .vid-back:hover { color: var(--green-bright); }
-.vid-draft-note { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(234,179,8,0.12); color: #fcd34d; font-size: 13px; }
+.vid-draft-note { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: rgba(234,179,8,0.12); color: var(--lt-fg-fcd34d, #fcd34d); font-size: 13px; }
 @media (max-width: 1100px) { .vid-watch { grid-template-columns: 1fr; } .vid-side .vid-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
 </style>
 
@@ -130,7 +130,7 @@
                 @forelse($related as $relatedVideo)
                     @include('videos.public._card', ['video' => $relatedVideo])
                 @empty
-                    <p style="font-size:13px;color:rgba(245,245,240,0.5)">No other videos yet.</p>
+                    <p style="font-size:13px;color:rgba(var(--lt-ink, 245,245,240),0.5)">No other videos yet.</p>
                 @endforelse
             </div>
         </aside>

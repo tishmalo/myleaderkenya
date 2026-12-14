@@ -152,8 +152,8 @@
 @endphp
 <style>
 .frontend-nav {
-    background: rgba(10,10,10,0.97);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: rgba(var(--lt-paper, 10,10,10),0.97);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
     backdrop-filter: blur(16px);
     position: sticky;
     top: 0;
@@ -193,7 +193,7 @@
     font-family: 'Oswald', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: white;
+    color: var(--lt-fg-ffffff, white);
     letter-spacing: 1px;
     white-space: nowrap;
 }
@@ -222,7 +222,7 @@
     padding: 12px 10px;
     border: 0;
     background: transparent;
-    color: rgba(255,255,255,0.62);
+    color: rgba(var(--lt-ink, 255,255,255),0.62);
     cursor: pointer;
     font-size: 12px;
     font-weight: 700;
@@ -236,7 +236,7 @@
 .frontend-nav-trigger:hover,
 .frontend-nav-item.active > .frontend-nav-link,
 .frontend-nav-item.active > .frontend-nav-trigger {
-    color: white;
+    color: var(--lt-fg-ffffff, white);
 }
 .frontend-nav-chevron { font-size: 10px; opacity: 0.7; }
 .frontend-nav-dropdown {
@@ -245,9 +245,9 @@
     left: 0;
     min-width: 230px;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
     box-shadow: 0 22px 50px rgba(0,0,0,0.42);
     opacity: 0;
     visibility: hidden;
@@ -259,7 +259,7 @@
 }
 .frontend-nav-subdropdown::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: rgba(255,255,255,0.18);
+    background: rgba(var(--lt-ink, 255,255,255),0.18);
 }
 .frontend-nav-item:hover > .frontend-nav-dropdown,
 .frontend-nav-item:focus-within > .frontend-nav-dropdown {
@@ -272,7 +272,7 @@
     display: block;
     padding: 10px 12px;
     border-radius: 6px;
-    color: rgba(255,255,255,0.66);
+    color: rgba(var(--lt-ink, 255,255,255),0.66);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2px;
@@ -304,9 +304,9 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
     box-shadow: 0 22px 50px rgba(0,0,0,0.42);
     opacity: 0;
     visibility: hidden;
@@ -321,7 +321,7 @@
 }
 .frontend-nav-dropdown a:hover,
 .frontend-nav-dropdown-trigger:hover {
-    background: rgba(255,255,255,0.06);
+    background: rgba(var(--lt-ink, 255,255,255),0.06);
     color: var(--green-bright, #00A86B);
 }
 .frontend-nav-dropdown-item { position: relative; }
@@ -339,9 +339,9 @@
     max-height: 70vh;
     overflow-y: auto;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.1);
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
     box-shadow: 0 22px 50px rgba(0,0,0,0.42);
     opacity: 0;
     visibility: hidden;
@@ -378,9 +378,9 @@
 }
 .frontend-nav-actions .btn-ghost {
     background: transparent;
-    color: rgba(255,255,255,0.62);
+    color: rgba(var(--lt-ink, 255,255,255),0.62);
 }
-.frontend-nav-actions .btn-ghost:hover { color: white; }
+.frontend-nav-actions .btn-ghost:hover { color: var(--lt-fg-ffffff, white); }
 .frontend-nav-actions .btn-primary {
     background: var(--kenya-red, #BB0000);
     color: white;
@@ -396,7 +396,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(0,0,0,0.76);
+    background: rgba(var(--lt-paper, 0,0,0),0.76);
     backdrop-filter: blur(10px);
 }
 .aspirant-register-modal.is-open { display: flex; }
@@ -404,9 +404,9 @@
     width: min(960px, 100%);
     height: min(820px, calc(100vh - 48px));
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.14);
     border-radius: 18px;
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
     box-shadow: 0 28px 80px rgba(0,0,0,0.65);
 }
 .aspirant-register-head {
@@ -416,8 +416,8 @@
     gap: 16px;
     min-height: 54px;
     padding: 12px 16px 12px 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    background: #111;
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+    background: var(--lt-bg-111111, #111);
 }
 .aspirant-register-title {
     font-family: 'Oswald', sans-serif;
@@ -429,9 +429,9 @@
 .aspirant-register-close {
     width: 34px;
     height: 34px;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),0.12);
     border-radius: 8px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(var(--lt-ink, 255,255,255),0.05);
     color: var(--kenya-white, #f5f5f0);
     cursor: pointer;
 }
@@ -442,13 +442,13 @@
 .aspirant-register-body {
     position: relative;
     height: calc(100% - 54px);
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
 }
 .aspirant-register-frame {
     width: 100%;
     height: 100%;
     border: 0;
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
     opacity: 0;
     transition: opacity .2s ease;
 }
@@ -463,15 +463,15 @@
     justify-content: center;
     gap: 18px;
     padding: 24px;
-    background: #0a0a0a;
-    color: #f5f5f0;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
+    color: var(--lt-fg-f5f5f0, #f5f5f0);
     text-align: center;
 }
 .aspirant-register-body.is-loaded .aspirant-register-loader { display: none; }
 .aspirant-register-loader-flag {
     width: 92px;
     height: 58px;
-    border-top: 18px solid #050505;
+    border-top: 18px solid var(--lt-bd-050505, #050505);
     border-bottom: 18px solid #087830;
     border-radius: 5px;
     background: #bb0000;
@@ -486,7 +486,7 @@
 }
 .aspirant-register-loader-copy {
     margin: -8px 0 0;
-    color: #aaa;
+    color: var(--lt-fg-aaaaaa, #aaa);
     font-size: 14px;
 }
 .aspirant-register-loader-link {
@@ -525,10 +525,10 @@
         justify-content: center;
         width: 42px;
         height: 42px;
-        border: 1px solid rgba(255,255,255,0.12);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),0.12);
         border-radius: 8px;
-        background: rgba(255,255,255,0.04);
-        color: white;
+        background: rgba(var(--lt-ink, 255,255,255),0.04);
+        color: var(--lt-fg-ffffff, white);
         cursor: pointer;
     }
     .frontend-nav-mobile-panel.open {
@@ -544,8 +544,8 @@
         justify-content: space-between;
         width: 100%;
         padding: 13px 0;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        color: rgba(255,255,255,0.78);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.08);
+        color: rgba(var(--lt-ink, 255,255,255),0.78);
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -566,7 +566,7 @@
     .frontend-nav-mobile-subsummary {
         display: block;
         padding: 9px 0;
-        color: rgba(255,255,255,0.58);
+        color: rgba(var(--lt-ink, 255,255,255),0.58);
         font-size: 13px;
         text-decoration: none;
     }
@@ -583,7 +583,7 @@
     }
     .frontend-nav-mobile-grandchildren a {
         font-size: 12px;
-        color: rgba(255,255,255,0.48);
+        color: rgba(var(--lt-ink, 255,255,255),0.48);
     }
 }
 </style>
@@ -635,6 +635,10 @@
         </ul>
 
         <div class="frontend-nav-actions">
+            <button class="theme-toggle" type="button" onclick="window.mlkToggleTheme()" aria-label="Switch between light and dark theme" title="Switch theme" data-theme-toggle>
+                <i class="fas fa-sun theme-toggle-dark" aria-hidden="true"></i>
+                <i class="fas fa-moon theme-toggle-light" aria-hidden="true"></i>
+            </button>
             @guest
                 <button class="btn-ghost" onclick="window.openFrontendAuth('login')">Login</button>
                 <a href="{{ $submitAspirantUrl }}" class="btn-primary" data-aspirant-register-popup>Submit Aspirant</a>
@@ -690,6 +694,11 @@
                 <a href="{{ $buildMenuUrl($item) }}" class="frontend-nav-mobile-link">{{ $item['label'] }}</a>
             @endif
         @endforeach
+
+        <button class="frontend-nav-mobile-link theme-toggle theme-toggle-wide" type="button" onclick="window.mlkToggleTheme()" data-theme-toggle>
+            <i class="fas fa-sun theme-toggle-dark" aria-hidden="true"></i><span class="theme-toggle-dark">Light theme</span>
+            <i class="fas fa-moon theme-toggle-light" aria-hidden="true"></i><span class="theme-toggle-light">Dark theme</span>
+        </button>
 
         @guest
             <button class="frontend-nav-mobile-link" type="button" onclick="window.openFrontendAuth('login')">Login</button>

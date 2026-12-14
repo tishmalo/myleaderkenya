@@ -105,30 +105,30 @@
 </div>
 
 <style>
-    .county-page { min-height: 100vh; background: #0a0a0a; color: #f5f5f0; }
+    .county-page { min-height: 100vh; background: var(--lt-bg-0a0a0a, #0a0a0a); color: var(--lt-fg-f5f5f0, #f5f5f0); }
     .county-page-shell { max-width: var(--site-max); margin: 0 auto; padding: 0 18px 60px; }
-    .county-hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: center; border: 1px solid #26262a; border-radius: 20px; background: #111113; padding: clamp(22px, 4vw, 40px); margin-top: 22px; }
-    .county-hero-kicker { margin: 0; color: #34d399; font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+    .county-hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: center; border: 1px solid var(--lt-bd-26262a, #26262a); border-radius: 20px; background: var(--lt-bg-111113, #111113); padding: clamp(22px, 4vw, 40px); margin-top: 22px; }
+    .county-hero-kicker { margin: 0; color: var(--lt-fg-34d399, #34d399); font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
     .county-hero-name { margin: 8px 0 0; font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
-    .county-hero-sub { margin: 6px 0 0; color: #a1a1aa; font-size: 14px; }
+    .county-hero-sub { margin: 6px 0 0; color: var(--lt-fg-a1a1aa, #a1a1aa); font-size: 14px; }
     .county-hero-stats { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
     .county-hero-stat span, .county-hero-stat strong { display: block; }
-    .county-hero-stat span { color: #71717a; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .county-hero-stat span { color: var(--lt-fg-71717a, #71717a); font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
     .county-hero-stat strong { margin-top: 4px; font-size: 20px; }
     .county-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .county-hero-action { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #3f3f46; border-radius: 11px; padding: 11px 18px; color: #d4d4d8; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .county-hero-action { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--lt-bd-3f3f46, #3f3f46); border-radius: 11px; padding: 11px 18px; color: var(--lt-fg-d4d4d8, #d4d4d8); font-size: 13px; font-weight: 800; text-decoration: none; }
     .county-hero-action.primary { border-color: transparent; background: #059669; color: #fff; }
     .county-hero-image img { width: 100%; border-radius: 16px; object-fit: cover; }
     .county-constituencies { margin-top: 30px; }
     .county-position-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .county-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
     .county-section-head h2 { margin: 0; font-size: 22px; font-weight: 800; }
-    .county-section-link { color: #34d399; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .county-section-link { color: var(--lt-fg-34d399, #34d399); font-size: 13px; font-weight: 800; text-decoration: none; }
     .county-constituency-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-    .county-constituency-card { display: flex; flex-direction: column; gap: 5px; border: 1px solid #27272a; border-radius: 14px; background: #111113; padding: 14px 16px; color: #fff; text-decoration: none; }
+    .county-constituency-card { display: flex; flex-direction: column; gap: 5px; border: 1px solid var(--lt-bd-27272a, #27272a); border-radius: 14px; background: var(--lt-bg-111113, #111113); padding: 14px 16px; color: var(--lt-fg-ffffff, #fff); text-decoration: none; }
     .county-constituency-card:hover { border-color: #059669; }
     .county-constituency-name { font-size: 14px; font-weight: 800; }
-    .county-constituency-meta { color: #71717a; font-size: 12px; }
+    .county-constituency-meta { color: var(--lt-fg-71717a, #71717a); font-size: 12px; }
     @media (max-width: 820px) { .county-hero { grid-template-columns: 1fr; } .county-position-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .county-position-grid { grid-template-columns: 1fr; } }
 </style>

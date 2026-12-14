@@ -9,7 +9,7 @@
 
     <style>
     .poll-share-page {
-        background: #101010;
+        background: var(--lt-bg-101010, #101010);
         padding: 48px 0 80px;
     }
     .poll-share-inner {
@@ -24,7 +24,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: rgba(245,245,240,0.4);
+        color: rgba(var(--lt-ink, 245,245,240),0.4);
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -45,7 +45,7 @@
         margin: 0 0 12px;
     }
     .poll-share-sub {
-        color: rgba(245,245,240,0.45);
+        color: rgba(var(--lt-ink, 245,245,240),0.45);
         font-size: 14px;
         margin: 0;
     }
@@ -56,15 +56,15 @@
         gap: 10px;
         margin-top: 32px;
         padding: 18px 0;
-        border-top: 1px solid rgba(255,255,255,0.07);
-        border-bottom: 1px solid rgba(255,255,255,0.07);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),0.07);
     }
     .poll-share-label {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         margin-right: 6px;
-        color: rgba(245,245,240,0.6);
+        color: rgba(var(--lt-ink, 245,245,240),0.6);
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -79,17 +79,17 @@
         font-size: 13px;
         font-weight: 700;
         text-decoration: none;
-        color: #fff;
+        color: var(--lt-fg-ffffff, #fff);
         transition: filter .2s, transform .2s;
     }
     .poll-share-btn:hover {
         filter: brightness(1.12);
         transform: translateY(-1px);
     }
-    .poll-share-btn.is-whatsapp  { background: #25D366; }
-    .poll-share-btn.is-x         { background: #111; border: 1px solid rgba(255,255,255,0.18); }
-    .poll-share-btn.is-facebook  { background: #1877F2; }
-    .poll-share-btn.is-copy      { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); cursor: pointer; }
+    .poll-share-btn.is-whatsapp  { background: #25D366; color: #fff; }
+    .poll-share-btn.is-x         { background: var(--lt-bg-111111, #111); border: 1px solid rgba(var(--lt-ink, 255,255,255),0.18); }
+    .poll-share-btn.is-facebook  { background: #1877F2; color: #fff; }
+    .poll-share-btn.is-copy      { background: rgba(var(--lt-ink, 255,255,255),0.1); border: 1px solid rgba(var(--lt-ink, 255,255,255),0.15); cursor: pointer; }
 
     @media (max-width: 768px) {
         .poll-share-bar { justify-content: flex-start; }

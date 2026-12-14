@@ -36,9 +36,9 @@
 /* Matches the campaign media card on the aspirant page. */
 .rail-video {
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,.09);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),.09);
     border-radius: 13px;
-    background: #111;
+    background: var(--lt-bg-111111, #111);
 }
 .rail-video-label {
     display: flex;
@@ -46,13 +46,13 @@
     gap: 8px;
     min-height: 40px;
     padding: 9px 12px;
-    color: #fff;
+    color: var(--lt-fg-ffffff, #fff);
     font-family: 'Oswald', sans-serif;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: .3px;
 }
-.rail-video-label i.fa-youtube { color: #ff3434; }
+.rail-video-label i.fa-youtube { color: var(--lt-fg-ff3434, #ff3434); }
 .rail-video-thumb {
     position: relative;
     display: block;
@@ -60,7 +60,7 @@
     aspect-ratio: 16/9;
     border: 0;
     padding: 0;
-    background: #000;
+    background: var(--lt-bg-000000, #000);
     cursor: pointer;
 }
 .rail-video-thumb img {
@@ -94,7 +94,7 @@
     width: 100%;
     aspect-ratio: 16/9;
     border: 0;
-    background: #000;
+    background: var(--lt-bg-000000, #000);
 }
 
 /* ---------- rail layout: card grid (~70%) beside the rail (~30%) ---------- */

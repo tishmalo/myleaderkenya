@@ -28,7 +28,7 @@
                 <p class="auth-panel-sub">Kenya's youth voter movement.<br>Register. Vote. Lead.</p>
                 <div class="auth-panel-flags">
                     <div class="auth-flag-bar" style="background:var(--kenya-green)"></div>
-                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(255,255,255,0.1)"></div>
+                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(var(--lt-ink, 255,255,255),0.1)"></div>
                     <div class="auth-flag-bar" style="background:var(--kenya-red)"></div>
                 </div>
             </div>
@@ -170,7 +170,7 @@
 
 
     <!-- HERO -->
-<section class="hero">
+<section class="hero theme-dark">
     <div id="hero-slider">
         <div class="hero-slide active" style="background-image: url('{{ asset('images/ml1.jpg') }}')"></div>
         <div class="hero-slide" data-bg="{{ asset('images/ml2.jpg') }}"></div>
@@ -230,7 +230,7 @@
         <div class="hero-card">
             <div class="hero-card-header">
                 <div class="hc-dot" style="background:var(--kenya-red)"></div>
-                <div class="hc-dot" style="background:rgba(255,255,255,0.15)"></div>
+                <div class="hc-dot" style="background:rgba(var(--lt-ink, 255,255,255),0.15)"></div>
                 <div class="hc-dot" style="background:var(--kenya-green)"></div>
             </div>
             <div class="hero-card-banner">
@@ -279,7 +279,7 @@
     <div class="slider-dots" id="slider-dots"></div>
 </section>
 
-    <div class="section-stripe" style="background:linear-gradient(90deg, var(--kenya-red) 0% 33.3%, #111 33.3% 66.6%, var(--kenya-green) 66.6% 100%)"></div>
+    <div class="section-stripe" style="background:linear-gradient(90deg, var(--kenya-red) 0% 33.3%, var(--lt-bg-111111, #111) 33.3% 66.6%, var(--kenya-green) 66.6% 100%)"></div>
 
     <!-- FEATURED ASPIRANTS -->
     <section class="featured-aspirants-section">
