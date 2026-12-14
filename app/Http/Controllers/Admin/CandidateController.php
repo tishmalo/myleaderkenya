@@ -84,10 +84,7 @@ class CandidateController extends Controller
 
     public function edit(Candidate $candidate): View
     {
-        $data = $this->candidateService->getEditData($candidate);
-        $data['linkedUser'] = $this->accountPasswordService->linkedUser($data['candidate']);
-
-        return view('candidates.edit', $data);
+        return view('candidates.edit', $this->candidateService->getEditData($candidate));
     }
 
     public function update(CandidateUpdateRequest $request, Candidate $candidate): RedirectResponse

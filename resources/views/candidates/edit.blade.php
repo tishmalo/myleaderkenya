@@ -299,20 +299,16 @@
         </form>
 
         <section data-candidate-tab-panel="account" class="hidden">
+            @php($linkedUser = $candidate->user)
             <div class="rounded-3xl border border-zinc-800 bg-zinc-950 p-6">
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-semibold text-white"><i class="fas fa-key mr-2 text-emerald-500"></i>Aspirant Login &amp; Password</h2>
-                        <p class="mt-1 text-sm text-zinc-500">Set a new password for this aspirant, or email them a reset link so they choose their own.</p>
-                    </div>
+                <h2 class="text-xl font-semibold text-white"><i class="fas fa-key mr-2 text-emerald-500"></i>Aspirant Login &amp; Password</h2>
+                <p class="mt-1 text-sm text-zinc-500">
                     @if($linkedUser)
-                        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-300">
-                            <span class="block text-xs uppercase tracking-wide text-zinc-500">Login account</span>
-                            <strong class="text-white">{{ $linkedUser->name }}</strong>
-                            <span class="block text-xs text-zinc-400">{{ $linkedUser->email ?: 'No email address' }}</span>
-                        </div>
+                        Login account: <span class="text-zinc-300">{{ $linkedUser->name }}</span> &bull; {{ $linkedUser->email ?: 'no email address' }}
+                    @else
+                        Set a new password for this aspirant, or email them a reset link so they choose their own.
                     @endif
-                </div>
+                </p>
 
                 @if(! $linkedUser)
                     <div class="mt-6 rounded-2xl border border-amber-700/60 bg-amber-950/40 px-5 py-4 text-sm text-amber-100">
@@ -343,10 +339,6 @@
                             @csrf
                             <h3 class="text-base font-semibold text-white"><i class="fas fa-envelope mr-2 text-emerald-500"></i>Send a reset link</h3>
                             <p class="mt-1 text-sm text-zinc-500">We email a one-time link to the aspirant. The link expires after {{ (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60) }} minutes.</p>
-                            <p class="mt-4 rounded-2xl bg-zinc-950 px-4 py-3 text-sm text-zinc-300">
-                                <span class="block text-xs uppercase tracking-wide text-zinc-500">Send to</span>
-                                {{ $linkedUser->email ?: 'No email address on this account' }}
-                            </p>
                             <button type="submit" @disabled(blank($linkedUser->email)) class="mt-4 w-full rounded-2xl border border-emerald-600 py-3 font-semibold text-emerald-300 hover:bg-emerald-950 disabled:cursor-not-allowed disabled:border-zinc-700 disabled:text-zinc-500">
                                 <i class="fas fa-paper-plane mr-2"></i>Email Reset Link
                             </button>
