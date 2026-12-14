@@ -1,4 +1,18 @@
 // Source Blade: resources/views/landing.blade.php
+
+// The hero fills the screen below the menu; tell the CSS how tall the menu is.
+(function () {
+    function setHeroOffset() {
+        var hero = document.querySelector('.hero');
+        if (!hero) return;
+        var top = Math.max(0, Math.round(hero.getBoundingClientRect().top + window.scrollY));
+        document.documentElement.style.setProperty('--hero-offset', top + 'px');
+    }
+    setHeroOffset();
+    document.addEventListener('DOMContentLoaded', setHeroOffset);
+    window.addEventListener('load', setHeroOffset);
+    window.addEventListener('resize', setHeroOffset);
+})();
 function readLandingJson(value, fallback) {
     if (!value) return fallback;
 
