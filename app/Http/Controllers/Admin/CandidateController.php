@@ -16,6 +16,7 @@ use App\Models\Candidate;
 use App\Models\CandidateTransferRun;
 use App\Models\Constituency;
 use App\Models\County;
+use App\Models\Ward;
 use App\Services\Admin\CandidateAccountPasswordService;
 use App\Services\Admin\CandidateClaimLinkService;
 use App\Services\Admin\CandidateService;
@@ -24,9 +25,11 @@ use App\Services\Web\CandidateSeoService;
 use App\Services\Web\PublicCountyService;
 use App\Services\Web\UserLinkService;
 use App\Services\Web\ViewTracker;
+use App\Support\AspirantUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -171,32 +174,68 @@ class CandidateController extends Controller
             ->with('success', 'Aspirant deleted successfully.');
     }
 
-    public function publicIndex(PublicAspirantFilterRequest $request): View
+    public function publicIndex(PublicAspirantFilterRequest $request): RedirectResponse|View
     {
-        return $this->renderPublicIndex($request->validated());
+        $filters = $request->validated();
+
+        // Old query links such as ?position=4&bloc=3 move permanently to the
+        // readable path, so search engines index one URL per listing.
+        $readable = AspirantUrl::for($filters);
+
+        if (! str_contains($readable, '?') && rtrim($readable, '/') !== rtrim(route('aspirants.public'), '/')) {
+            $rest = Arr::except($request->query(), array_keys($request->rules()));
+
+            return redirect()->to($rest === [] ? $readable : $readable.'?'.Arr::query($rest), 301);
+        }
+
+        return $this->renderPublicIndex($filters);
     }
 
     /**
      * Readable listing URL: /aspirants/mp/nairobi/dagoretti-north.
      */
-    public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null): View
+    public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null, ?string $ward = null): View
     {
-        return $this->renderArea($request, ['position' => $position], $county, $constituency);
+        return $this->renderArea($request, ['position' => $position], $county, $constituency, $ward);
     }
 
     /**
      * Readable county listing URL: /aspirants/county/nairobi and
      * /aspirants/county/nairobi/dagoretti-north.
      */
-    public function publicCountyArea(Request $request, string $county, ?string $constituency = null): View
+    public function publicCountyArea(Request $request, string $county, ?string $constituency = null, ?string $ward = null): View
     {
-        return $this->renderArea($request, [], $county, $constituency);
+        return $this->renderArea($request, [], $county, $constituency, $ward);
+    }
+
+    /**
+     * Readable region listing URL: /aspirants/region/mt-kenya.
+     */
+    public function publicRegion(Request $request, string $bloc): View
+    {
+        return $this->renderArea($request, ['bloc' => $this->blocIdForSlug($bloc)]);
+    }
+
+    /**
+     * Readable region listing URL for one position: /aspirants/governor/region/mt-kenya.
+     */
+    public function publicPositionRegion(Request $request, string $position, string $bloc): View
+    {
+        return $this->renderArea($request, ['position' => $position, 'bloc' => $this->blocIdForSlug($bloc)]);
+    }
+
+    private function blocIdForSlug(string $slug): int
+    {
+        $id = AspirantUrl::blocIdForSlug($slug);
+        abort_if($id === null, 404);
+
+        return $id;
     }
 
     /**
      * The path slugs are turned back into the names the candidates store.
      */
-    private function renderArea(Request $request, array $filters, ?string $county, ?string $constituency): View
+    private function renderArea(Request $request, array $filters, ?string $county = null, ?string $constituency = null, ?string $ward = null): View
     {
         if ($county !== null) {
             $filters['county'] = $this->countyNameForSlug($county);
@@ -208,17 +247,25 @@ class CandidateController extends Controller
             abort_if($filters['constituency'] === null, 404);
         }
 
-        // The sections read the filters from the request, so the readable
-        // path behaves the same as the query-string listing.
-        $request->merge($filters);
+        if ($ward !== null) {
+            $filters['ward'] = $this->wardNameForSlug((string) $filters['constituency'], $ward);
+            abort_if($filters['ward'] === null, 404);
+        }
 
-        return $this->renderPublicIndex($filters);
+        return $this->renderPublicIndex($filters, $request);
     }
 
-    private function renderPublicIndex(array $filters): View
+    /**
+     * A readable path passes its filters in $request so the page sections read
+     * them as they would on a query-string listing. They are merged only after
+     * the listing is built, so pagination links keep the clean path.
+     */
+    private function renderPublicIndex(array $filters, ?Request $request = null): View
     {
         $data = $this->candidateService->getPublicIndex($filters, 30);
         $data['nationalLinks'] = $this->userLinkService->forNational();
+
+        $request?->merge($filters);
 
         $this->candidateSeo->applyForIndex($filters);
 
@@ -268,6 +315,28 @@ class CandidateController extends Controller
             ->whereHas('county', fn ($query) => $query->where('name', $countyName))
             ->get(['name'])
             ->first(fn (Constituency $constituency): bool => Str::slug($constituency->name) === $slug)
+            ?->name;
+    }
+
+    private function wardNameForSlug(string $constituencyName, string $slug): ?string
+    {
+        $stored = Candidate::query()
+            ->where('approval_status', 'approved')
+            ->where('constituency', $constituencyName)
+            ->whereNotNull('ward')
+            ->where('ward', '!=', '')
+            ->distinct()
+            ->pluck('ward')
+            ->first(fn ($name): bool => Str::slug((string) $name) === $slug);
+
+        if ($stored !== null) {
+            return (string) $stored;
+        }
+
+        return Ward::query()
+            ->whereHas('constituency', fn ($query) => $query->where('name', $constituencyName))
+            ->get(['name'])
+            ->first(fn (Ward $ward): bool => Str::slug($ward->name) === $slug)
             ?->name;
     }
 

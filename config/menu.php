@@ -19,13 +19,13 @@ return [
         [
             'label' => 'Aspirants',
             'route' => 'aspirants.public',
-            'active' => ['aspirants.public', 'aspirants.show'],
+            'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
             'dynamic' => 'positions',
             'prepend_children' => [
                 [
                     'label' => 'All Aspirants',
                     'route' => 'aspirants.public',
-                    'active' => ['aspirants.public', 'aspirants.show'],
+                    'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                 ],
             ],
         ],

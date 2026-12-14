@@ -279,7 +279,9 @@ class CandidateRepository implements CandidateRepositoryInterface
                     ->latest('created_at')
                     ->latest('id')
                     ->paginate($perPage, ['*'], $pageName)
-                    ->appends($filters)
+                    // The visitor's own query only: a readable listing path
+                    // already carries its filters.
+                    ->withQueryString()
                     ->fragment('position-'.$position->id);
 
                 return [

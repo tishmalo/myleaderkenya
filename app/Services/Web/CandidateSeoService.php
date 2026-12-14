@@ -30,7 +30,7 @@ class CandidateSeoService
         $canonical = AspirantUrl::for($filters);
 
         if (request()->integer('page') > 1) {
-            $canonical .= '?page='.request()->integer('page');
+            $canonical .= (str_contains($canonical, '?') ? '&' : '?').'page='.request()->integer('page');
         }
 
         $this->seo->setCanonical($canonical);

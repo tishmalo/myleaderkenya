@@ -55,20 +55,20 @@
                 $positionChildren = \App\Models\Position::ordered()
                     ->get()
                     ->map(function ($position) use ($regionalBlocs, $isCountyScopedPosition) {
+                        // Readable links such as /aspirants/governor rather than
+                        // ?position=2, see App\Support\AspirantUrl.
                         $child = [
                             'label' => $position->name,
-                            'route' => 'aspirants.public',
-                            'query' => ['position' => $position->id],
-                            'active' => ['aspirants.public', 'aspirants.show'],
+                            'url' => \App\Support\AspirantUrl::for(['position' => $position->id]),
+                            'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                         ];
 
                         if ($isCountyScopedPosition($position->name) && $regionalBlocs->isNotEmpty()) {
                             $child['children'] = $regionalBlocs
                                 ->map(fn ($bloc) => [
                                     'label' => $bloc->name,
-                                    'route' => 'aspirants.public',
-                                    'query' => ['position' => $position->id, 'bloc' => $bloc->id],
-                                    'active' => ['aspirants.public', 'aspirants.show'],
+                                    'url' => \App\Support\AspirantUrl::for(['position' => $position->id, 'bloc' => $bloc->id]),
+                                    'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                                 ])
                                 ->all();
                         }

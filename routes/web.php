@@ -149,14 +149,24 @@ Route::middleware('throttle:web')->group(function () {
     Route::post('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'store'])->middleware(['throttle:6,1', 'cache.headers:no_store;private'])->name('aspirants.claim.store');
     Route::post('/aspirants/{candidate}/claim-requests', [CandidateClaimRequestController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.claim-requests.store');
     Route::get('/aspirants', [CandidateController::class, 'publicIndex'])->middleware('throttle:public-data')->name('aspirants.public');
-    // Readable county listing URLs: /aspirants/county/nairobi and
-    // /aspirants/county/nairobi/dagoretti-north.
-    Route::get('/aspirants/county/{county}/{constituency?}', [CandidateController::class, 'publicCountyArea'])
+    // Readable county listing URLs: /aspirants/county/nairobi,
+    // /aspirants/county/nairobi/dagoretti-north and a ward below it.
+    Route::get('/aspirants/county/{county}/{constituency?}/{ward?}', [CandidateController::class, 'publicCountyArea'])
         ->middleware('throttle:public-data')
         ->name('aspirants.public.county');
+    // Readable region (bloc) listing URLs: /aspirants/region/mt-kenya and
+    // /aspirants/governor/region/mt-kenya. Registered before the position
+    // listing so "region" is not read as a county.
+    Route::get('/aspirants/region/{bloc}', [CandidateController::class, 'publicRegion'])
+        ->middleware('throttle:public-data')
+        ->name('aspirants.public.region');
+    Route::get('/aspirants/{position}/region/{bloc}', [CandidateController::class, 'publicPositionRegion'])
+        ->whereIn('position', \App\Support\AspirantUrl::POSITION_SLUGS)
+        ->middleware('throttle:public-data')
+        ->name('aspirants.public.position-region');
     // Readable listing URLs, e.g. /aspirants/mp/nairobi/dagoretti-north. The
     // position slug is constrained so candidate profile slugs still match.
-    Route::get('/aspirants/{position}/{county?}/{constituency?}', [CandidateController::class, 'publicArea'])
+    Route::get('/aspirants/{position}/{county?}/{constituency?}/{ward?}', [CandidateController::class, 'publicArea'])
         ->whereIn('position', \App\Support\AspirantUrl::POSITION_SLUGS)
         ->middleware('throttle:public-data')
         ->name('aspirants.public.area');

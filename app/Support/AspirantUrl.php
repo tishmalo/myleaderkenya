@@ -2,15 +2,16 @@
 
 namespace App\Support;
 
+use App\Models\Bloc;
 use App\Models\Position;
 use Illuminate\Support\Str;
 
 /**
- * Builds the public aspirant listing URL. A listing scoped to a position, or
- * a position plus a county or constituency, gets a readable path such as
- * /aspirants/mp/nairobi/dagoretti-north instead of a long query string.
- * Any other filter (search, party, country, ward, bloc-only) keeps the query
- * form, because it has no readable path.
+ * Builds the public aspirant listing URL. A listing scoped to a position,
+ * region (bloc), county, constituency or ward gets a readable path such as
+ * /aspirants/mp/nairobi/dagoretti-north or /aspirants/governor/region/mt-kenya
+ * instead of a query string like ?position=4&bloc=3. A search, party or
+ * country filter keeps the query form, because it has no readable path.
  */
 final class AspirantUrl
 {
@@ -34,6 +35,11 @@ final class AspirantUrl
      */
     private static array $positionSlugsById = [];
 
+    /**
+     * @var array<int, string>
+     */
+    private static array $blocSlugsById = [];
+
     public static function for(array $filters): string
     {
         $position = self::positionSlug($filters['position'] ?? null);
@@ -41,36 +47,72 @@ final class AspirantUrl
         $constituency = trim((string) ($filters['constituency'] ?? ''));
         $ward = trim((string) ($filters['ward'] ?? ''));
 
+        // A county already narrows the listing more than its region does.
+        $bloc = $county === '' ? self::blocSlug($filters['bloc'] ?? null) : null;
+
         $readable = blank($filters['candidate'] ?? null)
             && blank($filters['search'] ?? null)
             && blank($filters['political_party'] ?? null)
             && blank($filters['country'] ?? null)
             && blank($filters['latest'] ?? null)
-            && (blank($filters['bloc'] ?? null) || $county !== '')
-            && $ward === ''
-            && ($constituency === '' || $county !== '');
+            && (blank($filters['position'] ?? null) || $position !== null)
+            && (blank($filters['bloc'] ?? null) || $county !== '' || $bloc !== null)
+            && ($constituency === '' || $county !== '')
+            && ($ward === '' || $constituency !== '');
 
-        if ($readable && $position !== null) {
-            return route('aspirants.public.area', array_filter([
-                'position' => $position,
-                'county' => $county === '' ? null : Str::slug($county),
-                'constituency' => $constituency === '' ? null : Str::slug($constituency),
-            ]));
+        $area = array_filter([
+            'county' => $county === '' ? null : Str::slug($county),
+            'constituency' => $constituency === '' ? null : Str::slug($constituency),
+            'ward' => $ward === '' ? null : Str::slug($ward),
+        ]);
+
+        // Region listings: /aspirants/region/mt-kenya and
+        // /aspirants/governor/region/mt-kenya.
+        if ($readable && $bloc !== null) {
+            return $position !== null
+                ? route('aspirants.public.position-region', ['position' => $position, 'bloc' => $bloc])
+                : route('aspirants.public.region', ['bloc' => $bloc]);
         }
 
-        // County-only listings: /aspirants/county/nairobi and
-        // /aspirants/county/nairobi/dagoretti-north.
-        if ($readable && $county !== '') {
-            return route('aspirants.public.county', array_filter([
-                'county' => Str::slug($county),
-                'constituency' => $constituency === '' ? null : Str::slug($constituency),
-            ]));
+        if ($readable && $position !== null) {
+            return route('aspirants.public.area', ['position' => $position] + $area);
+        }
+
+        // County listings: /aspirants/county/nairobi,
+        // /aspirants/county/nairobi/dagoretti-north and its wards.
+        if ($readable && $area !== []) {
+            return route('aspirants.public.county', $area);
         }
 
         return route('aspirants.public', array_filter(
             $filters,
             fn ($value): bool => $value !== null && $value !== '' && ! is_array($value),
         ));
+    }
+
+    public static function blocSlug(mixed $bloc): ?string
+    {
+        if (blank($bloc) || ! is_numeric($bloc)) {
+            return null;
+        }
+
+        $id = (int) $bloc;
+        $slug = self::$blocSlugsById[$id]
+            ??= Str::slug((string) Bloc::query()->whereKey($id)->value('name'));
+
+        return $slug === '' ? null : $slug;
+    }
+
+    /**
+     * The bloc id for a region slug from the URL, or null when none matches.
+     */
+    public static function blocIdForSlug(string $slug): ?int
+    {
+        $bloc = Bloc::query()
+            ->get(['id', 'name'])
+            ->first(fn (Bloc $bloc): bool => Str::slug($bloc->name) === $slug);
+
+        return $bloc?->id;
     }
 
     public static function positionSlug(mixed $position): ?string
