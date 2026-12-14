@@ -50,30 +50,21 @@ final class AspirantUrl
             && $ward === ''
             && ($constituency === '' || $county !== '');
 
-        if ($position !== null && $readable) {
-            $params = ['position' => $position];
-
-            if ($county !== '') {
-                $params['county'] = Str::slug($county);
-            }
-
-            if ($constituency !== '') {
-                $params['constituency'] = Str::slug($constituency);
-            }
-
-            return route('aspirants.public.area', $params);
+        if ($readable && $position !== null) {
+            return route('aspirants.public.area', array_filter([
+                'position' => $position,
+                'county' => $county === '' ? null : Str::slug($county),
+                'constituency' => $constituency === '' ? null : Str::slug($constituency),
+            ]));
         }
 
         // County-only listings: /aspirants/county/nairobi and
         // /aspirants/county/nairobi/dagoretti-north.
         if ($readable && $county !== '') {
-            $params = ['county' => Str::slug($county)];
-
-            if ($constituency !== '') {
-                $params['constituency'] = Str::slug($constituency);
-            }
-
-            return route('aspirants.public.county', $params);
+            return route('aspirants.public.county', array_filter([
+                'county' => Str::slug($county),
+                'constituency' => $constituency === '' ? null : Str::slug($constituency),
+            ]));
         }
 
         return route('aspirants.public', array_filter(

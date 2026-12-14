@@ -151,28 +151,10 @@ class CandidateController extends Controller
 
     /**
      * Readable listing URL: /aspirants/mp/nairobi/dagoretti-north.
-     * The slugs are turned back into the names the candidates store.
      */
     public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null): View
     {
-        $filters = ['position' => $position];
-
-        if ($county !== null) {
-            $filters['county'] = $this->countyNameForSlug($county);
-            abort_if($filters['county'] === null, 404);
-        }
-
-        if ($constituency !== null) {
-            abort_if($county === null, 404);
-            $filters['constituency'] = $this->constituencyNameForSlug($filters['county'], $constituency);
-            abort_if($filters['constituency'] === null, 404);
-        }
-
-        // The sections read the filters from the request, so the readable
-        // path behaves the same as the query-string listing.
-        $request->merge($filters);
-
-        return $this->renderPublicIndex($filters);
+        return $this->renderArea($request, ['position' => $position], $county, $constituency);
     }
 
     /**
@@ -181,16 +163,26 @@ class CandidateController extends Controller
      */
     public function publicCountyArea(Request $request, string $county, ?string $constituency = null): View
     {
-        $countyName = $this->countyNameForSlug($county);
-        abort_if($countyName === null, 404);
+        return $this->renderArea($request, [], $county, $constituency);
+    }
 
-        $filters = ['county' => $countyName];
+    /**
+     * The path slugs are turned back into the names the candidates store.
+     */
+    private function renderArea(Request $request, array $filters, ?string $county, ?string $constituency): View
+    {
+        if ($county !== null) {
+            $filters['county'] = $this->countyNameForSlug($county);
+            abort_if($filters['county'] === null, 404);
+        }
 
         if ($constituency !== null) {
-            $filters['constituency'] = $this->constituencyNameForSlug($countyName, $constituency);
+            $filters['constituency'] = $this->constituencyNameForSlug((string) $filters['county'], $constituency);
             abort_if($filters['constituency'] === null, 404);
         }
 
+        // The sections read the filters from the request, so the readable
+        // path behaves the same as the query-string listing.
         $request->merge($filters);
 
         return $this->renderPublicIndex($filters);

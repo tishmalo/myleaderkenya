@@ -4,11 +4,7 @@
             fn ($position) => (string) $position->id === (string) request('position')
                 || \Illuminate\Support\Str::slug($position->name) === \Illuminate\Support\Str::slug((string) request('position'))
         );
-        $countyNavigationQuery = array_merge(
-            request()->only(['position', 'political_party', 'country']),
-            request()->route()?->parameters() ?? [],
-        );
-        unset($countyNavigationQuery['county'], $countyNavigationQuery['constituency']);
+        $countyNavigationQuery = request()->only(['position', 'political_party', 'country']);
     @endphp
     <section class="county-navigation" aria-labelledby="other-counties-title">
         <div class="county-navigation-head">

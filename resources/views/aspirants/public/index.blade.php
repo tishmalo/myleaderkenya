@@ -685,12 +685,11 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
         || request()->filled('ward');
     $showAspirantFilters = ! $isScopedAspirantPage;
 
-    // Active filters, including the readable-URL route segments, so links keep
-    // the visitor's position and location.
-    $activeFilters = array_filter(array_merge(
+    // Active filters, so a location link keeps the visitor's position and area.
+    $activeFilters = array_filter(
         request()->only(['position', 'political_party', 'country', 'county', 'constituency', 'ward', 'bloc']),
-        request()->route()?->parameters() ?? [],
-    ), fn ($value) => $value !== null && $value !== '');
+        fn ($value) => $value !== null && $value !== '',
+    );
 @endphp
 
 <!-- SEARCH FILTERS: only the All Aspirants journey -->

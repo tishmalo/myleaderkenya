@@ -313,32 +313,33 @@ class SitemapService
 
         $positions = Position::query()->get(['id', 'name'])->keyBy('id');
         $paths = [];
+        $add = function (string ...$segments) use (&$paths): void {
+            $paths['/aspirants/'.implode('/', $segments)] = true;
+        };
 
         foreach (Candidate::query()->where('approval_status', 'approved')->get(['position_id', 'county', 'constituency']) as $row) {
-            $county = trim((string) $row->county);
-            $constituency = trim((string) $row->constituency);
-            $countySlug = $county === '' ? null : Str::slug($county);
-            $constituencySlug = $constituency === '' ? null : Str::slug($constituency);
-            $positionSlug = AspirantUrl::positionSlug($positions->get($row->position_id)?->name);
+            $position = AspirantUrl::positionSlug($positions->get($row->position_id)?->name);
+            $county = trim((string) $row->county) === '' ? null : Str::slug($row->county);
+            $constituency = trim((string) $row->constituency) === '' ? null : Str::slug($row->constituency);
 
-            if ($positionSlug !== null) {
-                $paths['/aspirants/'.$positionSlug] = true;
+            if ($position !== null) {
+                $add($position);
             }
 
-            if ($countySlug !== null) {
-                $paths['/aspirants/county/'.$countySlug] = true;
-
-                if ($constituencySlug !== null) {
-                    $paths['/aspirants/county/'.$countySlug.'/'.$constituencySlug] = true;
-                }
+            if ($county !== null) {
+                $add('county', $county);
             }
 
-            if ($positionSlug !== null && $countySlug !== null) {
-                $paths['/aspirants/'.$positionSlug.'/'.$countySlug] = true;
+            if ($position !== null && $county !== null) {
+                $add($position, $county);
+            }
 
-                if ($constituencySlug !== null) {
-                    $paths['/aspirants/'.$positionSlug.'/'.$countySlug.'/'.$constituencySlug] = true;
-                }
+            if ($county !== null && $constituency !== null) {
+                $add('county', $county, $constituency);
+            }
+
+            if ($position !== null && $county !== null && $constituency !== null) {
+                $add($position, $county, $constituency);
             }
         }
 
