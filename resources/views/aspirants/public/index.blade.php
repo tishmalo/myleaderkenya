@@ -684,6 +684,13 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
         || request()->filled('constituency')
         || request()->filled('ward');
     $showAspirantFilters = ! $isScopedAspirantPage;
+
+    // Active filters, including the readable-URL route segments, so links keep
+    // the visitor's position and location.
+    $activeFilters = array_filter(array_merge(
+        request()->only(['position', 'political_party', 'country', 'county', 'constituency', 'ward', 'bloc']),
+        request()->route()?->parameters() ?? [],
+    ), fn ($value) => $value !== null && $value !== '');
 @endphp
 
 <!-- SEARCH FILTERS: only the All Aspirants journey -->
@@ -851,7 +858,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 @elseif($showLocationGroups ?? false)
     <div class="location-card-grid">
         @forelse($locationGroups as $group)
-            <a href="{{ route('aspirants.public', array_merge(request()->except('page'), [$group['filter_key'] => $group['filter_value']])) }}" class="location-card">
+            <a href="{{ \App\Support\AspirantUrl::for(array_merge($activeFilters, [$group['filter_key'] => $group['filter_value']])) }}" class="location-card">
                 @if(!empty($group['image_url']))
                     <img src="{{ $group['image_url'] }}" alt="{{ $group['label'] }}">
                 @else
@@ -877,7 +884,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
                         <div class="county-aspirant-title">{{ $group['label'] }}</div>
                         <div class="county-aspirant-meta">{{ $group['total'] }} aspirant{{ $group['total'] != 1 ? 's' : '' }}</div>
                     </div>
-                    <a href="{{ route('aspirants.public', array_merge(request()->except('page'), [$group['filter_key'] => $group['filter_value']])) }}" class="county-aspirant-link">
+                    <a href="{{ \App\Support\AspirantUrl::for(array_merge($activeFilters, [$group['filter_key'] => $group['filter_value']])) }}" class="county-aspirant-link">
                         View all <i class="fas fa-arrow-right"></i>
                     </a>
                 </div>

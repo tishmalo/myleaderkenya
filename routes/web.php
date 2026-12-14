@@ -149,6 +149,12 @@ Route::middleware('throttle:web')->group(function () {
     Route::post('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'store'])->middleware(['throttle:6,1', 'cache.headers:no_store;private'])->name('aspirants.claim.store');
     Route::post('/aspirants/{candidate}/claim-requests', [CandidateClaimRequestController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.claim-requests.store');
     Route::get('/aspirants', [CandidateController::class, 'publicIndex'])->middleware('throttle:public-data')->name('aspirants.public');
+    // Readable listing URLs, e.g. /aspirants/mp/nairobi/dagoretti-north. The
+    // position slug is constrained so candidate profile slugs still match.
+    Route::get('/aspirants/{position}/{county?}/{constituency?}', [CandidateController::class, 'publicArea'])
+        ->whereIn('position', \App\Support\AspirantUrl::POSITION_SLUGS)
+        ->middleware('throttle:public-data')
+        ->name('aspirants.public.area');
     Route::get('/aspirants/{candidate}', [CandidateController::class, 'publicShow'])->middleware('throttle:public-data')->name('aspirants.show');
 
     Route::get('/counties', [PublicCountyController::class, 'index'])->middleware('throttle:public-data')->name('counties.public');

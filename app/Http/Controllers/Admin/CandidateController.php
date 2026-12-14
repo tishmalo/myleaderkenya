@@ -13,6 +13,8 @@ use App\Http\Requests\Admin\UpdateCandidateFeaturedRequest;
 use App\Http\Requests\Web\PublicAspirantFilterRequest;
 use App\Models\Candidate;
 use App\Models\CandidateTransferRun;
+use App\Models\Constituency;
+use App\Models\County;
 use App\Services\Admin\CandidateClaimLinkService;
 use App\Services\Admin\CandidateService;
 use App\Services\Admin\CandidateTransferService;
@@ -23,6 +25,7 @@ use App\Services\Web\ViewTracker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -143,12 +146,89 @@ class CandidateController extends Controller
 
     public function publicIndex(PublicAspirantFilterRequest $request): View
     {
-        $data = $this->candidateService->getPublicIndex($request->validated(), 30);
+        return $this->renderPublicIndex($request->validated());
+    }
+
+    /**
+     * Readable listing URL: /aspirants/mp/nairobi/dagoretti-north.
+     * The slugs are turned back into the names the candidates store.
+     */
+    public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null): View
+    {
+        $filters = ['position' => $position];
+
+        if ($county !== null) {
+            $filters['county'] = $this->countyNameForSlug($county);
+            abort_if($filters['county'] === null, 404);
+        }
+
+        if ($constituency !== null) {
+            abort_if($county === null, 404);
+            $filters['constituency'] = $this->constituencyNameForSlug($filters['county'], $constituency);
+            abort_if($filters['constituency'] === null, 404);
+        }
+
+        // The sections read the filters from the request, so the readable
+        // path behaves the same as the query-string listing.
+        $request->merge($filters);
+
+        return $this->renderPublicIndex($filters);
+    }
+
+    private function renderPublicIndex(array $filters): View
+    {
+        $data = $this->candidateService->getPublicIndex($filters, 30);
         $data['nationalLinks'] = $this->userLinkService->forNational();
 
-        $this->candidateSeo->applyForIndex();
+        $this->candidateSeo->applyForIndex($filters);
 
         return view('aspirants.public.index', $data);
+    }
+
+    /**
+     * Candidates keep a county as free text, so the slug is matched against
+     * the values they actually store before the county table.
+     */
+    private function countyNameForSlug(string $slug): ?string
+    {
+        $stored = Candidate::query()
+            ->where('approval_status', 'approved')
+            ->whereNotNull('county')
+            ->where('county', '!=', '')
+            ->distinct()
+            ->pluck('county')
+            ->first(fn ($name): bool => Str::slug((string) $name) === $slug);
+
+        if ($stored !== null) {
+            return (string) $stored;
+        }
+
+        return County::query()
+            ->get(['name'])
+            ->first(fn (County $county): bool => Str::slug($county->name) === $slug)
+            ?->name;
+    }
+
+    private function constituencyNameForSlug(string $countyName, string $slug): ?string
+    {
+        $stored = Candidate::query()
+            ->where('approval_status', 'approved')
+            ->where('county', $countyName)
+            ->whereNotNull('constituency')
+            ->where('constituency', '!=', '')
+            ->distinct()
+            ->pluck('constituency')
+            ->first(fn ($name): bool => Str::slug((string) $name) === $slug);
+
+        if ($stored !== null) {
+            return (string) $stored;
+        }
+
+        return Constituency::query()
+            ->whereHas('county', fn ($query) => $query->where('name', $countyName))
+            ->get(['name'])
+            ->first(fn (Constituency $constituency): bool => Str::slug($constituency->name) === $slug)
+            ?->name;
     }
 
     public function publicShow(Request $request, Candidate $candidate): RedirectResponse|View

@@ -4,6 +4,7 @@ namespace App\Services\Web;
 
 use App\Models\Candidate;
 use App\Services\SeoService;
+use App\Support\AspirantUrl;
 
 /**
  * Metadata for the public aspirant directory and profile pages.
@@ -18,12 +19,21 @@ class CandidateSeoService
         private SeoService $seo
     ) {}
 
-    public function applyForIndex(): void
+    /**
+     * The page title and description come from the aspirant page sections, so
+     * each position and location gets its own title. Only the canonical is set
+     * here, to the readable listing URL, so a filtered page is indexed as
+     * itself instead of as a copy of /aspirants.
+     */
+    public function applyForIndex(array $filters = []): void
     {
-        $this->seo
-            ->setTitle('Kenya 2027 Aspirants & Candidates | My Leader Kenya')
-            ->setDescription('Browse all approved Kenya 2027 aspirants by position: President, Governor, Senator, Women Rep, MP and MCA. Compare profiles and parties on My Leader Kenya.')
-            ->setCanonical(route('aspirants.public'));
+        $canonical = AspirantUrl::for($filters);
+
+        if (request()->integer('page') > 1) {
+            $canonical .= '?page='.request()->integer('page');
+        }
+
+        $this->seo->setCanonical($canonical);
     }
 
     public function applyForShow(Candidate $candidate): void

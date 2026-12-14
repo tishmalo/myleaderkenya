@@ -300,7 +300,7 @@
                         <div class="aspirants-position-block">
                             <div class="aspirants-position-head">
                                 <div class="aspirants-position-title">{{ $group['label'] }}</div>
-                                <a href="{{ route('aspirants.public', ['position' => $group['position']]) }}" class="aspirants-view-more">
+                                <a href="{{ \App\Support\AspirantUrl::for(['position' => $group['position']]) }}" class="aspirants-view-more">
                                     View more <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
