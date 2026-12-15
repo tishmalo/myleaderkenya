@@ -333,4 +333,43 @@ class CandidateSpreadsheetTransferTest extends TestCase
 
         $this->assertSame(['county' => 'Kisumu', 'ward' => 'Kondele'], CandidateTransferRun::query()->sole()->filters);
     }
+
+    public function test_large_photos_are_shrunk_once_and_reused_from_the_thumbnail_cache(): void
+    {
+        $big = $this->tempPath('.jpg');
+        $image = imagecreatetruecolor(1600, 1200);
+        imagefill($image, 0, 0, imagecolorallocate($image, 20, 120, 60));
+        imagejpeg($image, $big, 90);
+        imagedestroy($image);
+        $cache = sys_get_temp_dir().'/mlk-thumbs-'.uniqid();
+
+        foreach ([1, 2] as $pass) {
+            $path = $this->tempPath();
+            $writer = (new XlsxWriter($path, 'Aspirants'))->cacheThumbnailsIn($cache);
+            $writer->setColumns([['header' => 'Photo'], ['header' => 'Name']]);
+            $writer->addRow([null, 'Big Photo'], [0 => $big]);
+            $writer->close();
+
+            $book = $this->readWorkbook($path);
+            $this->assertCount(1, $book['images'], "pass {$pass} embeds the picture");
+            $this->assertCount(1, glob($cache.'/*.jpeg'), 'one cached thumbnail, reused on the second pass');
+            [$w, $h] = getimagesize(glob($cache.'/*.jpeg')[0]);
+            $this->assertSame([72, 54], [$w, $h], 'shrunk to the cell, keeping its shape');
+        }
+    }
+
+    public function test_a_job_no_worker_has_picked_up_says_so(): void
+    {
+        $fresh = CandidateTransferRun::create(['type' => 'export', 'status' => 'pending', 'filters' => []]);
+        $stuck = CandidateTransferRun::create(['type' => 'export', 'status' => 'pending', 'filters' => []]);
+        $stuck->forceFill(['created_at' => now()->subMinutes(5)])->save();
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->getJson(route('candidates.transfer.status', $fresh))->assertJson(['waiting_for_worker' => false]);
+        $this->actingAs($admin)->getJson(route('candidates.transfer.status', $stuck))->assertJson(['waiting_for_worker' => true]);
+        $this->actingAs($admin)->get(route('candidates.index'))->assertOk()
+            ->assertSee('Not started: no queue worker is running.');
+
+        $this->assertGreaterThan(600, (int) config('queue.connections.database.retry_after'), 'retry_after outlasts the 600s import/export jobs');
+    }
 }

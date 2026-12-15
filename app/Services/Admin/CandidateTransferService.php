@@ -103,7 +103,17 @@ class CandidateTransferService
             'download_url' => $this->isDownloadable($run)
                 ? route('candidates.export.download', $run)
                 : null,
+            'waiting_for_worker' => $this->waitingForWorker($run),
         ];
+    }
+
+    /**
+     * A job still pending a minute after it was queued has not been picked up:
+     * no queue worker is running on the server.
+     */
+    public function waitingForWorker(CandidateTransferRun $run): bool
+    {
+        return $run->status === 'pending' && $run->created_at?->lt(now()->subMinute());
     }
 
     public function importTemplateResponse(): BinaryFileResponse

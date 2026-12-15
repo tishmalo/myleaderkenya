@@ -1229,6 +1229,7 @@ class CandidateService
         $disk->makeDirectory('exports');
 
         $writer = new XlsxWriter($disk->path($relativePath), 'Aspirants');
+        $writer->cacheThumbnailsIn($disk->path('exports/thumbnails'));
         $writer->setColumns($columns);
         $publicDisk = Storage::disk('public');
         $time = fn ($value) => $value?->timezone('Africa/Nairobi')->format('Y-m-d H:i') ?? '';

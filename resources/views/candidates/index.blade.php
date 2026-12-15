@@ -488,6 +488,8 @@
                             {{ $run->imported_count }} imported, {{ $run->linked_count }} linked, {{ $run->skipped_count }} skipped
                         @elseif($run->type === 'export' && $run->status === 'complete')
                             {{ $run->exported_count }} exported
+                        @elseif($run->status === 'pending' && $run->created_at->lt(now()->subMinute()))
+                            <span class="text-amber-300" data-transfer-stuck>Not started: no queue worker is running. Start <code>php artisan queue:work</code> on the server.</span>
                         @elseif(in_array($run->status, ['pending', 'running'], true))
                             Processing&hellip;
                         @endif
@@ -688,6 +690,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 summaryEl.textContent = `${data.imported_count} imported, ${data.linked_count} linked, ${data.skipped_count} skipped`;
             } else if (data.type === 'export' && data.status === 'complete') {
                 summaryEl.textContent = `${data.exported_count} exported`;
+            } else if (data.waiting_for_worker) {
+                summaryEl.innerHTML = '<span class="text-amber-300" data-transfer-stuck>Not started: no queue worker is running. Start <code>php artisan queue:work</code> on the server.</span>';
             } else if (data.status === 'pending' || data.status === 'running') {
                 summaryEl.textContent = 'Processing…';
             }

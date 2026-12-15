@@ -42,6 +42,9 @@ class XlsxWriter
 
     private bool $closed = false;
 
+    /** Folder where finished thumbnails are kept between exports, if any. */
+    private ?string $thumbnailCache = null;
+
     /**
      * @param  int  $imageSize  the largest side, in pixels, of embedded pictures
      */
@@ -53,6 +56,20 @@ class XlsxWriter
         $this->sheetName = self::safeSheetName($sheetName);
         $this->sheetTemp = $this->tempFile();
         $this->sheetStream = fopen($this->sheetTemp, 'w');
+    }
+
+    /**
+     * Keep each finished thumbnail in $directory, keyed by the source file's
+     * path, size and modification time, so the next export reuses it instead
+     * of decoding the full photo again.
+     */
+    public function cacheThumbnailsIn(string $directory): static
+    {
+        if (is_dir($directory) || @mkdir($directory, 0775, true)) {
+            $this->thumbnailCache = rtrim($directory, '/');
+        }
+
+        return $this;
     }
 
     /**
@@ -290,6 +307,25 @@ class XlsxWriter
             return null;
         }
 
+        $cacheKey = $this->thumbnailCache
+            ? $this->thumbnailCache.'/'.sha1($path.'|'.filesize($path).'|'.filemtime($path).'|'.$this->imageSize)
+            : null;
+        foreach ($cacheKey ? ['jpeg', 'png'] : [] as $ext) {
+            if (is_file($cacheKey.'.'.$ext) && ($size = @getimagesize($cacheKey.'.'.$ext))) {
+                return ['bytes' => (string) file_get_contents($cacheKey.'.'.$ext), 'ext' => $ext, 'width' => $size[0], 'height' => $size[1]];
+            }
+        }
+
+        $thumbnail = $this->makeThumbnail($path);
+        if ($thumbnail && $cacheKey && $thumbnail['resized']) {
+            @file_put_contents($cacheKey.'.'.$thumbnail['ext'], $thumbnail['bytes'], LOCK_EX);
+        }
+
+        return $thumbnail;
+    }
+
+    private function makeThumbnail(string $path): ?array
+    {
         $raw = file_get_contents($path);
         $info = @getimagesizefromstring($raw);
         if (! $info || $info[0] < 1 || $info[1] < 1) {
@@ -308,7 +344,24 @@ class XlsxWriter
                 imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 0, 0, 0, 127));
             }
 
-            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $info[0], $info[1]);
+            // Smoothing a full-size photo straight down to a thumbnail is
+            // slow; a quick rough shrink to a few times the final size first
+            // makes the smooth pass cheap and looks the same at this size.
+            [$srcW, $srcH] = [$info[0], $info[1]];
+            if (max($srcW, $srcH) > $this->imageSize * 6) {
+                $midScale = ($this->imageSize * 3) / max($srcW, $srcH);
+                $mid = imagecreatetruecolor(max(1, (int) round($srcW * $midScale)), max(1, (int) round($srcH * $midScale)));
+                if ($keepAlpha) {
+                    imagealphablending($mid, false);
+                    imagesavealpha($mid, true);
+                }
+                imagecopyresized($mid, $source, 0, 0, 0, 0, imagesx($mid), imagesy($mid), $srcW, $srcH);
+                imagedestroy($source);
+                $source = $mid;
+                [$srcW, $srcH] = [imagesx($mid), imagesy($mid)];
+            }
+
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $srcW, $srcH);
 
             ob_start();
             $keepAlpha ? imagepng($canvas, null, 6) : imagejpeg($canvas, null, 85);
@@ -316,7 +369,7 @@ class XlsxWriter
             imagedestroy($canvas);
             imagedestroy($source);
 
-            return ['bytes' => $bytes, 'ext' => $keepAlpha ? 'png' : 'jpeg', 'width' => $width, 'height' => $height];
+            return ['bytes' => $bytes, 'ext' => $keepAlpha ? 'png' : 'jpeg', 'width' => $width, 'height' => $height, 'resized' => true];
         }
 
         $ext = match ($info[2]) {
@@ -326,7 +379,7 @@ class XlsxWriter
             default => null,
         };
 
-        return $ext ? ['bytes' => $raw, 'ext' => $ext, 'width' => $width, 'height' => $height] : null;
+        return $ext ? ['bytes' => $raw, 'ext' => $ext, 'width' => $width, 'height' => $height, 'resized' => false] : null;
     }
 
     /**
