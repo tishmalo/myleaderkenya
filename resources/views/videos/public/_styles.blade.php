@@ -86,6 +86,30 @@ h1, h2, h3 { font-family: 'Oswald', sans-serif; }
 .vid-month-head a:hover { color: var(--green-bright); }
 .vid-month-head span { font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1))); }
 
+/* THREADS: related videos (same day, aspirant or party) hang off one
+   horizontal line that branches from the month timeline. */
+.vid-thread { position: relative; margin-bottom: 22px; }
+.vid-thread-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.55 * var(--lt-text-k, 1))); }
+.vid-thread-label i { margin-right: 3px; }
+.vid-thread-label .is-aspirant { color: var(--green-bright); font-weight: 600; }
+.vid-thread-label .is-party { color: var(--lt-fg-ff6666, #ff6666); font-weight: 600; }
+.vid-thread-count { opacity: .75; }
+.vid-thread-rail { position: relative; }
+.vid-thread-rail::before { /* stub from the month timeline to the rail */
+    content: ''; position: absolute; left: -18px; top: 0; width: 18px; height: 2px; background: rgba(0,168,107,0.55);
+}
+.vid-thread-track { overflow-x: auto; display: flex; gap: 16px; padding: 22px 2px 8px 0; scroll-snap-type: x proximity; position: relative; }
+.vid-thread-item { position: relative; flex: 0 0 260px; scroll-snap-align: start; }
+.vid-thread-item::before { /* the rail segment above this card */
+    content: ''; position: absolute; top: -22px; left: -16px; right: 0; height: 2px; background: rgba(0,168,107,0.55);
+}
+.vid-thread-item:first-child::before { left: 0; }
+.vid-thread-item:last-child::before { right: 50%; }
+.vid-thread-item::after { /* the drop from the rail to the card */
+    content: ''; position: absolute; top: -22px; left: 50%; width: 2px; height: 22px; background: rgba(0,168,107,0.55);
+}
+.vid-thread-item > .vid-card { height: 100%; }
+
 .vid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 
 .vid-card {
@@ -154,5 +178,7 @@ h1, h2, h3 { font-family: 'Oswald', sans-serif; }
     .vid-button, .vid-reset { flex: 1; }
     .vid-timeline { padding-left: 20px; }
     .vid-month-head::before { left: -19px; }
+    .vid-thread-rail::before { left: -12px; width: 12px; }
+    .vid-thread-item { flex-basis: 230px; }
 }
 </style>

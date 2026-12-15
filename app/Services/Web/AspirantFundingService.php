@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Notifications\FundingEmailNotification;
 use App\Services\Api\OneKittyService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -153,7 +155,8 @@ class AspirantFundingService
             'account' => $account,
             'open' => $this->acceptsContributions($candidate),
             'totals' => $totals,
-            'supporters' => $this->funding->recentSupporters($candidate->id),
+            'supporters' => $supporters = $this->funding->recentSupporters($candidate->id, 40),
+            'supporterMonths' => $this->supporterTimeline($supporters),
             'usage' => $this->usageSummary($candidate->id),
             'charges' => $this->funding->activeCharges(),
             'presets' => config('funding.preset_amounts', []),
@@ -161,6 +164,29 @@ class AspirantFundingService
             'minAmount' => (int) config('funding.min_contribution', 10),
             'maxAmount' => (int) config('funding.max_contribution', 150000),
         ];
+    }
+
+    /**
+     * Paid contributions for the public timeline: a section per month and,
+     * inside it, one thread per day with that day's contributions.
+     *
+     * @return Collection<string, array{date: Carbon, days: Collection<int, array{day: Carbon, items: Collection, total: float}>}>
+     */
+    public function supporterTimeline(Collection $supporters): Collection
+    {
+        return $supporters
+            ->filter(fn (AspirantContribution $contribution) => $contribution->paid_at !== null)
+            ->sortByDesc('paid_at')
+            ->groupBy(fn (AspirantContribution $contribution) => $contribution->paid_at->format('Y-m'))
+            ->map(fn (Collection $month) => [
+                'date' => $month->first()->paid_at,
+                'days' => $month->groupBy(fn (AspirantContribution $contribution) => $contribution->paid_at->toDateString())
+                    ->map(fn (Collection $day) => [
+                        'day' => $day->first()->paid_at,
+                        'items' => $day->values(),
+                        'total' => (float) $day->sum('amount'),
+                    ])->values(),
+            ]);
     }
 
     /**

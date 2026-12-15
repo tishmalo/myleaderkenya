@@ -655,4 +655,41 @@ class AspirantFundingTest extends TestCase
         $this->assertSame('paid', $contribution->fresh()->status);
         $this->assertSame('RJK32HGEF9', $contribution->fresh()->transaction_code);
     }
+
+    public function test_the_support_page_threads_contributions_by_day_under_each_month(): void
+    {
+        // Four contributions and three callbacks from one test IP exceed the
+        // per-IP contribution limit; that limit is not what this test is about.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+        $this->openFunding($candidate);
+
+        $paid = [];
+        foreach ([['John Supporter', 1000], ['Mary Wanjiru', 500], ['Otieno Kamau', 2500]] as [$name, $amount]) {
+            $contribution = $this->contribute($candidate, ['name' => $name, 'amount' => $amount]);
+            $this->kittyCallback($contribution)->assertOk();
+            $paid[] = $contribution;
+        }
+        $paid[0]->forceFill(['paid_at' => '2026-12-15 09:00:00'])->save();
+        $paid[1]->forceFill(['paid_at' => '2026-12-15 11:30:00'])->save();
+        $paid[2]->forceFill(['paid_at' => '2026-11-28 16:00:00'])->save();
+
+        // A contribution still waiting for OneKitty is not on the public timeline.
+        $this->contribute($candidate, ['name' => 'Pending Person']);
+
+        $response = $this->get(route('aspirants.support', $candidate))->assertOk();
+        $months = $response->viewData('supporterMonths');
+
+        $this->assertSame(['2026-12', '2026-11'], $months->keys()->all());
+        $this->assertCount(1, $months['2026-12']['days']);
+        $this->assertSame(['Mary Wanjiru', 'John Supporter'], $months['2026-12']['days'][0]['items']->pluck('contributor_name')->all());
+        $this->assertEquals(1500.0, $months['2026-12']['days'][0]['total']);
+
+        $response->assertSee('data-supporter-timeline', false)
+            ->assertSeeInOrder(['Make a contribution', 'December 2026', '15 Dec 2026', 'KES 1,500.00', 'Mary Wanjiru', 'John Supporter', 'November 2026', 'Otieno Kamau'])
+            ->assertDontSee('Pending Person');
+        $this->assertSame(2, substr_count($response->getContent(), 'class="fs-thread"'));
+    }
 }

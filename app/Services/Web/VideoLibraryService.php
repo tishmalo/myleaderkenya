@@ -48,13 +48,72 @@ class VideoLibraryService
         return [
             'videos' => $videos,
             // The timeline: the page's videos under a heading per month.
-            'months' => $videos->getCollection()->groupBy(fn (Video $video) => $video->recorded_on->format('Y-m')),
+            'months' => $months = $videos->getCollection()->groupBy(fn (Video $video) => $video->recorded_on->format('Y-m')),
+            // Within each month, videos that share a day, a tagged aspirant or
+            // a party hang off one connecting line.
+            'threads' => $months->map(fn (Collection $monthVideos) => $this->threads($monthVideos)),
             'archive' => $this->videos->publishedArchive(),
             'heading' => $heading,
             'scope' => compact('candidate', 'party', 'year', 'month') + ['search' => $scope['search'] ?? null],
             'aspirantOptions' => $this->taggedAspirants(),
             'partyOptions' => $this->taggedParties(),
         ];
+    }
+
+    /**
+     * Groups videos into threads: two videos belong together when they were
+     * recorded the same day, tag the same aspirant or tag the same party
+     * (and so on transitively). Threads keep the timeline's order, and each
+     * says what its videos have in common.
+     *
+     * @return Collection<int, array{videos: Collection<int, Video>, day: ?Carbon, aspirants: Collection, parties: Collection}>
+     */
+    public function threads(Collection $videos): Collection
+    {
+        $videos = $videos->values();
+        $parent = range(0, max(0, $videos->count() - 1));
+        $find = function (int $i) use (&$parent, &$find): int {
+            return $parent[$i] === $i ? $i : ($parent[$i] = $find($parent[$i]));
+        };
+
+        $firstByKey = [];
+        foreach ($videos as $i => $video) {
+            $keys = ['day:'.$video->recorded_on->toDateString()];
+            foreach ($video->candidates as $candidate) {
+                $keys[] = 'aspirant:'.$candidate->id;
+            }
+            foreach ($video->politicalParties as $party) {
+                $keys[] = 'party:'.$party->id;
+            }
+            foreach ($keys as $key) {
+                if (isset($firstByKey[$key])) {
+                    $parent[$find($i)] = $find($firstByKey[$key]);
+                } else {
+                    $firstByKey[$key] = $i;
+                }
+            }
+        }
+
+        return $videos
+            ->groupBy(fn (Video $video, int $i) => $find($i), true)
+            ->sortBy(fn (Collection $group) => $group->keys()->min())
+            ->values()
+            ->map(function (Collection $group): array {
+                $group = $group->values();
+                $days = $group->map(fn (Video $video) => $video->recorded_on->toDateString())->unique();
+                $shared = fn (string $relation) => $group->count() > 1
+                    ? $group->map(fn (Video $video) => $video->{$relation}->keyBy('id'))
+                        ->reduce(fn (?Collection $carry, Collection $items) => $carry === null ? $items : $carry->intersectByKeys($items))
+                        ->values()
+                    : collect();
+
+                return [
+                    'videos' => $group,
+                    'day' => $days->count() === 1 ? $group->first()->recorded_on : null,
+                    'aspirants' => $shared('candidates'),
+                    'parties' => $shared('politicalParties'),
+                ];
+            });
     }
 
     public function show(Video $video): array

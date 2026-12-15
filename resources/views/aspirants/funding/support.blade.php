@@ -158,20 +158,6 @@
             @endif
         </div>
 
-        @if($supporters->isNotEmpty())
-            <div class="fs-card">
-                <h2>Recent supporters</h2>
-                <ul class="fs-list">
-                    @foreach($supporters as $supporter)
-                        <li>
-                            <span>{{ $supporter->displayName() }}@if($supporter->message)<em>“{{ $supporter->message }}”</em>@endif</span>
-                            <span class="fs-small">{{ $supporter->paid_at?->diffForHumans() }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <div class="fs-card">
             <h2>{{ $display['show_charges'] ? 'Charges' : 'How withdrawals work' }}</h2>
             <p class="fs-muted">
@@ -187,6 +173,44 @@
         </div>
     </div>
 </div>
+
+@if($supporterMonths->isNotEmpty())
+<section class="fs-history" aria-labelledby="fsHistoryTitle" data-supporter-timeline>
+    <div class="fs-history-head">
+        <h2 id="fsHistoryTitle">Contributions</h2>
+        <span>{{ number_format($totals['contributions']) }} so far &middot; {{ $money($totals['raised']) }}</span>
+    </div>
+    <div class="fs-history-timeline">
+        @foreach($supporterMonths as $month)
+            <div class="fs-history-month">
+                <h3>{{ $month['date']->format('F Y') }}</h3>
+                @foreach($month['days'] as $day)
+                    @php($n = $day['items']->count())
+                    <div class="fs-thread">
+                        <div class="fs-thread-label">
+                            <span><i class="far fa-calendar"></i> {{ $day['day']->format('j M Y') }}</span>
+                            <span>{{ $n }} contribution{{ $n === 1 ? '' : 's' }}</span>
+                            <strong>{{ $money($day['total']) }}</strong>
+                        </div>
+                        <div class="fs-thread-rail"><div class="fs-thread-track">
+                            @foreach($day['items'] as $supporter)
+                                <div class="fs-thread-item">
+                                    <article class="fs-thread-card">
+                                        <div class="fs-thread-who"><i class="fas {{ $supporter->is_anonymous ? 'fa-user-secret' : 'fa-hand-holding-heart' }}"></i> {{ $supporter->displayName() }}</div>
+                                        <div class="fs-thread-amount">{{ $money($supporter->amount) }}</div>
+                                        @if($supporter->message)<p>“{{ $supporter->message }}”</p>@endif
+                                        <div class="fs-small">{{ $supporter->paid_at->format('g:i a') }}</div>
+                                    </article>
+                                </div>
+                            @endforeach
+                        </div></div>
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
 
 @if($open)
 <script>

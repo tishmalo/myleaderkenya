@@ -94,11 +94,9 @@
                                 <h2><a href="{{ route('videos.public.period', ['year' => $monthDate->format('Y'), 'month' => $monthDate->format('m')]) }}">{{ $monthDate->format('F Y') }}</a></h2>
                                 <span>{{ $monthVideos->count() }} video{{ $monthVideos->count() === 1 ? '' : 's' }}</span>
                             </div>
-                            <div class="vid-grid">
-                                @foreach($monthVideos as $video)
-                                    @include('videos.public._card', ['video' => $video])
-                                @endforeach
-                            </div>
+                            @foreach($threads[$key] ?? [] as $thread)
+                                @include('videos.public._thread', ['thread' => $thread])
+                            @endforeach
                         </section>
                     @endforeach
                 </div>

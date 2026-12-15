@@ -220,4 +220,44 @@ class VideoLibraryTest extends TestCase
         $this->get(route('videos.public.show', $video))->assertNotFound();
         $this->actingAs($this->admin())->get(route('videos.public.show', $video))->assertOk()->assertSee('Draft preview');
     }
+
+    public function test_related_videos_in_a_month_share_one_thread(): void
+    {
+        $amina = $this->aspirant();
+        $other = $this->aspirant('Brian Otieno');
+        $party = $this->party();
+
+        // Same day.
+        $this->video('Rally morning', '2026-12-15');
+        $this->video('Rally evening', '2026-12-15');
+        // Different days, same aspirant.
+        $this->video('Amina in Kisumu', '2026-12-03')->candidates()->attach($amina->id);
+        $this->video('Amina in Nakuru', '2026-12-09')->candidates()->attach($amina->id);
+        // Different days and aspirants, same party.
+        $this->video('Party launch', '2026-12-01')->politicalParties()->attach($party->id);
+        $this->video('Party caucus', '2026-12-05')->politicalParties()->attach($party->id);
+        // Nothing in common with anything.
+        $this->video('Brian alone', '2026-12-11')->candidates()->attach($other->id);
+
+        $response = $this->get(route('videos.public'))->assertOk();
+        $threads = $response->viewData('threads')['2026-12'];
+
+        $titles = $threads->map(fn ($thread) => $thread['videos']->pluck('title')->sort()->values()->all())->sortBy(fn ($titles) => $titles[0])->values()->all();
+        $this->assertSame([
+            ['Amina in Kisumu', 'Amina in Nakuru'],
+            ['Brian alone'],
+            ['Party caucus', 'Party launch'],
+            ['Rally evening', 'Rally morning'],
+        ], $titles);
+
+        $aminaThread = $threads->first(fn ($thread) => $thread['videos']->contains('title', 'Amina in Kisumu'));
+        $this->assertNull($aminaThread['day']);
+        $this->assertSame(['Amina Wekesa'], $aminaThread['aspirants']->pluck('name')->all());
+
+        $sameDay = $threads->first(fn ($thread) => $thread['videos']->contains('title', 'Rally morning'));
+        $this->assertSame('2026-12-15', $sameDay['day']->toDateString());
+
+        $response->assertSee('data-video-thread', false);
+        $this->assertSame(4, substr_count($response->getContent(), 'data-video-thread'));
+    }
 }
