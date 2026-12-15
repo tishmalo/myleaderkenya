@@ -23,7 +23,16 @@ class CandidateFilterRequest extends FormRequest
             'county' => ['nullable', 'string', 'max:120'],
             'constituency' => ['nullable', 'string', 'max:120'],
             'ward' => ['nullable', 'string', 'max:120'],
+            'include_images' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * Export only: whether each row carries the aspirant's photo. Defaults to yes.
+     */
+    public function includeImages(): bool
+    {
+        return $this->boolean('include_images', true);
     }
 
     /**
@@ -31,6 +40,6 @@ class CandidateFilterRequest extends FormRequest
      */
     public function filters(): array
     {
-        return $this->validated();
+        return collect($this->validated())->except('include_images')->all();
     }
 }

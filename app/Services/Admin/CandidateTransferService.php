@@ -51,12 +51,13 @@ class CandidateTransferService
         return $run;
     }
 
-    public function queueExport(array $filters, int $requestedBy, ?string $downloadName = null): CandidateTransferRun
+    public function queueExport(array $filters, int $requestedBy, ?string $downloadName = null, bool $includeImages = true): CandidateTransferRun
     {
         $run = $this->runs->create([
             'type' => 'export',
             'status' => 'pending',
             'filters' => $filters,
+            'include_images' => $includeImages,
             'download_name' => $downloadName,
             'requested_by' => $requestedBy,
         ]);
@@ -69,13 +70,33 @@ class CandidateTransferService
     /**
      * Every aspirant whose account has been claimed, whatever the list filters.
      */
-    public function queueClaimedAccountsExport(int $requestedBy): CandidateTransferRun
+    public function queueClaimedAccountsExport(int $requestedBy, bool $includeImages = true): CandidateTransferRun
     {
         return $this->queueExport(
             ['account_claim' => 'claimed'],
             $requestedBy,
-            'claimed-aspirant-accounts-'.now()->format('Y-m-d-Hi').'.xlsx'
+            'claimed-aspirant-accounts-'.now()->format('Y-m-d-Hi').'.xlsx',
+            $includeImages
         );
+    }
+
+    /**
+     * Stop an export that is queued or running. A running job notices within a
+     * couple of seconds and quits without writing a file.
+     */
+    public function cancelExport(CandidateTransferRun $run): bool
+    {
+        if ($run->type !== 'export') {
+            return false;
+        }
+
+        return CandidateTransferRun::whereKey($run->id)
+            ->whereIn('status', CandidateTransferRun::ACTIVE_STATUSES)
+            ->update([
+                'status' => 'cancelled',
+                'error_message' => null,
+                'completed_at' => now(),
+            ]) > 0;
     }
 
     public function downloadResponse(CandidateTransferRun $run): StreamedResponse|BinaryFileResponse
@@ -98,6 +119,8 @@ class CandidateTransferService
             'linked_count' => $run->linked_count,
             'skipped_count' => $run->skipped_count,
             'exported_count' => $run->exported_count,
+            'include_images' => $run->include_images,
+            'can_cancel' => $run->type === 'export' && $run->isActive(),
             'error_message' => $run->error_message,
             'errors' => $run->errors,
             'download_url' => $this->isDownloadable($run)

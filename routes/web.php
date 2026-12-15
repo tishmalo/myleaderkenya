@@ -330,6 +330,9 @@ Route::middleware('auth')->group(function () {
             Route::get('candidates/export/{run}/download', [CandidateController::class, 'exportDownload'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.export.download');
+            Route::post('candidates/export/{run}/cancel', [CandidateController::class, 'cancelExport'])
+                ->middleware('permission:aspirants.create')
+                ->name('candidates.export.cancel');
             Route::get('candidates/transfer/{run}/status', [CandidateController::class, 'transferStatus'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.transfer.status');

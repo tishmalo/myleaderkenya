@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Exceptions\ExportCancelled;
 use App\Contracts\Repositories\Admin\CandidateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateSmsSettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantSupportRepositoryInterface;
@@ -1195,10 +1196,9 @@ class CandidateService
      *
      * @return array{path:string,count:int}
      */
-    public function exportCandidatesToXlsx(array $filters, string $downloadName): array
+    public function exportCandidatesToXlsx(array $filters, string $downloadName, bool $includeImages = true, ?callable $shouldStop = null): array
     {
         $columns = [
-            ['header' => 'Photo', 'width' => 12],
             ['header' => 'ID', 'width' => 8],
             ['header' => 'Name', 'width' => 28],
             ['header' => 'Nick Name', 'width' => 16],
@@ -1228,9 +1228,17 @@ class CandidateService
         $relativePath = 'exports/'.Str::slug(pathinfo($downloadName, PATHINFO_FILENAME)).'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(8)).'.xlsx';
         $disk->makeDirectory('exports');
 
+        if ($includeImages) {
+            array_unshift($columns, ['header' => 'Photo', 'width' => 12]);
+        }
+
         $writer = new XlsxWriter($disk->path($relativePath), 'Aspirants');
-        $writer->cacheThumbnailsIn($disk->path('exports/thumbnails'));
+        if ($includeImages) {
+            $writer->cacheThumbnailsIn($disk->path('exports/thumbnails'));
+        }
         $writer->setColumns($columns);
+        // Asking whether to stop costs a query: ask on the first row, then at most every two seconds.
+        $nextStopCheck = 0.0;
         $publicDisk = Storage::disk('public');
         $time = fn ($value) => $value?->timezone('Africa/Nairobi')->format('Y-m-d H:i') ?? '';
 
@@ -1242,8 +1250,15 @@ class CandidateService
                 'creatorAudit.user',
                 'claimRequests' => fn ($q) => $q->where('relationship', 'aspirant')->where('status', 'approved')->with('user:id,name,email'),
             ])
-            ->chunkById(300, function ($candidates) use ($writer, $publicDisk, $time): void {
+            ->chunkById(300, function ($candidates) use ($writer, $publicDisk, $time, $includeImages, $shouldStop, &$nextStopCheck): void {
                 foreach ($candidates as $candidate) {
+                    if ($shouldStop && microtime(true) >= $nextStopCheck) {
+                        if ($shouldStop()) {
+                            throw new ExportCancelled('The export was stopped.');
+                        }
+                        $nextStopCheck = microtime(true) + 2;
+                    }
+
                     $approvedClaim = $candidate->claimRequests->sortBy('reviewed_at')->first();
                     $claimer = $candidate->user ?? $approvedClaim?->user;
                     $isClaimed = $candidate->user_id || $candidate->claimed_at || $approvedClaim;
@@ -1251,11 +1266,10 @@ class CandidateService
 
                     $picture = trim((string) $candidate->profile_picture);
                     $isLocalPicture = $picture !== '' && ! Str::startsWith($picture, ['http://', 'https://', '//']);
-                    $picturePath = $isLocalPicture && $publicDisk->exists($picture) ? $publicDisk->path($picture) : null;
+                    $picturePath = $includeImages && $isLocalPicture && $publicDisk->exists($picture) ? $publicDisk->path($picture) : null;
                     $pictureUrl = $picture === '' ? '' : ($isLocalPicture ? $publicDisk->url($picture) : $picture);
 
-                    $writer->addRow([
-                        null,
+                    $row = [
                         $candidate->id,
                         $candidate->name,
                         $candidate->nick_name ?? '',
@@ -1279,7 +1293,13 @@ class CandidateService
                         $isClaimed ? $time($candidate->claimed_at ?? $approvedClaim?->reviewed_at) : '',
                         $pictureUrl,
                         $time($candidate->created_at),
-                    ], $picturePath ? [0 => $picturePath] : []);
+                    ];
+
+                    if ($includeImages) {
+                        array_unshift($row, null);
+                    }
+
+                    $writer->addRow($row, $picturePath ? [0 => $picturePath] : []);
                 }
             });
 

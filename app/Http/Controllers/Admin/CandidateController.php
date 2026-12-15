@@ -426,14 +426,22 @@ class CandidateController extends Controller
 
     public function export(CandidateFilterRequest $request): RedirectResponse
     {
-        $this->candidateTransferService->queueExport($request->filters(), $request->user()->getKey());
+        $this->candidateTransferService->queueExport(
+            $request->filters(),
+            $request->user()->getKey(),
+            null,
+            $request->includeImages()
+        );
 
         return back()->with('success', 'The aspirant export has been queued. The download link will appear in the Import / Export panel below.');
     }
 
     public function exportClaimed(Request $request): RedirectResponse
     {
-        $this->candidateTransferService->queueClaimedAccountsExport($request->user()->getKey());
+        $this->candidateTransferService->queueClaimedAccountsExport(
+            $request->user()->getKey(),
+            $request->boolean('include_images', true)
+        );
 
         return back()->with('success', 'The claimed accounts export has been queued. The download link will appear in the Import / Export panel below.');
     }
@@ -441,6 +449,20 @@ class CandidateController extends Controller
     public function exportDownload(CandidateTransferRun $run): StreamedResponse|BinaryFileResponse
     {
         return $this->candidateTransferService->downloadResponse($run);
+    }
+
+    public function cancelExport(Request $request, CandidateTransferRun $run): JsonResponse|RedirectResponse
+    {
+        $cancelled = $this->candidateTransferService->cancelExport($run);
+
+        if ($request->expectsJson()) {
+            return response()->json($this->candidateTransferService->statusPayload($run->fresh()), $cancelled ? 200 : 409);
+        }
+
+        return back()->with(
+            $cancelled ? 'success' : 'warning',
+            $cancelled ? 'The export was stopped.' : 'That export had already finished, so there was nothing to stop.'
+        );
     }
 
     public function transferStatus(CandidateTransferRun $run): JsonResponse

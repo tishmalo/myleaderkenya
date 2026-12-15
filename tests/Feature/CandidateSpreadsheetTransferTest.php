@@ -96,8 +96,9 @@ class CandidateSpreadsheetTransferTest extends TestCase
     private function rowFor(array $rows, string $name): array
     {
         $headers = $rows[1];
+        $nameColumn = array_search('Name', $headers, true);
         foreach ($rows as $number => $row) {
-            if ($number > 1 && ($row[2] ?? null) === $name) {
+            if ($number > 1 && ($row[$nameColumn] ?? null) === $name) {
                 $assoc = [];
                 foreach ($headers as $i => $header) {
                     $assoc[$header] = $row[$i] ?? '';
@@ -371,5 +372,100 @@ class CandidateSpreadsheetTransferTest extends TestCase
             ->assertSee('Not started: no queue worker is running.');
 
         $this->assertGreaterThan(600, (int) config('queue.connections.database.retry_after'), 'retry_after outlasts the 600s import/export jobs');
+    }
+
+    public function test_an_export_without_photos_skips_the_photo_column_and_images(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        Storage::disk('public')->put('candidates/jane.jpg', file_get_contents($this->jpeg()));
+        $this->candidate(['name' => 'Jane Doe', 'profile_picture' => 'candidates/jane.jpg']);
+
+        $result = app(CandidateService::class)->exportCandidatesToXlsx([], 'aspirants.xlsx', false);
+
+        $book = $this->readWorkbook(Storage::disk('local')->path($result['path']));
+        $this->assertNotContains('Photo', $book['rows'][1]);
+        $this->assertSame('ID', $book['rows'][1][0]);
+        $this->assertCount(0, $book['images']);
+        $this->assertStringEndsWith('candidates/jane.jpg', $this->rowFor($book['rows'], 'Jane Doe')['Profile Picture URL']);
+    }
+
+    public function test_the_photo_choice_is_stored_on_the_export_and_left_out_of_the_filters(): void
+    {
+        Queue::fake();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('candidates.export'), ['county' => 'Kisumu', 'include_images' => '0'])->assertRedirect();
+        $this->actingAs($admin)->post(route('candidates.export.claimed'), ['include_images' => '0'])->assertRedirect();
+        $this->actingAs($admin)->post(route('candidates.export'))->assertRedirect();
+
+        [$filtered, $claimed, $plain] = CandidateTransferRun::query()->orderBy('id')->get()->all();
+        $this->assertFalse($filtered->include_images);
+        $this->assertSame(['county' => 'Kisumu'], $filtered->filters);
+        $this->assertFalse($claimed->include_images);
+        $this->assertTrue($plain->include_images, 'photos stay the default');
+
+        $this->actingAs($admin)->get(route('candidates.index'))->assertOk()
+            ->assertSee('Include photos?')
+            ->assertSee('data-export-images', false)
+            ->assertSee('without photos');
+    }
+
+    public function test_a_queued_export_can_be_stopped_before_a_worker_reaches_it(): void
+    {
+        Storage::fake('local');
+        $this->candidate();
+        $run = CandidateTransferRun::create(['type' => 'export', 'status' => 'pending', 'filters' => []]);
+
+        $this->actingAs($this->admin())->get(route('candidates.index'))->assertOk()
+            ->assertSee(route('candidates.export.cancel', $run), false);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('candidates.export.cancel', $run))
+            ->assertOk()
+            ->assertJson(['status' => 'cancelled', 'can_cancel' => false, 'download_url' => null]);
+
+        (new ExportCandidates($run->id))->handle(app(CandidateService::class));
+
+        $run->refresh();
+        $this->assertSame('cancelled', $run->status);
+        $this->assertNull($run->result_path);
+        $this->assertSame([], Storage::disk('local')->allFiles('exports'));
+
+        $this->actingAs($this->admin())->get(route('candidates.index'))->assertOk()
+            ->assertSee('Stopped before it finished');
+    }
+
+    public function test_a_running_export_stops_when_told_and_leaves_no_file(): void
+    {
+        Storage::fake('local');
+        foreach (range(1, 3) as $n) {
+            $this->candidate(['name' => "Aspirant {$n}"]);
+        }
+
+        $checks = 0;
+        try {
+            app(CandidateService::class)->exportCandidatesToXlsx([], 'aspirants.xlsx', false, function () use (&$checks) {
+                return ++$checks > 0;
+            });
+            $this->fail('The export should have stopped.');
+        } catch (\App\Exceptions\ExportCancelled) {
+            $this->assertSame(1, $checks);
+        }
+        $this->assertSame([], Storage::disk('local')->allFiles('exports'));
+
+        // A worker running a job that is stopped mid-way leaves the run cancelled, not failed.
+        $run = CandidateTransferRun::create(['type' => 'export', 'status' => 'running', 'filters' => [], 'include_images' => false]);
+        $this->actingAs($this->admin())->post(route('candidates.export.cancel', $run))
+            ->assertRedirect()->assertSessionHas('success', 'The export was stopped.');
+        $this->assertSame('cancelled', $run->fresh()->status);
+
+        (new ExportCandidates($run->id))->failed(new \RuntimeException('late failure'));
+        $this->assertSame('cancelled', $run->fresh()->status);
+
+        // Stopping a finished export is refused and changes nothing.
+        $done = CandidateTransferRun::create(['type' => 'export', 'status' => 'complete', 'filters' => []]);
+        $this->actingAs($this->admin())->postJson(route('candidates.export.cancel', $done))->assertStatus(409);
+        $this->assertSame('complete', $done->fresh()->status);
     }
 }

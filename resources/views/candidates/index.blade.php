@@ -17,8 +17,10 @@
                 <i class="fas fa-file-excel"></i> Import Excel
             </button>
 
-            <form method="POST" action="{{ route('candidates.export') }}" class="inline">
+            <form method="POST" action="{{ route('candidates.export') }}" class="inline"
+                  data-export-form data-export-label="Export Excel" data-export-count="{{ $candidates->total() }}">
                 @csrf
+                <input type="hidden" name="include_images" value="1" data-export-images>
                 @foreach(request()->only(['candidate', 'position', 'political_party', 'approval_status', 'account_claim', 'import_filter', 'county', 'constituency', 'ward']) as $key => $value)
                     @if($value !== '' && $value !== null)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
@@ -30,8 +32,10 @@
                 </button>
             </form>
 
-            <form method="POST" action="{{ route('candidates.export.claimed') }}" class="inline">
+            <form method="POST" action="{{ route('candidates.export.claimed') }}" class="inline"
+                  data-export-form data-export-label="Claimed Accounts">
                 @csrf
+                <input type="hidden" name="include_images" value="1" data-export-images>
                 <button type="submit" title="Download every aspirant whose account has been claimed"
                         class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
                     <i class="fas fa-user-check"></i> Claimed Accounts
@@ -480,9 +484,12 @@
                     <span class="inline-flex rounded-full bg-zinc-800 px-3 py-1 text-xs font-semibold uppercase text-zinc-300">
                         {{ $run->type }}
                     </span>
-                    <span class="text-xs font-semibold uppercase {{ $run->status === 'complete' ? 'text-emerald-400' : ($run->status === 'failed' ? 'text-red-400' : 'text-amber-300') }}"
-                          data-transfer-status>{{ $run->status }}</span>
+                    <span class="text-xs font-semibold uppercase {{ ['complete' => 'text-emerald-400', 'failed' => 'text-red-400', 'cancelled' => 'text-zinc-400'][$run->status] ?? 'text-amber-300' }}"
+                          data-transfer-status>{{ $run->status === 'cancelled' ? 'stopped' : $run->status }}</span>
                     <span class="text-xs text-zinc-500">{{ $run->created_at->diffForHumans() }}</span>
+                    @if($run->type === 'export')
+                        <span class="text-xs text-zinc-500">{{ $run->include_images ? 'with photos' : 'without photos' }}</span>
+                    @endif
                     <span class="ml-auto text-xs text-zinc-400" data-transfer-summary>
                         @if($run->type === 'import' && $run->status === 'complete')
                             {{ $run->imported_count }} imported, {{ $run->linked_count }} linked, {{ $run->skipped_count }} skipped
@@ -490,10 +497,21 @@
                             {{ $run->exported_count }} exported
                         @elseif($run->status === 'pending' && $run->created_at->lt(now()->subMinute()))
                             <span class="text-amber-300" data-transfer-stuck>Not started: no queue worker is running. Start <code>php artisan queue:work</code> on the server.</span>
+                        @elseif($run->status === 'cancelled')
+                            Stopped before it finished; no file was made.
                         @elseif(in_array($run->status, ['pending', 'running'], true))
                             Processing&hellip;
                         @endif
                     </span>
+                    @if($run->type === 'export' && $run->isActive())
+                        <form method="POST" action="{{ route('candidates.export.cancel', $run) }}" data-transfer-stop>
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex items-center gap-2 rounded-xl border border-red-700/70 px-4 py-2 text-sm font-semibold text-red-300 hover:bg-red-950/60">
+                                <i class="fas fa-stop"></i> Stop
+                            </button>
+                        </form>
+                    @endif
                     @if($run->status === 'complete' && $run->type === 'export' && $run->result_path)
                         <a href="{{ route('candidates.export.download', $run) }}"
                            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
@@ -510,6 +528,35 @@
         </div>
     </div>
     @endif
+</div>
+
+{{-- Export: with or without photos --}}
+<div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-5 backdrop-blur-sm"
+     role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-950 shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-zinc-800 px-6 py-5">
+            <div>
+                <h2 id="exportModalTitle" class="text-xl font-semibold text-white">Include photos?</h2>
+                <p class="mt-1 text-sm text-zinc-400" data-export-modal-count></p>
+            </div>
+            <button type="button" data-export-close aria-label="Close"
+                    class="grid h-10 w-10 place-items-center rounded-xl border border-zinc-700 text-white hover:bg-zinc-800">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="space-y-3 px-6 py-5">
+            <button type="button" data-export-choice="0"
+                    class="w-full rounded-2xl border border-emerald-700/70 bg-emerald-950/40 px-5 py-4 text-left hover:bg-emerald-900/40">
+                <span class="flex items-center gap-2 font-semibold text-white"><i class="fas fa-bolt text-emerald-400"></i> Without photos</span>
+                <span class="mt-1 block text-sm text-zinc-400">Quick: usually ready in seconds. The photo web link is still in the sheet.</span>
+            </button>
+            <button type="button" data-export-choice="1"
+                    class="w-full rounded-2xl border border-zinc-700 bg-zinc-900 px-5 py-4 text-left hover:bg-zinc-800">
+                <span class="flex items-center gap-2 font-semibold text-white"><i class="fas fa-image text-amber-300"></i> With photos</span>
+                <span class="mt-1 block text-sm text-zinc-400">Puts each aspirant's photo in the sheet. This takes much longer: about a minute or more for every 500 photos the first time. You can stop it from the jobs list below.</span>
+            </button>
+        </div>
+    </div>
 </div>
 
 {{-- Import Modal --}}
@@ -667,11 +714,53 @@ document.querySelectorAll('[data-approval-select]').forEach(function (select) {
     select.dataset.previous = select.value;
 });
 
+(() => {
+    const modal = document.getElementById('exportModal');
+    if (!modal) return;
+    let pendingForm = null;
+
+    const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingForm = null;
+    };
+
+    document.querySelectorAll('[data-export-form]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            pendingForm = form;
+            const count = form.dataset.exportCount;
+            modal.querySelector('[data-export-modal-count]').textContent = count
+                ? `${form.dataset.exportLabel}: ${Number(count).toLocaleString()} aspirant${count === '1' ? '' : 's'} match the current filters.`
+                : `${form.dataset.exportLabel}: choose how to build the file.`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.querySelector('[data-export-choice="0"]').focus();
+        });
+    });
+
+    modal.querySelectorAll('[data-export-choice]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!pendingForm) return;
+            pendingForm.querySelector('[data-export-images]').value = button.dataset.exportChoice;
+            const form = pendingForm;
+            close();
+            form.submit();
+        });
+    });
+
+    modal.querySelector('[data-export-close]').addEventListener('click', close);
+    modal.addEventListener('click', (event) => { if (event.target === modal) close(); });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) close();
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     const rows = document.querySelectorAll('[data-transfer-run]');
     if (!rows.length) return;
 
-    const statusClass = (status) => 'text-xs font-semibold uppercase ' + (status === 'complete' ? 'text-emerald-400' : (status === 'failed' ? 'text-red-400' : 'text-amber-300'));
+    const statusClass = (status) => 'text-xs font-semibold uppercase ' + ({ complete: 'text-emerald-400', failed: 'text-red-400', cancelled: 'text-zinc-400' }[status] || 'text-amber-300');
 
     const updateRow = (runId, data) => {
         const row = document.querySelector(`[data-transfer-run="${runId}"]`);
@@ -681,7 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const summaryEl = row.querySelector('[data-transfer-summary]');
 
         if (statusEl) {
-            statusEl.textContent = data.status;
+            statusEl.textContent = data.status === 'cancelled' ? 'stopped' : data.status;
             statusEl.className = statusClass(data.status);
         }
 
@@ -690,11 +779,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 summaryEl.textContent = `${data.imported_count} imported, ${data.linked_count} linked, ${data.skipped_count} skipped`;
             } else if (data.type === 'export' && data.status === 'complete') {
                 summaryEl.textContent = `${data.exported_count} exported`;
+            } else if (data.status === 'cancelled') {
+                summaryEl.textContent = 'Stopped before it finished; no file was made.';
             } else if (data.waiting_for_worker) {
                 summaryEl.innerHTML = '<span class="text-amber-300" data-transfer-stuck>Not started: no queue worker is running. Start <code>php artisan queue:work</code> on the server.</span>';
             } else if (data.status === 'pending' || data.status === 'running') {
                 summaryEl.textContent = 'Processing…';
             }
+        }
+
+        if (!data.can_cancel) {
+            row.querySelector('[data-transfer-stop]')?.remove();
         }
 
         if (data.status === 'failed' && data.error_message) {
@@ -720,6 +815,32 @@ document.addEventListener('DOMContentLoaded', () => {
             link.href = data.download_url;
         }
     };
+
+    rows.forEach((row) => {
+        const stopForm = row.querySelector('[data-transfer-stop]');
+        if (!stopForm) return;
+
+        stopForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!confirm('Stop this export? Nothing will be downloaded and you can start it again later.')) return;
+
+            const button = stopForm.querySelector('button');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Stopping';
+
+            fetch(stopForm.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then((response) => response.json())
+                .then((data) => updateRow(row.dataset.transferRun, data))
+                .catch(() => stopForm.submit());
+        });
+    });
 
     const poll = () => {
         let active = false;
