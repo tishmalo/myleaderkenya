@@ -284,10 +284,22 @@ class AspirantFundingTest extends TestCase
         ])->assertSessionHasErrors('amount');
 
         $admin = $this->admin();
+
+        // Approving moves no money: the admin is told to send it from OneKitty, and the aspirant that it is on its way.
+        $this->actingAs($admin)->patch(route('funding.withdrawals.review', $withdrawal), ['action' => 'approve'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->get(route('funding.withdrawals'))->assertOk()
+            ->assertSee('data-payout-steps', false)
+            ->assertSee('Approved, but not sent yet. This site cannot send money.')
+            ->assertSee('KES 1,000.00')
+            ->assertSee('0712345678');
+        $this->actingAs($owner)->get(route('aspirant.support.index'))->assertOk()
+            ->assertSee('data-payout-pending', false);
+
         $this->actingAs($admin)->patch(route('funding.withdrawals.review', $withdrawal), ['action' => 'pay'])
             ->assertSessionHasErrors('payout_reference');
         $this->actingAs($admin)->patch(route('funding.withdrawals.review', $withdrawal), ['action' => 'pay', 'payout_reference' => 'QWE123RTY'])
             ->assertSessionHasNoErrors();
+        $this->actingAs($admin)->get(route('funding.withdrawals'))->assertOk()->assertDontSee('data-payout-steps', false);
 
         $withdrawal->refresh();
         $this->assertSame('paid', $withdrawal->status);

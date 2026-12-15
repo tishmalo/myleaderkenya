@@ -66,6 +66,18 @@
                     </div>
                 </div>
 
+                @if($withdrawal->status === 'approved')
+                    {{-- Approving does not move money: OneKitty has no payout API, so the admin sends it by hand. --}}
+                    <div class="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" data-payout-steps>
+                        <p class="font-semibold text-amber-300"><i class="fas fa-triangle-exclamation mr-1"></i> Approved, but not sent yet. This site cannot send money.</p>
+                        <ol class="mt-2 list-decimal pl-5 space-y-1 text-amber-50/90">
+                            <li>In OneKitty, withdraw <strong>{{ $money($withdrawal->payoutAmount()) }}</strong> from the kitty to <strong>{{ $withdrawal->payoutMethodLabel() }} {{ $withdrawal->payout_account }}</strong>.</li>
+                            <li>Copy the M-Pesa (or bank) confirmation code from that payment.</li>
+                            <li>Enter it below and click <strong>Mark paid</strong>. The aspirant and their contributors are then told.</li>
+                        </ol>
+                    </div>
+                @endif
+
                 @if($canReview && in_array($withdrawal->status, ['pending', 'approved'], true))
                     <div class="mt-5 pt-4 border-t border-zinc-800 flex flex-wrap gap-3 items-end">
                         @if($withdrawal->status === 'pending')

@@ -322,6 +322,7 @@ html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
                                 <span class="fund-badge {{ $badges[$withdrawal->status] ?? 'is-grey' }}">{{ $withdrawal->status }}</span>
                             </div>
                             <p>{{ $withdrawal->usage_description }}</p>
+                            @if($withdrawal->status === 'approved')<div class="fund-note" data-payout-pending>Approved. My Leader Kenya is sending {{ 'KES '.number_format((float) $withdrawal->payoutAmount(), 2) }} to {{ $withdrawal->payout_account }}; it shows as paid, with the payment code, once sent.</div>@endif
                             @if($withdrawal->admin_note)<div class="fund-note">Admin: {{ $withdrawal->admin_note }}</div>@endif
                             @if($withdrawal->receipts->isNotEmpty())
                                 <div class="fund-receipts">
