@@ -4,12 +4,17 @@
 @include('videos.public._styles')
 <style>
 .vid-watch { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+/* The player takes at most about half the window's height (55vh) and keeps
+   its shape: a 16:9 video is as wide as that height allows, centred in the
+   column, so it never fills or overflows the screen. */
 .vid-player {
     position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+    width: 100%; max-width: calc(55vh * 16 / 9); margin: 0 auto;
     border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1))); border-radius: 18px; background: var(--lt-bg-000000, #000);
 }
-.vid-player iframe, .vid-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.vid-player.is-portrait { aspect-ratio: 9 / 16; max-height: 78vh; margin: 0 auto; }
+.vid-player iframe, .vid-player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.vid-player.is-portrait { aspect-ratio: 9 / 16; max-width: calc(55vh * 9 / 16); }
+.vid-watch > main > h1, .vid-watch > main > .vid-watch-meta, .vid-watch > main > .vid-description, .vid-watch > main > .vid-people { max-width: calc(55vh * 16 / 9); margin-left: auto; margin-right: auto; }
 .vid-linkout {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     background: linear-gradient(135deg, rgba(187,0,0,0.25), rgba(0,102,0,0.25)); color: var(--lt-fg-ffffff, #fff); text-decoration: none; text-align: center; padding: 20px;
