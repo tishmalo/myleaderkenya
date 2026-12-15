@@ -30,6 +30,27 @@
     </div>
 </div>
 
+<div class="fs-top">
+    @if($account?->pitch)
+        <div class="fs-card fs-top-pitch">
+            <h2>From {{ $candidate->name }}</h2>
+            <p class="fs-muted" style="white-space:pre-line">{{ $account->pitch }}</p>
+        </div>
+    @endif
+    <div class="fs-card fs-top-raised">
+        <h2>Raised so far</h2>
+        @if($progress !== null)
+            <div class="fs-progress"><span style="width: {{ $progress }}%"></span></div>
+            <div class="fs-small">{{ $progress }}% of the {{ $money($goal) }} goal</div>
+        @endif
+        <div class="fs-figures">
+            <div class="fs-figure"><strong>{{ $money($totals['raised']) }}</strong><span>Raised</span></div>
+            <div class="fs-figure"><strong>{{ number_format($totals['contributions']) }}</strong><span>Contributions</span></div>
+            <div class="fs-figure"><strong>{{ $money($totals['paid_out']) }}</strong><span>Spent</span></div>
+        </div>
+    </div>
+</div>
+
 <div class="fs-shell">
     <div>
         <div class="fs-card">
@@ -100,26 +121,6 @@
     </div>
 
     <div>
-        @if($account?->pitch)
-            <div class="fs-card">
-                <h2>From {{ $candidate->name }}</h2>
-                <p class="fs-muted" style="white-space:pre-line">{{ $account->pitch }}</p>
-            </div>
-        @endif
-
-        <div class="fs-card">
-            <h2>Raised so far</h2>
-            @if($progress !== null)
-                <div class="fs-progress"><span style="width: {{ $progress }}%"></span></div>
-                <div class="fs-small">{{ $progress }}% of the {{ $money($goal) }} goal</div>
-            @endif
-            <div class="fs-figures">
-                <div class="fs-figure"><strong>{{ $money($totals['raised']) }}</strong><span>Raised</span></div>
-                <div class="fs-figure"><strong>{{ number_format($totals['contributions']) }}</strong><span>Contributions</span></div>
-                <div class="fs-figure"><strong>{{ $money($totals['paid_out']) }}</strong><span>Spent</span></div>
-            </div>
-        </div>
-
         @if($spendingLimit)
             <div class="fs-card fs-limit" data-spending-limit>
                 <h2><i class="fas fa-scale-balanced"></i> Campaign spending limit</h2>

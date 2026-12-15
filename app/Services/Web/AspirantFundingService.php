@@ -97,6 +97,31 @@ class AspirantFundingService
         return (bool) $this->accountFor($candidate)?->isActive() && $this->onekitty->isConfigured();
     }
 
+    /**
+     * A short contributions summary for the aspirant's public profile, or
+     * null when the aspirant does not take contributions.
+     *
+     * @return array{open: bool, raised: float, contributions: int, goal: ?float, progress: ?int}|null
+     */
+    public function profileSummary(Candidate $candidate): ?array
+    {
+        $account = $this->accountFor($candidate);
+        if (! $account || ! in_array($account->status, ['active', 'paused', 'closed'], true)) {
+            return null;
+        }
+
+        $totals = $this->funding->candidateTotals($candidate->id);
+        $goal = (float) ($account->goal_amount ?? 0) > 0 ? (float) $account->goal_amount : null;
+
+        return [
+            'open' => $this->acceptsContributions($candidate),
+            'raised' => $totals['raised'],
+            'contributions' => $totals['contributions'],
+            'goal' => $goal,
+            'progress' => $goal ? min(100, (int) floor($totals['raised'] / $goal * 100)) : null,
+        ];
+    }
+
     public function supportPageData(Candidate $candidate): array
     {
         $account = $this->accountFor($candidate);

@@ -122,6 +122,14 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
 .summary-icon { width:38px; height:38px; border-radius:12px; background:rgba(0,168,107,.12); border:1px solid rgba(0,168,107,.18); display:grid; place-items:center; color:var(--green-bright); flex-shrink:0; }
 .summary-label { font-size:12px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .36 * var(--lt-text-k, 1))); margin-bottom:3px; }
 .summary-value { font-size:14px; color:var(--kenya-white); font-weight:700; overflow-wrap:anywhere; }
+.profile-fund { display:grid; gap:14px; }
+.profile-fund-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.profile-fund-figures div { border:1px solid var(--lt-bd-27272a, #27272a); border-radius:14px; padding:12px 14px; background:var(--lt-bg-111113, #111113); }
+.profile-fund-figures strong { display:block; font:700 20px 'Oswald',sans-serif; color:var(--lt-fg-6ee7b7, #6ee7b7); }
+.profile-fund-figures span { display:block; margin-top:2px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--lt-fg-a1a1aa, #a1a1aa); }
+.profile-fund-bar { height:8px; border-radius:999px; background:rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-tint, 1))); overflow:hidden; }
+.profile-fund-bar span { display:block; height:100%; background:#10b981; }
+.profile-fund-cta { justify-self:start; }
 .social-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .social-link { display:flex; align-items:center; gap:10px; min-height:42px; padding:0 13px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-line, 1))); border-radius:10px; background:rgba(var(--lt-ink, 255,255,255),calc(.035 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .78 * var(--lt-text-k, 1))); text-decoration:none; font-weight:900; font-size:13px; }
 .social-link i { color:var(--green-bright); width:18px; text-align:center; font-size:16px; }
@@ -346,6 +354,23 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
             </aside>
 
             <main style="display:flex;flex-direction:column;gap:22px;">
+                @if($fundingSummary ?? null)
+                <section class="profile-card" data-profile-contributions>
+                    <div class="profile-card-head"><span class="bar"></span><div class="profile-card-title">Support this campaign</div></div>
+                    <div class="profile-card-body profile-fund">
+                        <div class="profile-fund-figures">
+                            <div><strong>KES {{ number_format($fundingSummary['raised'], 2) }}</strong><span>Raised</span></div>
+                            <div><strong>{{ number_format($fundingSummary['contributions']) }}</strong><span>Contributions</span></div>
+                            @if($fundingSummary['goal'])<div><strong>{{ $fundingSummary['progress'] }}%</strong><span>of the KES {{ number_format($fundingSummary['goal']) }} goal</span></div>@endif
+                        </div>
+                        @if($fundingSummary['goal'])<div class="profile-fund-bar"><span style="width: {{ $fundingSummary['progress'] }}%"></span></div>@endif
+                        <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary profile-fund-cta">
+                            <i class="fas fa-heart"></i> {{ $fundingSummary['open'] ? 'Contribute to '.$candidate->name : 'See contributions and spending' }}
+                        </a>
+                    </div>
+                </section>
+                @endif
+
                 @if($socialLinks->isNotEmpty())
                 <section class="profile-card">
                     <div class="profile-card-head"><span class="bar"></span><div class="profile-card-title">Social Media</div></div>
@@ -359,11 +384,6 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     </div>
                 </section>
                 @endif
-
-                @include('components.pages-links-list', [
-                    'resourceLinks' => $candidateLinks ?? collect(),
-                    'pagesLinksTitle' => 'Pages & Links',
-                ])
 
                 @if($hasCampaignMedia)
                 <section class="profile-card">
@@ -521,6 +541,11 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     </div>
                 </section>
                 @endif
+
+                @include('components.pages-links-list', [
+                    'resourceLinks' => $candidateLinks ?? collect(),
+                    'pagesLinksTitle' => 'Pages & Links',
+                ])
             </main>
         </div>
     </div>

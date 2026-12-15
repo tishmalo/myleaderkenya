@@ -8,6 +8,7 @@ use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
 use App\Models\FundingCharge;
 use App\Models\Position;
+use App\Models\ResourceLink;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\FundingEmailNotification;
@@ -522,5 +523,57 @@ class AspirantFundingTest extends TestCase
         $this->assertEquals(1000.0, array_sum($series['raised']));
         $this->assertEquals(1000.0, end($series['raisedTotal']));
         $this->assertEquals(0.0, array_sum($series['spent']));
+    }
+
+    public function test_the_profile_leads_with_contributions_and_ends_with_pages_and_links(): void
+    {
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+        $this->openFunding($candidate)->update(['goal_amount' => 10000]);
+        ResourceLink::create([
+            'platform' => 'facebook_page',
+            'title' => 'Amina Facebook',
+            'url' => 'https://www.facebook.com/amina',
+            'candidate_id' => $candidate->id,
+            'approval_status' => ResourceLink::STATUS_APPROVED,
+        ]);
+
+        $this->fakeContribute();
+        $this->kittyCallback($this->contribute($candidate))->assertOk();
+
+        $html = (string) $this->get(route('aspirants.show', $candidate))
+            ->assertOk()
+            ->assertSee('Support this campaign')
+            ->assertSee('KES 1,000')
+            ->assertSee('10%')
+            ->getContent();
+
+        $contributions = strpos($html, 'data-profile-contributions');
+        $links = strpos($html, 'data-pages-links');
+        $this->assertNotFalse($contributions);
+        $this->assertNotFalse($links);
+        $main = strpos($html, '<main');
+        $this->assertNotFalse($main);
+        $this->assertLessThan(strpos($html, 'class="profile-card-title"', $main), $contributions, 'Contributions come before every other profile section.');
+        $this->assertGreaterThan(strrpos($html, 'class="profile-card-title"'), $links, 'Pages & Links come after every other profile section.');
+    }
+
+    public function test_the_profile_shows_no_contributions_card_without_an_open_account(): void
+    {
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+
+        $this->get(route('aspirants.show', $candidate))->assertOk()->assertDontSee('data-profile-contributions', false);
+    }
+
+    public function test_the_support_page_puts_the_pitch_and_totals_above_the_form(): void
+    {
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+        $this->openFunding($candidate);
+
+        $this->get(route('aspirants.support', $candidate))
+            ->assertOk()
+            ->assertSeeInOrder(['From Amina Wekesa', 'Help me bring clean water to every ward.', 'Raised so far', 'Make a contribution', 'How the money is used']);
     }
 }
