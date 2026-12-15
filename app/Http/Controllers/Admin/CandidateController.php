@@ -55,6 +55,7 @@ class CandidateController extends Controller
         return view('candidates.index', [
             ...$this->candidateService->getFormData(),
             'candidates' => $this->candidateService->getPaginatedCandidates(15, $request->filters()),
+            'locationOptions' => $this->candidateService->locationFilterOptions($request->filters()),
             'transferRuns' => $this->candidateTransferService->recentRuns(),
         ]);
     }
@@ -408,7 +409,7 @@ class CandidateController extends Controller
         ]);
     }
 
-    public function importTemplate(): StreamedResponse
+    public function importTemplate(): BinaryFileResponse
     {
         return $this->candidateTransferService->importTemplateResponse();
     }
@@ -418,7 +419,7 @@ class CandidateController extends Controller
         $this->candidateTransferService->queueImport($request->file('file'), $request->user()->getKey());
 
         return redirect()->route('candidates.index')
-            ->with('success', 'The aspirant CSV import has been queued. Results will appear in the Import / Export panel below.');
+            ->with('success', 'The aspirant import has been queued. Results will appear in the Import / Export panel below.');
     }
 
     public function export(CandidateFilterRequest $request): RedirectResponse
@@ -426,6 +427,13 @@ class CandidateController extends Controller
         $this->candidateTransferService->queueExport($request->filters(), $request->user()->getKey());
 
         return back()->with('success', 'The aspirant export has been queued. The download link will appear in the Import / Export panel below.');
+    }
+
+    public function exportClaimed(Request $request): RedirectResponse
+    {
+        $this->candidateTransferService->queueClaimedAccountsExport($request->user()->getKey());
+
+        return back()->with('success', 'The claimed accounts export has been queued. The download link will appear in the Import / Export panel below.');
     }
 
     public function exportDownload(CandidateTransferRun $run): StreamedResponse|BinaryFileResponse

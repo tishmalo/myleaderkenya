@@ -45,6 +45,64 @@ class CandidateRepository implements CandidateRepositoryInterface
         return $this->applyFilters(Candidate::query(), $filters);
     }
 
+    /**
+     * Counties, plus the constituencies and wards of the chosen county and
+     * constituency, for the admin location filter. Falls back to the values
+     * stored on aspirants when the location tables are empty.
+     *
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(?string $county, ?string $constituency): array
+    {
+        $fromCandidates = fn (string $column, array $where = []) => Candidate::query()
+            ->whereNotNull($column)
+            ->where($column, '!=', '')
+            ->when($where !== [], function ($q) use ($where) {
+                foreach ($where as $col => $value) {
+                    $q->whereRaw('LOWER(TRIM('.$col.')) = ?', [mb_strtolower(trim($value))]);
+                }
+            })
+            ->distinct()
+            ->pluck($column)
+            ->map(fn ($value) => trim((string) $value));
+
+        $counties = County::query()->orderBy('name')->pluck('name');
+        if ($counties->isEmpty()) {
+            $counties = $fromCandidates('county');
+        }
+
+        $constituencies = collect();
+        if (filled($county)) {
+            $constituencies = Constituency::query()
+                ->join('counties', 'constituencies.county_id', '=', 'counties.id')
+                ->whereRaw('LOWER(counties.name) = ?', [mb_strtolower(trim($county))])
+                ->pluck('constituencies.name');
+            if ($constituencies->isEmpty()) {
+                $constituencies = $fromCandidates('constituency', ['county' => $county]);
+            }
+        }
+
+        $wards = collect();
+        if (filled($constituency)) {
+            $wards = Ward::query()
+                ->join('constituencies', 'wards.constituency_id', '=', 'constituencies.id')
+                ->whereRaw('LOWER(constituencies.name) = ?', [mb_strtolower(trim($constituency))])
+                ->pluck('wards.name');
+            if ($wards->isEmpty()) {
+                $wards = $fromCandidates('ward', ['constituency' => $constituency]);
+            }
+        }
+
+        $sort = fn (Collection $values) => $values->filter()->unique(fn ($v) => mb_strtolower($v))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
+
+        return [
+            'counties' => $sort($counties),
+            'constituencies' => $sort($constituencies),
+            'wards' => $sort($wards),
+        ];
+    }
+
     private function applyFilters(Builder $query, array $filters): Builder
     {
         if (! empty($filters['candidate'])) {
@@ -87,8 +145,19 @@ class CandidateRepository implements CandidateRepositoryInterface
             $query->where('approval_status', $filters['approval_status']);
         }
 
+        foreach (['county', 'constituency', 'ward'] as $area) {
+            if (! empty($filters[$area])) {
+                $query->whereRaw('LOWER(TRIM('.$area.')) = ?', [mb_strtolower(trim((string) $filters[$area]))]);
+            }
+        }
+
         if (! empty($filters['account_claim'])) {
             match ($filters['account_claim']) {
+                'claimed' => $query->where(function ($q) {
+                    $q->whereNotNull('user_id')
+                        ->orWhereNotNull('claimed_at')
+                        ->orWhereHas('claimRequests', fn ($cq) => $cq->where('relationship', 'aspirant')->where('status', 'approved'));
+                }),
                 'claimed_pending' => $query->whereHas('claimRequests', fn ($q) => $q->where('relationship', 'aspirant')->where('status', 'pending')),
                 'claimed_approved' => $query->where(function ($q) {
                     $q->whereNotNull('claimed_at')

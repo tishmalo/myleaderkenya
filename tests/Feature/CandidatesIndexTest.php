@@ -74,7 +74,7 @@ class CandidatesIndexTest extends TestCase
             ->assertOk()
             ->assertSee('Import / Export Jobs')
             ->assertSee('3 imported, 1 linked, 2 skipped')
-            ->assertSee('The CSV imports and exports started from the buttons at the top of this page.');
+            ->assertSee('The Excel imports and exports started from the buttons at the top of this page.');
 
         $html = (string) $response->getContent();
         $table = strpos($html, 'Vincent Simiyu Wanjal');

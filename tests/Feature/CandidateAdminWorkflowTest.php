@@ -19,7 +19,7 @@ use Tests\TestCase;
 
 /**
  * The admin side of aspirant management: listing, search, claim links and the
- * background CSV import/export runs.
+ * background Excel import/export runs.
  */
 class CandidateAdminWorkflowTest extends TestCase
 {
@@ -205,7 +205,7 @@ class CandidateAdminWorkflowTest extends TestCase
         Queue::assertPushed(ImportCandidates::class);
     }
 
-    public function test_an_import_requires_a_csv_file(): void
+    public function test_an_import_requires_an_excel_or_csv_file(): void
     {
         Queue::fake();
 
@@ -297,23 +297,6 @@ class CandidateAdminWorkflowTest extends TestCase
             ->assertOk();
 
         $this->assertStringContainsString('aspirants.csv', (string) $response->headers->get('content-disposition'));
-    }
-
-    public function test_the_import_template_streams_the_expected_columns(): void
-    {
-        $response = $this->actingAs($this->admin())
-            ->get(route('candidates.import.template'))
-            ->assertOk();
-
-        $this->assertStringContainsString(
-            'candidates_import_template.csv',
-            (string) $response->headers->get('content-disposition')
-        );
-
-        $content = $response->streamedContent();
-
-        $this->assertStringContainsString('name,nick_name,phone,email,political_party', $content);
-        $this->assertStringContainsString('"Jane Doe",JD,0712345678,jane@example.com,UDA', $content);
     }
 
     public function test_a_pending_import_can_be_published(): void

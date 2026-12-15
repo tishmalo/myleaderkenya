@@ -30,9 +30,9 @@ class ExportCandidates implements ShouldQueue
         $run->update(['status' => 'running', 'started_at' => now(), 'error_message' => null]);
 
         $filters = $run->filters ?? [];
-        $downloadName = 'candidates-'.now()->format('Y-m-d-Hi').'.csv';
+        $downloadName = $run->download_name ?: 'aspirants-'.now()->format('Y-m-d-Hi').'.xlsx';
 
-        $result = $service->exportCandidatesToCsv($filters, $downloadName);
+        $result = $service->exportCandidatesToXlsx($filters, $downloadName);
 
         $run->update([
             'status' => 'complete',

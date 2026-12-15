@@ -14,6 +14,8 @@ use App\Models\Ward;
 use App\Models\PoliticalParty;
 use App\Models\Position;
 use App\Models\User;
+use App\Support\Spreadsheet\SpreadsheetReader;
+use App\Support\Spreadsheet\XlsxWriter;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -479,6 +481,17 @@ class CandidateService
     // Form dropdowns
     // -------------------------------------------------------------------------
 
+    /**
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(array $filters): array
+    {
+        return $this->candidateRepository->locationFilterOptions(
+            $filters['county'] ?? null,
+            $filters['constituency'] ?? null,
+        );
+    }
+
     public function getFormData(): array
     {
         return [
@@ -853,28 +866,47 @@ class CandidateService
     /**
      * @return array{imported:int,linked:int,errors:array<int,string>}
      */
+    /**
+     * @deprecated use importCandidatesFromFile(), which also reads Excel files
+     */
     public function importCandidatesFromCsv(string $path): array
     {
-        $handle = fopen($path, 'r');
-        if (! $handle) {
-            throw ValidationException::withMessages([
-                'file' => 'Could not read the uploaded file.',
-            ]);
+        return $this->importCandidatesFromFile($path);
+    }
+
+    /**
+     * Import aspirants from an Excel (.xlsx) or CSV file. Pictures placed on
+     * a row of an Excel file become that aspirant's profile picture.
+     *
+     * @return array{imported:int, linked:int, errors:array<int, string>}
+     */
+    public function importCandidatesFromFile(string $path): array
+    {
+        try {
+            $sheet = SpreadsheetReader::open($path);
+            $rows = $sheet->rows();
+            $images = $sheet->images();
+        } catch (\RuntimeException $e) {
+            throw ValidationException::withMessages(['file' => $e->getMessage()]);
         }
 
-        $first = fgets($handle);
-        if ($first === false) {
-            fclose($handle);
+        $header = null;
+        foreach ($rows as $headerRow) {
+            if (count(array_filter($headerRow, fn ($v) => trim((string) $v) !== '')) > 0) {
+                $header = [];
+                foreach ($headerRow as $i => $label) {
+                    $header[$i] = Str::slug(trim((string) $label), '_');
+                }
+                $rows->next();
+                break;
+            }
+        }
+
+        if ($header === null) {
             throw ValidationException::withMessages([
                 'file' => 'File is empty.',
             ]);
         }
-
-        $first = preg_replace('/^\xEF\xBB\xBF/', '', $first);
-        $header = array_map(
-            fn ($h) => Str::slug(trim((string) $h), '_'),
-            str_getcsv($first)
-        );
 
         $positions = Position::query()
             ->get()
@@ -891,10 +923,10 @@ class CandidateService
         $imported = 0;
         $linked = 0;
         $errors = [];
-        $rowNumber = 1;
 
-        while (($data = fgetcsv($handle)) !== false) {
-            $rowNumber++;
+        for (; $rows->valid(); $rows->next()) {
+            $rowNumber = $rows->key();
+            $data = $rows->current();
 
             if (count(array_filter($data, fn ($v) => trim((string) $v) !== '')) === 0) {
                 continue;
@@ -962,11 +994,17 @@ class CandidateService
                 continue;
             }
 
+            $picture = null;
+
             try {
-                $result = $this->createImportedCandidate([
+                $picture = $this->storeImportedPicture($images[$rowNumber] ?? [], $header);
+
+                $result = $this->createImportedCandidate(array_filter([
+                    'profile_picture' => $picture,
+                ]) + [
                     'name' => $name,
                     'nick_name' => ($row['nick_name'] ?? '') !== '' ? $row['nick_name'] : null,
-                    'phone' => ($row['phone'] ?? '') !== '' ? $row['phone'] : null,
+                    'phone' => $this->importedPhone($row['phone'] ?? ''),
                     'email' => ($row['email'] ?? '') !== '' ? $row['email'] : null,
                     'political_party_id' => $partyId,
                     'position_id' => $position->id,
@@ -984,13 +1022,68 @@ class CandidateService
                     $linked++;
                 }
             } catch (\Throwable $e) {
+                if ($picture) {
+                    Storage::disk('public')->delete($picture);
+                }
                 $errors[] = "Row {$rowNumber}: " . $e->getMessage();
             }
         }
 
-        fclose($handle);
-
         return compact('imported', 'linked', 'errors');
+    }
+
+    /**
+     * Excel turns 0712345678 into the number 712345678; put the zero back.
+     */
+    private function importedPhone(string $phone): ?string
+    {
+        $phone = trim($phone);
+        if ($phone === '') {
+            return null;
+        }
+
+        return preg_match('/^[17]\d{8}$/', $phone) ? '0'.$phone : $phone;
+    }
+
+    /**
+     * Save the picture placed on an imported row, preferring one in the
+     * photo / profile picture column.
+     *
+     * @param  array<int, array{column:int, bytes:string, extension:string}>  $pictures
+     * @param  array<int, string>  $header
+     */
+    private function storeImportedPicture(array $pictures, array $header): ?string
+    {
+        if ($pictures === []) {
+            return null;
+        }
+
+        $photoColumns = array_keys(array_filter($header, fn ($key) => in_array($key, ['photo', 'profile_picture', 'picture', 'image'], true)));
+        usort($pictures, fn ($a, $b) => (int) ! in_array($a['column'], $photoColumns, true) <=> (int) ! in_array($b['column'], $photoColumns, true));
+
+        foreach ($pictures as $picture) {
+            if (strlen($picture['bytes']) > 5 * 1024 * 1024) {
+                continue;
+            }
+
+            $info = @getimagesizefromstring($picture['bytes']);
+            $extension = match ($info[2] ?? null) {
+                IMAGETYPE_JPEG => 'jpg',
+                IMAGETYPE_PNG => 'png',
+                IMAGETYPE_GIF => 'gif',
+                IMAGETYPE_WEBP => 'webp',
+                default => null,
+            };
+
+            if ($extension) {
+                $path = 'candidates/'.Str::uuid()->toString().'.'.$extension;
+                Storage::disk('public')->put($path, $picture['bytes']);
+
+                return $path;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1001,7 +1094,11 @@ class CandidateService
      */
     public function createImportedCandidate(array $data): array
     {
+        $picture = $data['profile_picture'] ?? null;
         $data = $this->normalizeCandidateData($data);
+        if (is_string($picture) && $picture !== '') {
+            $data['profile_picture'] = $picture;
+        }
 
         $name = Str::lower(trim((string) ($data['name'] ?? '')));
 
@@ -1093,36 +1190,71 @@ class CandidateService
     }
 
     /**
-     * Stream all candidates (matching the given admin filters) into a CSV on the local disk.
+     * Write the aspirants matching the admin filters to an Excel workbook on
+     * the local disk, with each profile picture placed in the Photo column.
      *
      * @return array{path:string,count:int}
      */
-    public function exportCandidatesToCsv(array $filters, string $downloadName): array
+    public function exportCandidatesToXlsx(array $filters, string $downloadName): array
     {
-        $headers = [
-            'id', 'name', 'nick_name', 'phone', 'email', 'political_party', 'position',
-            'county', 'constituency', 'ward', 'about', 'featured', 'approval_status',
-            'is_imported', 'import_status', 'created_at',
+        $columns = [
+            ['header' => 'Photo', 'width' => 12],
+            ['header' => 'ID', 'width' => 8],
+            ['header' => 'Name', 'width' => 28],
+            ['header' => 'Nick Name', 'width' => 16],
+            ['header' => 'Phone', 'width' => 16, 'text' => true],
+            ['header' => 'Email', 'width' => 28],
+            ['header' => 'Political Party', 'width' => 26],
+            ['header' => 'Position', 'width' => 22],
+            ['header' => 'County', 'width' => 16],
+            ['header' => 'Constituency', 'width' => 18],
+            ['header' => 'Ward', 'width' => 18],
+            ['header' => 'About', 'width' => 40],
+            ['header' => 'Featured', 'width' => 10],
+            ['header' => 'Approval Status', 'width' => 15],
+            ['header' => 'Is Imported', 'width' => 12],
+            ['header' => 'Import Status', 'width' => 14],
+            ['header' => 'Added By', 'width' => 22],
+            ['header' => 'Added At', 'width' => 18],
+            ['header' => 'Is Claimed', 'width' => 11],
+            ['header' => 'Claimed By', 'width' => 22],
+            ['header' => 'Claimed By Email', 'width' => 28],
+            ['header' => 'Claimed At', 'width' => 18],
+            ['header' => 'Profile Picture URL', 'width' => 40],
+            ['header' => 'Created At', 'width' => 18],
         ];
 
         $disk = Storage::disk('local');
-        $relativePath = 'exports/'.Str::slug(pathinfo($downloadName, PATHINFO_FILENAME)).'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(8)).'.csv';
+        $relativePath = 'exports/'.Str::slug(pathinfo($downloadName, PATHINFO_FILENAME)).'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(8)).'.xlsx';
+        $disk->makeDirectory('exports');
 
-        $handle = fopen($disk->path($relativePath), 'w');
-        if (! $handle) {
-            throw new \RuntimeException('Could not open the export file for writing.');
-        }
+        $writer = new XlsxWriter($disk->path($relativePath), 'Aspirants');
+        $writer->setColumns($columns);
+        $publicDisk = Storage::disk('public');
+        $time = fn ($value) => $value?->timezone('Africa/Nairobi')->format('Y-m-d H:i') ?? '';
 
-        // UTF-8 BOM so Excel opens accents correctly
-        fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($handle, $headers);
-
-        $count = 0;
         $this->candidateRepository->exportQuery($filters)
-            ->with(['position:id,name', 'politicalParty:id,name'])
-            ->chunkById(500, function ($candidates) use (&$handle, &$count): void {
+            ->with([
+                'position:id,name',
+                'politicalParty:id,name',
+                'user:id,name,email',
+                'creatorAudit.user',
+                'claimRequests' => fn ($q) => $q->where('relationship', 'aspirant')->where('status', 'approved')->with('user:id,name,email'),
+            ])
+            ->chunkById(300, function ($candidates) use ($writer, $publicDisk, $time): void {
                 foreach ($candidates as $candidate) {
-                    fputcsv($handle, [
+                    $approvedClaim = $candidate->claimRequests->sortBy('reviewed_at')->first();
+                    $claimer = $candidate->user ?? $approvedClaim?->user;
+                    $isClaimed = $candidate->user_id || $candidate->claimed_at || $approvedClaim;
+                    $audit = $candidate->creatorAudit;
+
+                    $picture = trim((string) $candidate->profile_picture);
+                    $isLocalPicture = $picture !== '' && ! Str::startsWith($picture, ['http://', 'https://', '//']);
+                    $picturePath = $isLocalPicture && $publicDisk->exists($picture) ? $publicDisk->path($picture) : null;
+                    $pictureUrl = $picture === '' ? '' : ($isLocalPicture ? $publicDisk->url($picture) : $picture);
+
+                    $writer->addRow([
+                        null,
                         $candidate->id,
                         $candidate->name,
                         $candidate->nick_name ?? '',
@@ -1134,17 +1266,24 @@ class CandidateService
                         $candidate->constituency ?? '',
                         $candidate->ward ?? '',
                         $candidate->about ?? '',
-                        $candidate->featured ? '1' : '0',
+                        $candidate->featured ? 'Yes' : 'No',
                         $candidate->approval_status ?? '',
-                        $candidate->is_imported ? '1' : '0',
+                        $candidate->is_imported ? 'Yes' : 'No',
                         $candidate->import_status ?? '',
-                        $candidate->created_at?->toDateTimeString() ?? '',
-                    ]);
-                    $count++;
+                        $audit ? ($audit->user?->name ?? 'System') : '',
+                        $time($audit?->created_at),
+                        $isClaimed ? 'Yes' : 'No',
+                        $isClaimed ? ($claimer?->name ?? $approvedClaim?->name ?? '') : '',
+                        $isClaimed ? ($claimer?->email ?? $approvedClaim?->email ?? '') : '',
+                        $isClaimed ? $time($candidate->claimed_at ?? $approvedClaim?->reviewed_at) : '',
+                        $pictureUrl,
+                        $time($candidate->created_at),
+                    ], $picturePath ? [0 => $picturePath] : []);
                 }
             });
 
-        fclose($handle);
+        $count = $writer->rowCount();
+        $writer->close();
 
         return ['path' => $relativePath, 'count' => $count];
     }

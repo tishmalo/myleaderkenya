@@ -324,6 +324,9 @@ Route::middleware('auth')->group(function () {
             Route::post('candidates/export', [CandidateController::class, 'export'])
                 ->middleware('permission:aspirants.create')
                 ->name('candidates.export');
+            Route::post('candidates/export/claimed', [CandidateController::class, 'exportClaimed'])
+                ->middleware('permission:aspirants.create')
+                ->name('candidates.export.claimed');
             Route::get('candidates/export/{run}/download', [CandidateController::class, 'exportDownload'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.export.download');

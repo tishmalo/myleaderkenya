@@ -6,6 +6,7 @@ use App\Contracts\Repositories\Admin\CandidateTransferRunRepositoryInterface;
 use App\Jobs\ExportCandidates;
 use App\Jobs\ImportCandidates;
 use App\Models\CandidateTransferRun;
+use App\Support\Spreadsheet\XlsxWriter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -13,7 +14,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Queues and reports on the background CSV import and export runs.
+ * Queues and reports on the background Excel import and export runs.
  */
 class CandidateTransferService
 {
@@ -50,12 +51,13 @@ class CandidateTransferService
         return $run;
     }
 
-    public function queueExport(array $filters, int $requestedBy): CandidateTransferRun
+    public function queueExport(array $filters, int $requestedBy, ?string $downloadName = null): CandidateTransferRun
     {
         $run = $this->runs->create([
             'type' => 'export',
             'status' => 'pending',
             'filters' => $filters,
+            'download_name' => $downloadName,
             'requested_by' => $requestedBy,
         ]);
 
@@ -64,11 +66,23 @@ class CandidateTransferService
         return $run;
     }
 
+    /**
+     * Every aspirant whose account has been claimed, whatever the list filters.
+     */
+    public function queueClaimedAccountsExport(int $requestedBy): CandidateTransferRun
+    {
+        return $this->queueExport(
+            ['account_claim' => 'claimed'],
+            $requestedBy,
+            'claimed-aspirant-accounts-'.now()->format('Y-m-d-Hi').'.xlsx'
+        );
+    }
+
     public function downloadResponse(CandidateTransferRun $run): StreamedResponse|BinaryFileResponse
     {
         abort_unless($this->isDownloadable($run), 404);
 
-        return Storage::disk('local')->download($run->result_path, $run->download_name ?? 'candidates.csv');
+        return Storage::disk('local')->download($run->result_path, $run->download_name ?? 'aspirants.'.(pathinfo((string) $run->result_path, PATHINFO_EXTENSION) ?: 'xlsx'));
     }
 
     /**
@@ -92,17 +106,21 @@ class CandidateTransferService
         ];
     }
 
-    public function importTemplateResponse(): StreamedResponse
+    public function importTemplateResponse(): BinaryFileResponse
     {
-        return response()->streamDownload(function (): void {
-            $out = fopen('php://output', 'w');
-            fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($out, self::TEMPLATE_COLUMNS);
-            fputcsv($out, self::TEMPLATE_SAMPLE_ROW);
-            fclose($out);
-        }, 'candidates_import_template.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        $path = tempnam(sys_get_temp_dir(), 'tpl');
+        $writer = new XlsxWriter($path, 'Aspirants');
+        $writer->setColumns(array_map(fn (string $header) => [
+            'header' => $header,
+            'width' => in_array($header, ['about', 'email', 'name', 'political_party'], true) ? 28 : 16,
+            'text' => $header === 'phone',
+        ], self::TEMPLATE_COLUMNS));
+        $writer->addRow(self::TEMPLATE_SAMPLE_ROW);
+        $writer->close();
+
+        return response()->download($path, 'aspirants_import_template.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
     }
 
     private function isDownloadable(CandidateTransferRun $run): bool

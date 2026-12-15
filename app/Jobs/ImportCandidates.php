@@ -34,11 +34,11 @@ class ImportCandidates implements ShouldQueue
         $path = $run->source_path;
 
         if (! $path || ! $disk->exists($path)) {
-            throw new \RuntimeException('The uploaded CSV file could not be found on disk.');
+            throw new \RuntimeException('The uploaded import file could not be found on disk.');
         }
 
         try {
-            $result = $service->importCandidatesFromCsv($disk->path($path));
+            $result = $service->importCandidatesFromFile($disk->path($path));
 
             $run->update([
                 'status' => 'complete',

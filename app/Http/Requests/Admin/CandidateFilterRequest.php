@@ -20,11 +20,14 @@ class CandidateFilterRequest extends FormRequest
             'approval_status' => ['nullable', 'string', 'max:50'],
             'account_claim' => ['nullable', 'string', 'max:50'],
             'import_filter' => ['nullable', 'string', 'max:50'],
+            'county' => ['nullable', 'string', 'max:120'],
+            'constituency' => ['nullable', 'string', 'max:120'],
+            'ward' => ['nullable', 'string', 'max:120'],
         ];
     }
 
     /**
-     * The filters shared by the listing table and the CSV export.
+     * The filters shared by the listing table and the Excel export.
      */
     public function filters(): array
     {
