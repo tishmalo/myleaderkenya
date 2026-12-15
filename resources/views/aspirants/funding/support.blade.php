@@ -5,6 +5,9 @@
     $money = fn ($v) => 'KES '.number_format((float) $v, 2);
     $goal = (int) ($account?->goal_amount ?? 0);
     $progress = $goal > 0 ? min(100, round($totals['raised'] / $goal * 100)) : null;
+    // Contributions are only shown once an admin has activated them; before
+    // that the page says the aspirant is not taking support.
+    $activated = $account && in_array($account->status, ['active', 'paused', 'closed'], true);
     $chargeRules = $charges->map(fn ($c) => ['name' => $c->name, 'rate' => $c->label(), 'type' => $c->type, 'value' => (float) $c->value])->values();
 @endphp
 
@@ -30,6 +33,7 @@
     </div>
 </div>
 
+@if($activated)
 <div class="fs-top">
     @if($account?->pitch)
         <div class="fs-card fs-top-pitch">
@@ -61,7 +65,7 @@
             @endif
 
             @if(! $open)
-                <div class="fs-alert warn">{{ $candidate->name }} is not receiving contributions right now. Please check back later.</div>
+                <div class="fs-alert warn" data-support-unavailable>{{ $candidate->name }} is not taking support at the moment.</div>
             @else
                 <form method="POST" action="{{ route('aspirants.support.store', $candidate) }}" id="fsForm" @if($display['show_charges']) data-charges='@json($chargeRules)' @endif>
                     @csrf
@@ -118,6 +122,8 @@
                 </form>
             @endif
         </div>
+
+        @include('aspirants.funding._adopt')
     </div>
 
     <div>
@@ -210,6 +216,18 @@
         @endforeach
     </div>
 </section>
+@endif
+
+@else
+<div class="fs-closed">
+    <div class="fs-card fs-closed-card" data-support-unavailable>
+        <span class="fs-closed-icon"><i class="fas fa-hourglass-half"></i></span>
+        <h2>{{ $candidate->name }} is not taking support at the moment.</h2>
+        <p class="fs-muted">Contributions open once {{ $candidate->name }} is activated by My Leader Kenya. Please check back later.</p>
+        <a href="{{ route('aspirants.show', $candidate) }}" class="fs-closed-link"><i class="fas fa-arrow-left"></i> Back to {{ $candidate->name }}’s profile</a>
+    </div>
+    @include('aspirants.funding._adopt')
+</div>
 @endif
 
 @if($open)

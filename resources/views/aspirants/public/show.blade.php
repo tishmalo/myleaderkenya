@@ -320,11 +320,8 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
             </div>
 
             <div class="profile-actions">
-                @if($candidate->slug && in_array($candidate->fundingAccount?->status, ['active', 'paused', 'closed'], true))
-                    <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary"><i class="fas fa-heart"></i> Support</a>
-                @else
-                    <a href="{{ route('aspirants.register', ['candidate_id' => $candidate->id, 'submission_mode' => 'adoption']) }}" class="profile-action primary" data-aspirant-register-popup data-aspirant-register-title="Support Aspirant"><i class="fas fa-heart"></i> Support</a>
-                @endif
+                {{-- Support always opens the contributions page; it says when the aspirant is not taking support. --}}
+                <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary" data-profile-support><i class="fas fa-heart"></i> Support</a>
                 <a href="{{ route('aspirants.register', ['candidate_id' => $candidate->id]) }}" class="profile-action" data-aspirant-register-popup data-aspirant-register-title="Claim Profile"><i class="fas fa-user-check"></i> Claim Profile</a>
                 @if($candidate->slug && $candidate->videos()->published()->exists())
                     <a class="profile-action" href="{{ route('videos.public.aspirant', $candidate->slug) }}"><i class="fas fa-video"></i> Videos</a>

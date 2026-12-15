@@ -119,7 +119,10 @@ class AspirantFundingTest extends TestCase
         $candidate = $this->candidate();
         $candidate->update(['slug' => 'amina-wekesa']);
 
-        $this->get(route('aspirants.support', $candidate))->assertRedirect(route('aspirants.show', $candidate));
+        // Before activation the page opens but takes no money.
+        $this->get(route('aspirants.support', $candidate))->assertOk()
+            ->assertSee('Amina Wekesa is not taking support at the moment.')
+            ->assertDontSee('id="fsForm"', false);
 
         $this->actingAs($this->admin())
             ->post(route('funding.accounts.store'), ['candidate_id' => $candidate->id, 'goal_amount' => 500000])
@@ -691,5 +694,45 @@ class AspirantFundingTest extends TestCase
             ->assertSeeInOrder(['Make a contribution', 'December 2026', '15 Dec 2026', 'KES 1,500.00', 'Mary Wanjiru', 'John Supporter', 'November 2026', 'Otieno Kamau'])
             ->assertDontSee('Pending Person');
         $this->assertSame(2, substr_count($response->getContent(), 'class="fs-thread"'));
+    }
+
+    public function test_support_opens_the_contributions_page_and_adoption_moved_out_of_the_claim_form(): void
+    {
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+
+        // The profile's Support button is a plain link to the support page, never the popup.
+        $html = (string) $this->get(route('aspirants.show', $candidate))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<a href="[^"]*\/aspirants\/amina-wekesa\/support" class="profile-action primary" data-profile-support>/', $html);
+        $this->assertStringNotContainsString('data-aspirant-register-title="Support Aspirant"', $html);
+
+        // Not activated, and still only requested: not taking support, adoption offered.
+        foreach ([null, 'requested'] as $status) {
+            if ($status) {
+                AspirantFundingAccount::create(['candidate_id' => $candidate->id, 'status' => $status]);
+            }
+            $this->get(route('aspirants.support', $candidate))->assertOk()
+                ->assertSee('Amina Wekesa is not taking support at the moment.')
+                ->assertSee('data-adopt-aspirant', false)
+                ->assertDontSee('Make a contribution')
+                ->assertDontSee('Raised so far');
+        }
+
+        // Once activated, the form is back and adoption sits beside it.
+        $candidate->fundingAccount()->first()->update(['status' => 'active', 'activated_at' => now()]);
+        $this->get(route('aspirants.support', $candidate))->assertOk()
+            ->assertSee('Make a contribution')
+            ->assertSee('data-adopt-aspirant', false)
+            ->assertDontSee('not taking support at the moment');
+
+        // The claim form no longer offers adoption; the adopt link opens adoption only.
+        $this->get(route('aspirants.register', ['candidate_id' => $candidate->id]))->assertOk()
+            ->assertSee('name="submission_mode" value="self"', false)
+            ->assertDontSee('Adopt An Aspirant');
+        $this->get(route('aspirants.register', ['candidate_id' => $candidate->id, 'submission_mode' => 'adoption']))->assertOk()
+            ->assertSee('Adopt An Aspirant')
+            ->assertSee('name="submission_mode" value="adoption" checked', false)
+            ->assertDontSee('name="submission_mode" value="self"', false)
+            ->assertDontSee('name="submission_mode" value="representative"', false);
     }
 }

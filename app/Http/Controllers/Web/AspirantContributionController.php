@@ -18,11 +18,9 @@ class AspirantContributionController extends Controller
     public function create(Candidate $candidate): View|RedirectResponse
     {
         abort_unless($candidate->approval_status === 'approved', 404);
-        $account = $this->funding->accountFor($candidate);
-        if (! $account || $account->status === 'requested') {
-            return redirect()->route('aspirants.show', $candidate);
-        }
 
+        // Always shown: before an admin activates contributions the page says
+        // the aspirant is not taking support and offers adoption instead.
         return view('aspirants.funding.support', $this->funding->supportPageData($candidate->loadMissing(['position', 'politicalParty'])));
     }
 

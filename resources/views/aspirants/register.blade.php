@@ -43,9 +43,13 @@
         <section class="aspirant-panel">
             <div class="aspirant-panel-head"><span class="aspirant-panel-num">2</span><div><h2>Who is submitting?</h2><p>{{ auth()->check() ? 'This determines your relationship to the aspirant.' : 'This determines whose login account and password will be created.' }}</p></div></div>
             <div class="aspirant-role-switch">
-                <label><input type="radio" name="submission_mode" value="self" {{ ($defaultSubmissionMode ?? 'self') === 'self' ? 'checked' : '' }}><span><i class="fas fa-user"></i> I am the aspirant</span></label>
-                <label><input type="radio" name="submission_mode" value="representative" {{ ($defaultSubmissionMode ?? 'self') === 'representative' ? 'checked' : '' }}><span><i class="fas fa-people-group"></i> I'm submitting on behalf</span></label>
-                <label><input type="radio" name="submission_mode" value="adoption" {{ ($defaultSubmissionMode ?? 'self') === 'adoption' ? 'checked' : '' }}><span><i class="fas fa-hand-holding-heart"></i> Adopt An Aspirant</span></label>
+                {{-- Adoption is offered from the aspirant's support page; the claim form shows only the claim choices. --}}
+                @if($isSupportFlow)
+                    <label><input type="radio" name="submission_mode" value="adoption" checked><span><i class="fas fa-hand-holding-heart"></i> Adopt An Aspirant</span></label>
+                @else
+                    <label><input type="radio" name="submission_mode" value="self" {{ ($defaultSubmissionMode ?? 'self') === 'self' ? 'checked' : '' }}><span><i class="fas fa-user"></i> I am the aspirant</span></label>
+                    <label><input type="radio" name="submission_mode" value="representative" {{ ($defaultSubmissionMode ?? 'self') === 'representative' ? 'checked' : '' }}><span><i class="fas fa-people-group"></i> I'm submitting on behalf</span></label>
+                @endif
             </div>
             <div class="mt-4" data-relationship-wrap hidden>
                 <label class="aspirant-field-label" for="relationship">I am the aspirant's</label>

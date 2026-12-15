@@ -144,4 +144,21 @@ h1, h2, h3 { font-family: 'Oswald', sans-serif; }
     .fs-thread-rail::before { left: -12px; width: 12px; }
     .fs-thread-item { flex-basis: 200px; }
 }
+
+/* ADOPT + NOT TAKING SUPPORT */
+.fs-adopt h2 i { color: var(--green-bright); margin-right: 6px; }
+.fs-adopt-button, .fs-closed-link {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 11px 18px; border-radius: 10px;
+    font-weight: 700; font-size: 14px; text-decoration: none;
+}
+.fs-adopt-button { background: rgba(0,168,107,0.12); border: 1px solid rgba(0,168,107,0.45); color: var(--green-bright); }
+.fs-adopt-button:hover { background: rgba(0,168,107,0.2); }
+.fs-closed { max-width: 760px; margin: 0 auto; padding: 32px var(--site-pad) 80px; }
+.fs-closed-card { text-align: center; padding: 36px 28px; }
+.fs-closed-icon {
+    display: inline-flex; width: 56px; height: 56px; border-radius: 50%; align-items: center; justify-content: center; margin-bottom: 14px;
+    background: rgba(184,150,46,0.15); color: #b8962e; font-size: 22px;
+}
+.fs-closed-card h2 { font-size: 24px; margin-bottom: 8px; }
+.fs-closed-link { color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1))); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.14 * var(--lt-line, 1))); }
 </style>
