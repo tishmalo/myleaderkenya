@@ -34,6 +34,7 @@ return [
             [
                 'label' => 'Communications',
                 'items' => [
+                    ['label' => 'Contact Messages', 'route' => 'contact-messages.index', 'icon' => 'fas fa-envelope', 'active' => ['contact-messages.*'], 'permission' => 'contact-messages.view'],
                     ['label' => 'Voter Messages', 'route' => 'dashboard.messages', 'icon' => 'fas fa-comment-dots', 'active' => ['dashboard.messages', 'messages.*'], 'permission' => 'messages.view'],
                     ['label' => 'Create Message', 'route' => 'messages.create', 'icon' => 'fas fa-paper-plane', 'active' => ['messages.create'], 'permission' => 'messages.create'],
                     ['label' => 'Groups', 'route' => 'groups.create', 'icon' => 'fas fa-users', 'active' => ['groups.*'], 'permission' => 'messages.create'],

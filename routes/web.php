@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\CountyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DonorController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\FrontendPageController as AdminFrontendPageController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\KittyTypeController;
@@ -105,6 +106,7 @@ Route::middleware('throttle:web')->group(function () {
     Route::get('/live-stats', [PublicFrontendPageController::class, 'liveStats'])->name('live-stats.public');
     Route::get('/download-app', [PublicFrontendPageController::class, 'downloadApp'])->name('download-app.public');
     Route::get('/contact-us', [PublicFrontendPageController::class, 'contact'])->name('contact.public');
+    Route::post('/contact-us', [PublicFrontendPageController::class, 'storeContactMessage'])->middleware('throttle:5,10')->name('contact.public.store');
     Route::get('/coordinators-guide', [PublicCoordinatorsGuideController::class, 'index'])->name('coordinators-guide.public');
 
     Route::get('/privacy', function () {
@@ -425,6 +427,10 @@ Route::middleware('auth')->group(function () {
             Route::put('/admin/news/{news}', [NewsArticleController::class, 'update'])->middleware('permission:news.update')->name('news.update');
             Route::delete('/admin/news/{news}', [NewsArticleController::class, 'destroy'])->middleware('permission:news.delete')->name('news.destroy');
 
+            Route::get('/admin/contact-messages', [ContactMessageController::class, 'index'])->middleware('permission:contact-messages.view')->name('contact-messages.index');
+            Route::get('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->middleware('permission:contact-messages.view')->name('contact-messages.show');
+            Route::patch('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'update'])->middleware('permission:contact-messages.manage')->name('contact-messages.update');
+            Route::delete('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->middleware('permission:contact-messages.manage')->name('contact-messages.destroy');
             Route::get('/admin/funding', [FundingController::class, 'index'])->middleware('permission:funding.view')->name('funding.index');
             Route::post('/admin/funding/accounts', [FundingController::class, 'storeAccount'])->middleware('permission:funding.manage')->name('funding.accounts.store');
             Route::patch('/admin/funding/accounts/{account}', [FundingController::class, 'updateAccount'])->middleware('permission:funding.manage')->name('funding.accounts.update');

@@ -149,12 +149,18 @@ body { font-family:'Barlow',sans-serif; background:var(--lt-bg-0a0a0a, #0a0a0a);
          hidden></div>
 @else
     <section class="fp-body">
-        <div class="fp-inner">
-            <div class="fp-content">{{ $pageData['content']['content'] }}</div>
+        <div class="fp-inner {{ $pageData['key'] === 'contact-us' ? 'fp-contact-grid' : '' }}">
+            <div>
+                <div class="fp-content">{{ $pageData['content']['content'] }}</div>
 
-            @if($pageData['content']['cta_label'] && $pageData['content']['cta_url'])
-                @php($ctaUrl = Str::startsWith($pageData['content']['cta_url'], ['http://', 'https://', 'mailto:', 'tel:', '#']) ? $pageData['content']['cta_url'] : url($pageData['content']['cta_url']))
-                <a href="{{ $ctaUrl }}" class="fp-cta">{{ $pageData['content']['cta_label'] }} <i class="fas fa-arrow-right"></i></a>
+                @if($pageData['content']['cta_label'] && $pageData['content']['cta_url'])
+                    @php($ctaUrl = Str::startsWith($pageData['content']['cta_url'], ['http://', 'https://', 'mailto:', 'tel:', '#']) ? $pageData['content']['cta_url'] : url($pageData['content']['cta_url']))
+                    <a href="{{ $ctaUrl }}" class="fp-cta">{{ $pageData['content']['cta_label'] }} <i class="fas fa-arrow-right"></i></a>
+                @endif
+            </div>
+
+            @if($pageData['key'] === 'contact-us')
+                @include('frontend-pages._contact-form')
             @endif
         </div>
     </section>
