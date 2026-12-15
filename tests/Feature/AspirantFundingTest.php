@@ -576,4 +576,30 @@ class AspirantFundingTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['From Amina Wekesa', 'Help me bring clean water to every ward.', 'Raised so far', 'Make a contribution', 'How the money is used']);
     }
+
+    public function test_checkout_payments_carry_the_redirect_url_and_stk_pushes_do_not(): void
+    {
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+        $this->openFunding($candidate);
+
+        // Default: the contribution's own tracking page.
+        $card = $this->contribute($candidate, ['channel' => 'checkout']);
+        Http::assertSent(fn (HttpRequest $request) => $request['external_ref'] === $card->reference
+            && $request['is_checkout'] === true
+            && $request['redirect_url'] === route('contributions.track', $card->tracking_token));
+
+        // ONEKITTY_REDIRECT_URL, with our reference and tracking token added.
+        config(['services.onekitty.redirect_url' => 'https://example.test/thanks?from=onekitty']);
+        $second = $this->contribute($candidate, ['channel' => 'checkout']);
+        Http::assertSent(fn (HttpRequest $request) => $request['external_ref'] === $second->reference
+            && $request['redirect_url'] === 'https://example.test/thanks?from=onekitty&ref='.$second->reference.'&token='.$second->tracking_token);
+
+        // M-Pesa STK: OneKitty ignores redirect_url, so it is not sent.
+        $stk = $this->contribute($candidate);
+        Http::assertSent(fn (HttpRequest $request) => $request['external_ref'] === $stk->reference
+            && $request['is_checkout'] === false
+            && ! isset($request['redirect_url']));
+    }
 }

@@ -103,6 +103,24 @@ class AspirantFundingService
      *
      * @return array{open: bool, raised: float, contributions: int, goal: ?float, progress: ?int}|null
      */
+    /**
+     * The redirect_url sent with a checkout payment: ONEKITTY_REDIRECT_URL when
+     * set (with our reference and tracking token added), else the contribution's
+     * tracking page. It only moves the payer's browser; the callback settles it.
+     */
+    public function redirectUrlFor(AspirantContribution $contribution): string
+    {
+        $configured = trim((string) config('services.onekitty.redirect_url'));
+
+        if ($configured === '') {
+            return route('contributions.track', $contribution->tracking_token);
+        }
+
+        $query = http_build_query(['ref' => $contribution->reference, 'token' => $contribution->tracking_token]);
+
+        return $configured.(str_contains($configured, '?') ? '&' : '?').$query;
+    }
+
     public function profileSummary(Candidate $candidate): ?array
     {
         $account = $this->accountFor($candidate);
@@ -197,7 +215,7 @@ class AspirantFundingService
         ]);
 
         try {
-            $result = $this->onekitty->contribute($contribution, route('contributions.track', $contribution->tracking_token));
+            $result = $this->onekitty->contribute($contribution, $this->redirectUrlFor($contribution));
         } catch (ValidationException $e) {
             $this->funding->updateContribution($contribution, [
                 'status' => 'failed',
