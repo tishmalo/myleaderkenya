@@ -30,6 +30,8 @@ interface AspirantFundingRepositoryInterface
     public function createContribution(array $data): AspirantContribution;
     public function updateContribution(AspirantContribution $contribution, array $data): bool;
     public function contributionByReference(string $reference): ?AspirantContribution;
+
+    public function contributionByCheckoutRequestId(string $checkoutRequestId): ?AspirantContribution;
     public function lockedContributionByReference(string $reference): ?AspirantContribution;
     public function contributionByToken(string $token): ?AspirantContribution;
     public function referenceExists(string $reference): bool;

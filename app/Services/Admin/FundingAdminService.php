@@ -76,6 +76,9 @@ class FundingAdminService
         return [
             'contributions' => $this->funding->paginateContributions($filters),
             'totals' => $this->funding->platformTotals(),
+            'verificationProblem' => $this->onekitty->canVerify()
+                ? $this->onekitty->verificationProblem()
+                : 'ONEKITTY_SECRET_KEY is not set, so payments are confirmed only by the OneKitty callback.',
         ];
     }
 
@@ -85,7 +88,13 @@ class FundingAdminService
             throw ValidationException::withMessages(['contribution' => 'Add ONEKITTY_SECRET_KEY to check payments with OneKitty.']);
         }
 
-        return $this->aspirantFunding->refresh($contribution, true);
+        $contribution = $this->aspirantFunding->refresh($contribution, true);
+
+        if ($contribution->status === 'pending' && ($problem = $this->onekitty->verificationProblem())) {
+            throw ValidationException::withMessages(['contribution' => $problem]);
+        }
+
+        return $contribution;
     }
 
     public function withdrawals(array $filters): array

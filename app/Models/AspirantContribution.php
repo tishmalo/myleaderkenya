@@ -17,7 +17,7 @@ class AspirantContribution extends Model implements AuditableContract
         'candidate_id', 'user_id', 'reference', 'tracking_token', 'contributor_name',
         'contributor_phone', 'contributor_email', 'is_anonymous', 'message', 'channel',
         'amount', 'fees_total', 'net_amount', 'fee_breakdown', 'currency', 'status',
-        'payment_ref', 'transaction_code', 'result_desc', 'gateway_charges', 'checkout_url',
+        'payment_ref', 'checkout_request_id', 'transaction_code', 'result_desc', 'gateway_charges', 'checkout_url',
         'gateway_response', 'last_checked_at', 'paid_at', 'notified_at',
     ];
 

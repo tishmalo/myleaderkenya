@@ -107,19 +107,26 @@
 (function () {
     var box = document.getElementById('fsStatus');
     if (!box) return;
-    var tries = 0;
-    var timer = setInterval(function () {
-        if (++tries > 60) { clearInterval(timer); return; }
+    var text = document.getElementById('fsStatusText');
+    var started = Date.now();
+    // Every 5 seconds for the first five minutes, then every 20 seconds for
+    // up to an hour: M-Pesa confirmations can take a while to reach OneKitty.
+    function check() {
+        var elapsed = Date.now() - started;
+        if (elapsed > 3600000) return;
         fetch(box.dataset.url, { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
                 if (data && data.status && data.status !== 'pending') {
-                    clearInterval(timer);
                     window.location.reload();
+                    return;
                 }
+                if (data && data.message && text && elapsed > 110000) text.textContent = data.message;
+                setTimeout(check, elapsed < 300000 ? 5000 : 20000);
             })
-            .catch(function () {});
-    }, 5000);
+            .catch(function () { setTimeout(check, 20000); });
+    }
+    setTimeout(check, 5000);
 })();
 </script>
 @endif

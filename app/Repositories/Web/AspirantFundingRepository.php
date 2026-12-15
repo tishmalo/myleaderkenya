@@ -97,6 +97,11 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
         return AspirantContribution::query()->where('reference', $reference)->first();
     }
 
+    public function contributionByCheckoutRequestId(string $checkoutRequestId): ?AspirantContribution
+    {
+        return AspirantContribution::query()->where('checkout_request_id', $checkoutRequestId)->first();
+    }
+
     public function lockedContributionByReference(string $reference): ?AspirantContribution
     {
         return AspirantContribution::query()->where('reference', $reference)->lockForUpdate()->first();

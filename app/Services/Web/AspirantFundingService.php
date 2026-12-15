@@ -183,6 +183,7 @@ class AspirantFundingService
 
         $this->funding->updateContribution($contribution, [
             'payment_ref' => $result['payment_ref'],
+            'checkout_request_id' => $result['checkout_request_id'] ?? null,
             'checkout_url' => $result['checkout_url'],
             'gateway_response' => ['request' => $result['raw']],
         ]);
@@ -204,6 +205,9 @@ class AspirantFundingService
         $contribution = $reference !== '' ? $this->funding->contributionByReference($reference) : null;
         if (! $contribution && filled($payload['payment_ref'] ?? null)) {
             $contribution = $this->funding->contributionByReference((string) $payload['payment_ref']);
+        }
+        if (! $contribution && filled($payload['request_reference'] ?? null)) {
+            $contribution = $this->funding->contributionByCheckoutRequestId((string) $payload['request_reference']);
         }
         if (! $contribution) {
             Log::info('OneKitty callback for an unknown reference', ['reference' => $reference]);
@@ -231,13 +235,20 @@ class AspirantFundingService
         // The callback is not signed: when we can, take OneKitty's own record
         // of the transaction over what the callback says.
         if ($this->onekitty->canVerify()) {
-            $verified = $this->onekitty->findTransaction($contribution->reference);
+            $lookup = $this->onekitty->lookupTransaction($contribution->reference, $contribution->checkout_request_id);
+            $verified = $lookup['transaction'];
             if ($verified) {
                 return $this->applyResult($contribution, $verified['status'], $verified['amount'], array_merge($details, [
                     'transaction_code' => $verified['transaction_code'] ?: $details['transaction_code'],
                     'gateway_charges' => $verified['charges'] ?? $details['gateway_charges'],
                     'verification' => $verified['raw'],
                 ]));
+            }
+            // OneKitty could not be asked (e.g. a rejected secret key). A callback
+            // that carried our secret callback token is then trusted, so a real
+            // payment is not left pending for ever.
+            if (! $lookup['checked'] && $expected !== null) {
+                return $this->applyResult($contribution, $claimsSuccess ? 'paid' : 'failed', (float) ($payload['amount'] ?? 0), $details);
             }
             if ($claimsSuccess) {
                 // Not visible yet; leave pending for the reconcile run.
@@ -263,7 +274,8 @@ class AspirantFundingService
         }
 
         $this->funding->updateContribution($contribution, ['last_checked_at' => now()]);
-        $verified = $this->onekitty->findTransaction($contribution->reference);
+        $lookup = $this->onekitty->lookupTransaction($contribution->reference, $contribution->checkout_request_id);
+        $verified = $lookup['transaction'];
         if ($verified && $verified['status'] !== 'pending') {
             $this->applyResult($contribution, $verified['status'], $verified['amount'], [
                 'transaction_code' => $verified['transaction_code'],
@@ -271,7 +283,9 @@ class AspirantFundingService
                 'gateway_charges' => $verified['charges'],
                 'verification' => $verified['raw'],
             ]);
-        } elseif (! $verified && $contribution->created_at->lt(now()->subDay())) {
+        } elseif ($lookup['checked'] && ! $verified && $contribution->created_at->lt(now()->subDay())) {
+            // Only when OneKitty answered and has no such payment; a failed
+            // check never marks money that may have been paid as failed.
             $this->funding->updateContribution($contribution, ['status' => 'failed', 'result_desc' => 'No payment was received.']);
         }
 
@@ -418,7 +432,9 @@ class AspirantFundingService
             'message' => match ($contribution->status) {
                 'paid' => 'Payment received. Thank you!',
                 'failed' => $contribution->result_desc ?: 'The payment was not completed.',
-                default => 'Waiting for payment confirmation…',
+                default => $contribution->created_at->lt(now()->subMinutes(2))
+                    ? 'Still confirming your payment with OneKitty. If you have paid, it will be recorded here automatically, and you will get a receipt.'
+                    : 'Waiting for payment confirmation…',
             },
         ];
     }
