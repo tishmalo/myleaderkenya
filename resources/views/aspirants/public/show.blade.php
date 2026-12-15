@@ -130,6 +130,13 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
 .profile-fund-bar { height:8px; border-radius:999px; background:rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-tint, 1))); overflow:hidden; }
 .profile-fund-bar span { display:block; height:100%; background:#10b981; }
 .profile-fund-cta { justify-self:start; }
+.profile-content > main, .profile-fund, .profile-fund-thread { min-width:0; }
+.profile-fund-threads .fs-thread-scroll { max-height: 400px; }
+.profile-fund-threads { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; padding-top:6px; border-top:1px solid var(--lt-bd-27272a, #27272a); }
+.profile-fund-thread-title { margin:10px 0 12px; font:600 16px 'Oswald',sans-serif; letter-spacing:.02em; }
+.profile-fund-thread-title i { margin-right:6px; color:var(--lt-fg-6ee7b7, #6ee7b7); }
+.profile-fund-thread[data-profile-usage-timeline] .profile-fund-thread-title i { color:#e0a44a; }
+.profile-fund-threads .fs-thread-card { background:var(--lt-bg-111113, #111113); }
 .social-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .social-link { display:flex; align-items:center; gap:10px; min-height:42px; padding:0 13px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-line, 1))); border-radius:10px; background:rgba(var(--lt-ink, 255,255,255),calc(.035 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .78 * var(--lt-text-k, 1))); text-decoration:none; font-weight:900; font-size:13px; }
 .social-link i { color:var(--green-bright); width:18px; text-align:center; font-size:16px; }
@@ -358,9 +365,31 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                         <div class="profile-fund-figures">
                             <div><strong>KES {{ number_format($fundingSummary['raised'], 2) }}</strong><span>Raised</span></div>
                             <div><strong>{{ number_format($fundingSummary['contributions']) }}</strong><span>Contributions</span></div>
+                            <div><strong>KES {{ number_format($fundingSummary['spent'], 2) }}</strong><span>Spent</span></div>
                             @if($fundingSummary['goal'])<div><strong>{{ $fundingSummary['progress'] }}%</strong><span>of the KES {{ number_format($fundingSummary['goal']) }} goal</span></div>@endif
                         </div>
                         @if($fundingSummary['goal'])<div class="profile-fund-bar"><span style="width: {{ $fundingSummary['progress'] }}%"></span></div>@endif
+
+                        @if($fundingSummary['supporterMonths']->isNotEmpty() || $fundingSummary['usageMonths']->isNotEmpty())
+                            @include('aspirants.funding._thread_styles')
+                            <div class="profile-fund-threads fs-in-card">
+                                @if($fundingSummary['supporterMonths']->isNotEmpty())
+                                    <div class="profile-fund-thread" data-profile-supporter-timeline>
+                                        <div class="profile-fund-thread-title"><i class="fas fa-hand-holding-heart"></i> Contributions</div>
+                                        @include('aspirants.funding._thread', ['months' => $fundingSummary['supporterMonths'], 'kind' => 'contributions'])
+                                    </div>
+                                @endif
+                                @if($fundingSummary['usageMonths']->isNotEmpty())
+                                    <div class="profile-fund-thread" data-profile-usage-timeline>
+                                        <div class="profile-fund-thread-title"><i class="fas fa-receipt"></i> How the money is used</div>
+                                        @include('aspirants.funding._thread', ['months' => $fundingSummary['usageMonths'], 'kind' => 'usage'])
+                                    </div>
+                                @endif
+                                @if($fundingSummary['contributions'] > $fundingSummary['supporterMonths']->sum(fn ($m) => $m['days']->sum(fn ($d) => $d['items']->count())))
+                                    <a href="{{ route('aspirants.support', $candidate) }}" class="fs-thread-more">See every contribution <i class="fas fa-arrow-right"></i></a>
+                                @endif
+                            </div>
+                        @endif
                         <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary profile-fund-cta">
                             <i class="fas fa-heart"></i> {{ $fundingSummary['open'] ? 'Contribute to '.$candidate->name : 'See contributions and spending' }}
                         </a>

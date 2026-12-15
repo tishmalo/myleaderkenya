@@ -57,6 +57,16 @@
 
 <div class="fs-shell">
     <div>
+        @if($supporterMonths->isNotEmpty())
+            <section class="fs-card fs-in-card" aria-labelledby="fsHistoryTitle" data-supporter-timeline>
+                <div class="fs-history-head">
+                    <h2 id="fsHistoryTitle">Contributions</h2>
+                    <span>{{ number_format($totals['contributions']) }} so far &middot; {{ $money($totals['raised']) }}</span>
+                </div>
+                @include('aspirants.funding._thread', ['months' => $supporterMonths, 'kind' => 'contributions'])
+            </section>
+        @endif
+
         <div class="fs-card">
             <h2>Make a contribution</h2>
 
@@ -136,33 +146,22 @@
             </div>
         @endif
 
-        <div class="fs-card">
-            <h2>How the money is used</h2>
+        <section class="fs-card fs-in-card" aria-labelledby="fsUsageTitle" data-usage-timeline>
+            <div class="fs-history-head">
+                <h2 id="fsUsageTitle">How the money is used</h2>
+                <span>{{ $money($totals['paid_out']) }} spent</span>
+            </div>
             @if($usage['byCategory']->isEmpty())
                 <p class="fs-muted">Nothing has been withdrawn yet. Every withdrawal is published here with what it paid for.</p>
             @else
-                <ul class="fs-list">
+                <ul class="fs-list fs-usage-totals">
                     @foreach($usage['byCategory'] as $row)
                         <li><span>{{ $row['label'] }}</span><strong>{{ $money($row['amount']) }}</strong></li>
                     @endforeach
                 </ul>
-                @foreach($usage['recent'] as $withdrawal)
-                    <div class="fs-usage">
-                        <strong>{{ $money($withdrawal->amount) }} · {{ $withdrawal->usageLabel() }}</strong>
-                        <span class="fs-small">{{ $withdrawal->paid_at?->format('d M Y') }}</span>
-                        <p>{{ $withdrawal->usage_description }}</p>
-                        @if($withdrawal->receipts->isNotEmpty())
-                            <div class="fs-receipts">
-                                @foreach($withdrawal->receipts as $receipt)
-                                    @if($receipt->fileUrl())<a href="{{ $receipt->fileUrl() }}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> Receipt</a>@endif
-                                    @if($receipt->note)<span>{{ $receipt->note }}</span>@endif
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
+                @include('aspirants.funding._thread', ['months' => $usageMonths, 'kind' => 'usage'])
             @endif
-        </div>
+        </section>
 
         <div class="fs-card">
             <h2>{{ $display['show_charges'] ? 'Charges' : 'How withdrawals work' }}</h2>
@@ -179,44 +178,6 @@
         </div>
     </div>
 </div>
-
-@if($supporterMonths->isNotEmpty())
-<section class="fs-history" aria-labelledby="fsHistoryTitle" data-supporter-timeline>
-    <div class="fs-history-head">
-        <h2 id="fsHistoryTitle">Contributions</h2>
-        <span>{{ number_format($totals['contributions']) }} so far &middot; {{ $money($totals['raised']) }}</span>
-    </div>
-    <div class="fs-history-timeline">
-        @foreach($supporterMonths as $month)
-            <div class="fs-history-month">
-                <h3>{{ $month['date']->format('F Y') }}</h3>
-                @foreach($month['days'] as $day)
-                    @php($n = $day['items']->count())
-                    <div class="fs-thread">
-                        <div class="fs-thread-label">
-                            <span><i class="far fa-calendar"></i> {{ $day['day']->format('j M Y') }}</span>
-                            <span>{{ $n }} contribution{{ $n === 1 ? '' : 's' }}</span>
-                            <strong>{{ $money($day['total']) }}</strong>
-                        </div>
-                        <div class="fs-thread-rail"><div class="fs-thread-track">
-                            @foreach($day['items'] as $supporter)
-                                <div class="fs-thread-item">
-                                    <article class="fs-thread-card">
-                                        <div class="fs-thread-who"><i class="fas {{ $supporter->is_anonymous ? 'fa-user-secret' : 'fa-hand-holding-heart' }}"></i> {{ $supporter->displayName() }}</div>
-                                        <div class="fs-thread-amount">{{ $money($supporter->amount) }}</div>
-                                        @if($supporter->message)<p>“{{ $supporter->message }}”</p>@endif
-                                        <div class="fs-small">{{ $supporter->paid_at->format('g:i a') }}</div>
-                                    </article>
-                                </div>
-                            @endforeach
-                        </div></div>
-                    </div>
-                @endforeach
-            </div>
-        @endforeach
-    </div>
-</section>
-@endif
 
 @else
 <div class="fs-closed">

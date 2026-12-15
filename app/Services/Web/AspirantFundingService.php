@@ -133,12 +133,17 @@ class AspirantFundingService
         $totals = $this->funding->candidateTotals($candidate->id);
         $goal = (float) ($account->goal_amount ?? 0) > 0 ? (float) $account->goal_amount : null;
 
+        $usage = $this->usageSummary($candidate->id);
+
         return [
             'open' => $this->acceptsContributions($candidate),
             'raised' => $totals['raised'],
             'contributions' => $totals['contributions'],
+            'spent' => $totals['paid_out'],
             'goal' => $goal,
             'progress' => $goal ? min(100, (int) floor($totals['raised'] / $goal * 100)) : null,
+            'supporterMonths' => $this->supporterTimeline($this->funding->recentSupporters($candidate->id, 12)),
+            'usageMonths' => $this->usageTimeline($usage['recent']),
         ];
     }
 
@@ -157,7 +162,8 @@ class AspirantFundingService
             'totals' => $totals,
             'supporters' => $supporters = $this->funding->recentSupporters($candidate->id, 40),
             'supporterMonths' => $this->supporterTimeline($supporters),
-            'usage' => $this->usageSummary($candidate->id),
+            'usage' => $usage = $this->usageSummary($candidate->id),
+            'usageMonths' => $this->usageTimeline($usage['recent']),
             'charges' => $this->funding->activeCharges(),
             'presets' => config('funding.preset_amounts', []),
             'channels' => config('funding.channels', []),
@@ -174,13 +180,29 @@ class AspirantFundingService
      */
     public function supporterTimeline(Collection $supporters): Collection
     {
-        return $supporters
-            ->filter(fn (AspirantContribution $contribution) => $contribution->paid_at !== null)
+        return $this->threadByDay($supporters);
+    }
+
+    /**
+     * Paid-out withdrawals laid out the same way: what the money was spent on, day by day.
+     */
+    public function usageTimeline(Collection $withdrawals): Collection
+    {
+        return $this->threadByDay($withdrawals);
+    }
+
+    /**
+     * A section per month of the items' paid_at and, inside it, one thread per day.
+     */
+    private function threadByDay(Collection $items): Collection
+    {
+        return $items
+            ->filter(fn ($item) => $item->paid_at !== null)
             ->sortByDesc('paid_at')
-            ->groupBy(fn (AspirantContribution $contribution) => $contribution->paid_at->format('Y-m'))
+            ->groupBy(fn ($item) => $item->paid_at->format('Y-m'))
             ->map(fn (Collection $month) => [
                 'date' => $month->first()->paid_at,
-                'days' => $month->groupBy(fn (AspirantContribution $contribution) => $contribution->paid_at->toDateString())
+                'days' => $month->groupBy(fn ($item) => $item->paid_at->toDateString())
                     ->map(fn (Collection $day) => [
                         'day' => $day->first()->paid_at,
                         'items' => $day->values(),
@@ -580,7 +602,7 @@ class AspirantFundingService
                 ])
                 ->sortByDesc('amount')
                 ->values(),
-            'recent' => $withdrawals->take(6),
+            'recent' => $withdrawals->take(12),
         ];
     }
 

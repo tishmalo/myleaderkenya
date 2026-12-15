@@ -703,9 +703,46 @@ class AspirantFundingTest extends TestCase
         $this->assertEquals(1500.0, $months['2026-12']['days'][0]['total']);
 
         $response->assertSee('data-supporter-timeline', false)
-            ->assertSeeInOrder(['Make a contribution', 'December 2026', '15 Dec 2026', 'KES 1,500.00', 'Mary Wanjiru', 'John Supporter', 'November 2026', 'Otieno Kamau'])
+            ->assertSeeInOrder(['From Amina', 'Contributions', 'December 2026', '15 Dec 2026', 'KES 1,500.00', 'Mary Wanjiru', 'John Supporter', 'November 2026', 'Otieno Kamau', 'Make a contribution'])
             ->assertDontSee('Pending Person');
         $this->assertSame(2, substr_count($response->getContent(), 'class="fs-thread"'));
+    }
+
+    public function test_spending_is_threaded_by_day_on_the_support_page_and_the_profile(): void
+    {
+        $candidate = $this->candidate();
+        $candidate->update(['slug' => 'amina-wekesa']);
+        $this->openFunding($candidate);
+        $this->fakeContribute();
+        $this->kittyCallback($this->contribute($candidate, ['name' => 'John Supporter']))->assertOk();
+
+        foreach ([
+            ['transport', 'Fuel for the county tour vehicles.', 300, '2026-12-14 10:00:00'],
+            ['campaign-materials', 'Posters for the ward tour.', 200, '2026-12-14 15:00:00'],
+            ['transport', 'Matatu hire to Gilgil rally.', 100, '2026-11-20 09:00:00'],
+            ['transport', 'Still waiting for approval.', 50, null],
+        ] as [$category, $description, $amount, $paidAt]) {
+            AspirantWithdrawal::create([
+                'candidate_id' => $candidate->id, 'amount' => $amount, 'net_amount' => $amount,
+                'usage_category' => $category, 'usage_description' => $description,
+                'payout_method' => 'mpesa', 'payout_account' => '0712345678',
+                'status' => $paidAt ? 'paid' : 'pending', 'paid_at' => $paidAt,
+            ]);
+        }
+
+        $support = $this->get(route('aspirants.support', $candidate))->assertOk();
+        $months = $support->viewData('usageMonths');
+        $this->assertSame(['2026-12', '2026-11'], $months->keys()->all());
+        $this->assertEquals(500.0, $months['2026-12']['days'][0]['total']);
+        $support->assertSee('data-usage-timeline', false)
+            ->assertSeeInOrder(['How the money is used', 'December 2026', '14 Dec 2026', '2 payments', 'Spent KES 500.00', 'Posters for the ward tour.', 'Fuel for the county tour vehicles.', 'November 2026', 'Matatu hire to Gilgil rally.'])
+            ->assertDontSee('Still waiting for approval.');
+
+        $this->get(route('aspirants.show', $candidate))->assertOk()
+            ->assertSee('data-profile-supporter-timeline', false)
+            ->assertSee('data-profile-usage-timeline', false)
+            ->assertSeeInOrder(['Support this campaign', 'Spent', 'Contributions', 'John Supporter', 'How the money is used', 'Posters for the ward tour.', 'Matatu hire to Gilgil rally.', 'About Amina'])
+            ->assertDontSee('Still waiting for approval.');
     }
 
     public function test_support_opens_the_contributions_page_and_adoption_moved_out_of_the_claim_form(): void
