@@ -35,7 +35,8 @@ interface AspirantFundingRepositoryInterface
     public function lockedContributionByReference(string $reference): ?AspirantContribution;
     public function contributionByToken(string $token): ?AspirantContribution;
     public function referenceExists(string $reference): bool;
-    public function pendingContributionsToCheck(int $limit = 50): Collection;
+
+    public function stalePendingContributions(\DateTimeInterface $before): Collection;
     public function paginateContributions(array $filters, int $perPage = 30): LengthAwarePaginator;
     public function contributionsForCandidate(int $candidateId, int $perPage = 20): LengthAwarePaginator;
     public function contributionsForUser(int $userId, int $limit = 100): Collection;

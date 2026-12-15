@@ -438,7 +438,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/admin/funding/accounts', [FundingController::class, 'storeAccount'])->middleware('permission:funding.manage')->name('funding.accounts.store');
             Route::patch('/admin/funding/accounts/{account}', [FundingController::class, 'updateAccount'])->middleware('permission:funding.manage')->name('funding.accounts.update');
             Route::get('/admin/funding/contributions', [FundingController::class, 'contributions'])->middleware('permission:funding.view')->name('funding.contributions');
-            Route::post('/admin/funding/contributions/{contribution}/recheck', [FundingController::class, 'recheck'])->middleware('permission:funding.manage')->name('funding.contributions.recheck');
             Route::get('/admin/funding/withdrawals', [FundingController::class, 'withdrawals'])->middleware('permission:funding.view')->name('funding.withdrawals');
             Route::patch('/admin/funding/withdrawals/{withdrawal}', [FundingController::class, 'reviewWithdrawal'])->middleware('permission:funding.withdrawals')->name('funding.withdrawals.review');
             Route::get('/admin/funding/settings', [FundingController::class, 'settings'])->middleware('permission:funding.charges')->name('funding.settings');

@@ -79,9 +79,7 @@ class AspirantFundingTest extends TestCase
     private function fakeContribute(): void
     {
         Http::fake([
-            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'message' => 'STK sent', 'data' => ['payment_ref' => 'OK-REF-1']]),
-            // An auth code not yet enabled for the transactions API.
-            'onekitty.test/developer/v1/transactions/*' => Http::response(['status' => false, 'message' => 'invalid or inactive API key'], 401),
+            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'message' => 'STK sent', 'data' => ['payment_ref' => 'OK-REF-1', 'checkout_request_id' => 'ws_CO_TEST_1']]),
         ]);
     }
 
@@ -218,38 +216,6 @@ class AspirantFundingTest extends TestCase
         $this->kittyCallback($short, ['amount' => '10'])->assertOk()->assertJson(['result' => 'mismatch']);
         $this->assertSame('failed', $short->refresh()->status);
         $this->assertSame('The amount received did not match the contribution.', $short->result_desc);
-    }
-
-    public function test_the_callback_is_checked_against_onekitty_with_the_auth_code(): void
-    {
-        $onekittyHasIt = false;
-        $reference = null;
-        Http::fake([
-            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['payment_ref' => 'OK-REF-1']]),
-            'onekitty.test/developer/v1/transactions/*' => function () use (&$onekittyHasIt, &$reference) {
-                $items = [['external_ref' => 'SOMEONE-ELSE', 'status' => 'SUCCESS', 'amount' => 1000]];
-                if ($onekittyHasIt) {
-                    $items[] = ['external_ref' => $reference, 'status' => 'SUCCESS', 'amount' => 1000, 'currency' => 'KES', 'transaction_code' => 'VERIFIED1', 'charges' => 0, 'kitty_id' => 42];
-                }
-
-                return Http::response(['status' => true, 'data' => ['items' => $items]]);
-            },
-        ]);
-        $candidate = $this->candidate();
-        $this->openFunding($candidate);
-        $contribution = $this->contribute($candidate);
-        $reference = $contribution->reference;
-
-        // A forged "success" callback for a payment OneKitty never saw.
-        $this->kittyCallback($contribution)->assertOk()->assertJson(['result' => 'unverified']);
-        $this->assertSame('pending', $contribution->refresh()->status);
-
-        $onekittyHasIt = true;
-        $this->kittyCallback($contribution)->assertOk()->assertJson(['result' => 'paid']);
-        $this->assertSame('VERIFIED1', $contribution->refresh()->transaction_code);
-
-        Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), '/developer/v1/transactions/')
-            && $request->hasHeader('Authorization', 'Bearer ok_test_code'));
     }
 
     public function test_the_callback_token_is_enforced_when_configured(): void
@@ -391,84 +357,59 @@ class AspirantFundingTest extends TestCase
         $this->get(route('contributions.track', str_repeat('x', 48)))->assertNotFound();
     }
 
-    public function test_the_reconcile_run_settles_payments_whose_callback_never_came(): void
+    public function test_the_callback_alone_settles_a_contribution_without_calling_onekitty(): void
     {
-        $reference = null;
-        Http::fake([
-            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['payment_ref' => 'OK-REF-1']]),
-            'onekitty.test/developer/v1/transactions/*' => function () use (&$reference) {
-                return Http::response(['status' => true, 'data' => ['items' => [
-                    ['external_ref' => $reference, 'status' => 'SUCCESS', 'amount' => 1000, 'currency' => 'KES', 'transaction_code' => 'LATE1', 'kitty_id' => 42],
-                ]]]);
-            },
-        ]);
-        $candidate = $this->candidate();
-        $this->openFunding($candidate);
-        $contribution = $this->contribute($candidate);
-        $reference = $contribution->reference;
-        $contribution->forceFill(['created_at' => now()->subMinutes(3)])->save();
-
-        $this->artisan('funding:reconcile')->expectsOutputToContain('Settled 1')->assertSuccessful();
-
-        $this->assertSame('paid', $contribution->refresh()->status);
-        $this->assertSame('LATE1', $contribution->transaction_code);
-    }
-
-    public function test_a_rejected_auth_code_does_not_strand_a_paid_contribution(): void
-    {
-        Notification::fake();
-        Http::fake([
-            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['checkout_request_id' => 'ws_CO_TEST_1']]),
-            'onekitty.test/developer/v1/transactions/*' => Http::response(['status' => false, 'message' => 'invalid or inactive API key'], 401),
-        ]);
+        $this->fakeContribute();
         $candidate = $this->candidate();
         $this->openFunding($candidate);
         $contribution = $this->contribute($candidate);
         $this->assertSame('ws_CO_TEST_1', $contribution->checkout_request_id);
 
-        // Lookups fail, but an old contribution is never written off as unpaid.
-        $contribution->forceFill(['created_at' => now()->subDays(2)])->save();
-        $this->artisan('funding:reconcile')->assertSuccessful();
-        $this->assertSame('pending', $contribution->refresh()->status);
+        // While waiting, the tracking page and its status poll only read our own record.
+        $this->get(route('contributions.track', $contribution->tracking_token))->assertOk()->assertSee('Waiting for your payment');
+        $this->getJson(route('contributions.status', $contribution->tracking_token))->assertOk()->assertJson(['status' => 'pending']);
 
-        // The admin sees why it cannot be checked.
-        $this->actingAs($this->admin())
-            ->get(route('funding.contributions'))
+        $this->kittyCallback($contribution)->assertOk()->assertJson(['result' => 'paid']);
+
+        $this->getJson(route('contributions.status', $contribution->tracking_token))
             ->assertOk()
-            ->assertSee('Payments cannot be checked with OneKitty')
-            ->assertSee('invalid or inactive API key');
+            ->assertJson(['status' => 'paid', 'message' => 'Payment received. Thank you!']);
+        $this->get(route('contributions.track', $contribution->tracking_token))->assertOk()->assertSee('Thank you for your contribution');
 
-        // The token-protected callback, matched by the STK request ID, records it.
-        $this->postJson(route('onekitty.callback', ['token' => 'secret-token']), [
-            'result_code' => '0', 'amount' => '1000', 'third_party_reference' => '', 'request_reference' => 'ws_CO_TEST_1',
-            'transaction_code' => 'CALLBACK1', 'kitty_id' => 42,
-        ])->assertOk()->assertJson(['result' => 'paid']);
-
-        $contribution->refresh();
-        $this->assertSame('paid', $contribution->status);
-        $this->assertSame('CALLBACK1', $contribution->transaction_code);
+        Http::assertNotSent(fn (HttpRequest $request) => str_contains($request->url(), '/developer/'));
     }
 
-    public function test_a_contribution_is_found_by_its_stk_request_id_when_the_reference_is_missing(): void
+    public function test_a_callback_is_matched_by_the_stk_request_id(): void
     {
-        Http::fake([
-            'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['checkout_request_id' => 'ws_CO_TEST_2']]),
-            'onekitty.test/developer/v1/transactions/*' => function (HttpRequest $request) {
-                $items = ($request->data()['reference'] ?? null) === 'ws_CO_TEST_2'
-                    ? [['external_ref' => '', 'status' => 'SUCCESS', 'amount' => 1000, 'currency' => 'KES', 'transaction_code' => 'BYSTK1', 'kitty_id' => 42]]
-                    : [];
-
-                return Http::response(['status' => true, 'data' => ['items' => $items]]);
-            },
-        ]);
+        $this->fakeContribute();
         $candidate = $this->candidate();
         $this->openFunding($candidate);
         $contribution = $this->contribute($candidate);
 
-        $this->getJson(route('contributions.status', $contribution->tracking_token))
+        $this->kittyCallback($contribution, ['third_party_reference' => '', 'payment_ref' => 'OK-UNKNOWN', 'request_reference' => 'ws_CO_TEST_1', 'transaction_code' => 'STKMATCH1'])
             ->assertOk()
-            ->assertJson(['status' => 'paid']);
+            ->assertJson(['result' => 'paid']);
 
-        $this->assertSame('BYSTK1', $contribution->refresh()->transaction_code);
+        $this->assertSame('STKMATCH1', $contribution->refresh()->transaction_code);
+        $this->assertSame('paid', $contribution->status);
+    }
+
+    public function test_contributions_with_no_callback_are_closed_after_a_day_and_a_late_callback_still_counts(): void
+    {
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $this->openFunding($candidate);
+        $stale = $this->contribute($candidate);
+        $fresh = $this->contribute($candidate);
+        $stale->forceFill(['created_at' => now()->subHours(25)])->save();
+
+        $this->artisan('funding:reconcile')->expectsOutputToContain('Closed 1')->assertSuccessful();
+
+        $this->assertSame('failed', $stale->refresh()->status);
+        $this->assertSame('No payment confirmation was received from OneKitty.', $stale->result_desc);
+        $this->assertSame('pending', $fresh->refresh()->status);
+
+        $this->kittyCallback($stale)->assertOk()->assertJson(['result' => 'paid']);
+        $this->assertSame('paid', $stale->refresh()->status);
     }
 }

@@ -4,7 +4,6 @@ namespace App\Services\Api;
 
 use App\Models\AspirantContribution;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -13,37 +12,22 @@ use Illuminate\Validation\ValidationException;
  * Client for the OneKitty kitty that collects aspirant contributions.
  *
  * Payments go in through POST /kitty/api/contribute/ (STK push or hosted
- * checkout). OneKitty then POSTs a callback; because that callback is not
- * signed, it is confirmed against the kitty's transaction list
- * (GET /developer/v1/transactions/), authorised with the same auth code. OneKitty has no payout API, so withdrawals are
+ * checkout). When the payment completes or fails, OneKitty POSTs a
+ * CallbackPayloadOnekitty to our callback URL; that callback alone decides
+ * the contribution's status. OneKitty has no payout API, so withdrawals are
  * paid out by an admin and recorded here by reference.
  */
 class OneKittyService
 {
-    private const PROBLEM_CACHE_KEY = 'onekitty:verification-problem';
 
     public function isConfigured(): bool
     {
         return filled($this->config('kitty_id')) && filled($this->config('auth_code'));
     }
 
-    public function canVerify(): bool
-    {
-        return $this->isConfigured();
-    }
-
     public function kittyId(): ?int
     {
         return filled($this->config('kitty_id')) ? (int) $this->config('kitty_id') : null;
-    }
-
-    /**
-     * Why OneKitty could not be asked about payments the last time we tried
-     * (for example a rejected secret key), or null when lookups work.
-     */
-    public function verificationProblem(): ?string
-    {
-        return Cache::get(self::PROBLEM_CACHE_KEY);
     }
 
     public function callbackToken(): ?string
@@ -131,118 +115,6 @@ class OneKittyService
             'checkout_request_id' => ($data['checkout_request_id'] ?? null) ?: (($data['checkout_data']['checkout_request_id'] ?? null) ?: null),
             'raw' => $body,
         ];
-    }
-
-    /**
-     * Looks up the kitty transaction carrying our reference. Returns a
-     * normalised array, or null when it cannot be checked or is not there.
-     */
-    public function findTransaction(string $reference, ?string $checkoutRequestId = null): ?array
-    {
-        return $this->lookupTransaction($reference, $checkoutRequestId)['transaction'];
-    }
-
-    /**
-     * Asks OneKitty for the transaction carrying our reference.
-     *
-     * 'checked' is false when OneKitty could not be asked (no key, a rejected
-     * key, a network error), so callers never read "could not check" as
-     * "no payment was made".
-     *
-     * @return array{checked: bool, transaction: ?array}
-     */
-    public function lookupTransaction(string $reference, ?string $checkoutRequestId = null): array
-    {
-        if (! $this->canVerify()) {
-            return ['checked' => false, 'transaction' => null];
-        }
-
-        $items = $this->transactionsMatching($reference);
-        if ($items === null) {
-            return ['checked' => false, 'transaction' => null];
-        }
-
-        $matches = $this->matching($items, $reference);
-
-        // The STK request ID is searchable too; OneKitty filters on it for us.
-        if ($matches === [] && $checkoutRequestId) {
-            $matches = $this->transactionsMatching($checkoutRequestId);
-            if ($matches === null) {
-                return ['checked' => false, 'transaction' => null];
-            }
-        }
-
-        if ($matches === []) {
-            return ['checked' => true, 'transaction' => null];
-        }
-
-        // Prefer a successful attempt when the payer retried.
-        usort($matches, fn ($a, $b) => (strtoupper((string) ($b['status'] ?? '')) === 'SUCCESS') <=> (strtoupper((string) ($a['status'] ?? '')) === 'SUCCESS'));
-        $item = $matches[0];
-
-        return ['checked' => true, 'transaction' => [
-            'status' => $this->normaliseStatus((string) ($item['status'] ?? '')),
-            'amount' => (float) ($item['amount'] ?? 0),
-            'currency' => (string) ($item['currency'] ?? 'KES'),
-            'transaction_code' => ($item['transaction_code'] ?? null) ?: null,
-            'charges' => isset($item['charges']) ? (float) $item['charges'] : null,
-            'payment_ref' => ($item['payment_ref'] ?? null) ?: null,
-            'kitty_id' => isset($item['kitty_id']) ? (int) $item['kitty_id'] : null,
-            'raw' => $item,
-        ]];
-    }
-
-    /**
-     * @return array<int, array>|null null when OneKitty could not be asked
-     */
-    private function transactionsMatching(string $search): ?array
-    {
-        try {
-            $response = $this->http()
-                ->withToken((string) $this->config('auth_code'))
-                ->get('/developer/v1/transactions/', [
-                    'kitty_id' => (int) $this->config('kitty_id'),
-                    'reference' => $search,
-                    'type_in_out' => 'IN',
-                    'size' => 20,
-                ]);
-        } catch (ConnectionException $e) {
-            Log::warning('OneKitty transaction lookup failed', ['reference' => $search, 'error' => $e->getMessage()]);
-
-            return null;
-        }
-
-        if (! $response->successful()) {
-            $message = (string) data_get($response->json(), 'message', '');
-            Log::warning('OneKitty transaction lookup rejected', ['reference' => $search, 'http' => $response->status(), 'message' => $message]);
-
-            if (in_array($response->status(), [401, 403], true)) {
-                Cache::put(self::PROBLEM_CACHE_KEY, 'OneKitty rejected ONEKITTY_AUTH_CODE when checking transactions ('.($message ?: 'HTTP '.$response->status()).'). '
-                    .'Ask OneKitty to enable this auth code for the transactions API (transactions:read) on the kitty. '
-                    .'Until then payments are confirmed only by the OneKitty callback.', now()->addHours(6));
-            }
-
-            return null;
-        }
-
-        Cache::forget(self::PROBLEM_CACHE_KEY);
-
-        return (array) data_get($response->json(), 'data.items', []);
-    }
-
-    private function matching(array $items, string $reference): array
-    {
-        return array_values(array_filter($items, fn ($item) => ($item['external_ref'] ?? null) === $reference
-            || ($item['payment_ref'] ?? null) === $reference));
-    }
-
-    private function normaliseStatus(string $status): string
-    {
-        return match (strtoupper($status)) {
-            'SUCCESS', 'SUCCESSFUL', 'COMPLETED' => 'paid',
-            'FAILED', 'CANCELLED', 'CANCELED', 'REVERSED', 'DECLINED', 'EXPIRED' => 'failed',
-            default => 'pending',
-        };
     }
 
     private function splitName(string $name): array

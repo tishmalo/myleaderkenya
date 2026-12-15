@@ -7,7 +7,6 @@ use App\Http\Requests\Admin\FundingAccountRequest;
 use App\Http\Requests\Admin\FundingChargeRequest;
 use App\Http\Requests\Admin\FundingPageSettingsRequest;
 use App\Http\Requests\Admin\WithdrawalReviewRequest;
-use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
@@ -47,13 +46,6 @@ class FundingController extends Controller
     public function contributions(Request $request): View
     {
         return view('funding.contributions', $this->funding->contributions($request->only(['status', 'search', 'candidate_id'])));
-    }
-
-    public function recheck(AspirantContribution $contribution): RedirectResponse
-    {
-        $contribution = $this->funding->recheck($contribution);
-
-        return back()->with('success', 'Contribution '.$contribution->reference.' is '.$contribution->status.'.');
     }
 
     public function withdrawals(Request $request): View

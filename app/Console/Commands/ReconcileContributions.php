@@ -6,19 +6,20 @@ use App\Services\Web\AspirantFundingService;
 use Illuminate\Console\Command;
 
 /**
- * Settles contributions whose OneKitty callback never arrived, by asking
- * OneKitty's transaction list (authorised with ONEKITTY_AUTH_CODE).
+ * Marks contributions that never received a OneKitty callback as failed
+ * after a day, so they stop showing as pending. OneKitty is not called; a
+ * late success callback still records the payment.
  */
 class ReconcileContributions extends Command
 {
-    protected $signature = 'funding:reconcile {--limit=50}';
+    protected $signature = 'funding:reconcile {--hours=24 : How long a contribution may wait for its callback}';
 
-    protected $description = 'Check pending aspirant contributions with OneKitty';
+    protected $description = 'Close aspirant contributions that never received a OneKitty callback';
 
     public function handle(AspirantFundingService $funding): int
     {
-        $settled = $funding->reconcilePending((int) $this->option('limit'));
-        $this->info("Settled {$settled} contribution(s).");
+        $expired = $funding->expireStalePending(max(1, (int) $this->option('hours')));
+        $this->info("Closed {$expired} contribution(s) with no callback.");
 
         return self::SUCCESS;
     }

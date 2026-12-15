@@ -15,15 +15,6 @@
 
     @include('funding._tabs')
 
-    @if($verificationProblem)
-        <div class="mb-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm text-amber-200">
-            <div class="font-semibold mb-1"><i class="fas fa-triangle-exclamation mr-1"></i> Payments cannot be checked with OneKitty</div>
-            {{ $verificationProblem }}
-        </div>
-    @endif
-    @error('contribution')
-        <div class="mb-4 rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-sm text-red-200">{{ $message }}</div>
-    @enderror
 
     <form method="GET" class="mb-4 flex flex-wrap gap-3">
         <input type="search" name="search" value="{{ request('search') }}" placeholder="Reference, name, phone or M-Pesa code" class="flex-1 min-w-[220px] bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-white">
@@ -73,11 +64,8 @@
                             @if($contribution->result_desc && $contribution->status !== 'paid')<div class="text-xs text-zinc-500 mt-2 max-w-[200px]">{{ $contribution->result_desc }}</div>@endif
                         </td>
                         <td class="px-5 py-4 text-right">
-                            @if($contribution->status === 'pending' && auth()->user()->canAccess('funding.manage'))
-                                <form method="POST" action="{{ route('funding.contributions.recheck', $contribution) }}">
-                                    @csrf
-                                    <button class="bg-zinc-800 hover:bg-zinc-700 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap"><i class="fas fa-rotate mr-1"></i>Check with OneKitty</button>
-                                </form>
+                            @if($contribution->status === 'pending')
+                                <span class="text-xs text-zinc-500 whitespace-nowrap"><i class="fas fa-hourglass-half mr-1"></i>Awaiting OneKitty callback</span>
                             @endif
                         </td>
                     </tr>

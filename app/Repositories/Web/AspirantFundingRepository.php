@@ -120,14 +120,13 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
         return AspirantContribution::query()->where('reference', $reference)->exists();
     }
 
-    public function pendingContributionsToCheck(int $limit = 50): Collection
+    public function stalePendingContributions(\DateTimeInterface $before): Collection
     {
         return AspirantContribution::query()
             ->where('status', 'pending')
-            ->where('created_at', '<=', now()->subMinute())
-            ->where('created_at', '>=', now()->subDays(3))
-            ->orderBy('last_checked_at')
-            ->limit($limit)
+            ->where('created_at', '<', $before)
+            ->orderBy('id')
+            ->limit(500)
             ->get();
     }
 

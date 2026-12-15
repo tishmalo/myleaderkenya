@@ -14,9 +14,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Contributions whose OneKitty callback was missed.
+// Close contributions that never received a OneKitty callback.
 Schedule::command(ReconcileContributions::class)
-    ->everyFiveMinutes()
+    ->hourly()
     ->withoutOverlapping();
 
 Schedule::command(PurgeCampaignSpam::class)

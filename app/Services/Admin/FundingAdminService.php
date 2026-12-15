@@ -4,7 +4,6 @@ namespace App\Services\Admin;
 
 use App\Contracts\Repositories\Admin\SettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
-use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
@@ -34,7 +33,6 @@ class FundingAdminService
             'accounts' => $this->funding->paginateAccounts($filters),
             'kitty' => [
                 'configured' => $this->onekitty->isConfigured(),
-                'verifies' => $this->onekitty->canVerify(),
                 'kitty_id' => $this->onekitty->kittyId(),
                 'callback_url' => route('onekitty.callback', array_filter(['token' => $this->onekitty->callbackToken()])),
             ],
@@ -76,25 +74,7 @@ class FundingAdminService
         return [
             'contributions' => $this->funding->paginateContributions($filters),
             'totals' => $this->funding->platformTotals(),
-            'verificationProblem' => $this->onekitty->canVerify()
-                ? $this->onekitty->verificationProblem()
-                : 'ONEKITTY_KITTY_ID and ONEKITTY_AUTH_CODE are not set, so payments cannot be checked with OneKitty.',
         ];
-    }
-
-    public function recheck(AspirantContribution $contribution): AspirantContribution
-    {
-        if (! $this->onekitty->canVerify()) {
-            throw ValidationException::withMessages(['contribution' => 'Set ONEKITTY_KITTY_ID and ONEKITTY_AUTH_CODE to check payments with OneKitty.']);
-        }
-
-        $contribution = $this->aspirantFunding->refresh($contribution, true);
-
-        if ($contribution->status === 'pending' && ($problem = $this->onekitty->verificationProblem())) {
-            throw ValidationException::withMessages(['contribution' => $problem]);
-        }
-
-        return $contribution;
     }
 
     public function withdrawals(array $filters): array
