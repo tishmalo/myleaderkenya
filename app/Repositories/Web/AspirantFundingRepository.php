@@ -9,6 +9,7 @@ use App\Models\AspirantWithdrawal;
 use App\Models\AspirantWithdrawalReceipt;
 use App\Models\ContributionAllocation;
 use App\Models\FundingCharge;
+use App\Models\OnekittyCallbackLog;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -57,9 +58,9 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
             ->all();
     }
 
-    public function activeCharges(): Collection
+    public function activeCharges(string $appliesTo = 'contribution'): Collection
     {
-        return FundingCharge::query()->active()->get();
+        return FundingCharge::query()->active()->for($appliesTo)->get();
     }
 
     public function allCharges(): Collection
@@ -146,13 +147,12 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
             ->withQueryString();
     }
 
-    public function contributionsForCandidate(int $candidateId, int $perPage = 20): LengthAwarePaginator
+    public function contributionsForCandidate(int $candidateId, int $perPage = 8): LengthAwarePaginator
     {
         return AspirantContribution::query()
             ->where('candidate_id', $candidateId)
-            ->paid()
             ->withSum('allocations as spent_amount', 'amount')
-            ->latest('paid_at')
+            ->latest('id')
             ->paginate($perPage, ['*'], 'contributions_page');
     }
 
@@ -213,9 +213,36 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
             'fees' => round((float) $paid->fees, 2),
             'net' => round((float) $paid->net, 2),
             'paid_out' => round((float) AspirantWithdrawal::query()->where('status', 'paid')->sum('amount'), 2),
+            'withdrawal_fees' => round((float) AspirantWithdrawal::query()->where('status', 'paid')->sum('fees_total'), 2),
             'pending_withdrawals' => AspirantWithdrawal::query()->whereIn('status', ['pending', 'approved'])->count(),
             'pending_contributions' => AspirantContribution::query()->where('status', 'pending')->count(),
         ];
+    }
+
+    public function activityForCandidate(int $candidateId): array
+    {
+        return [
+            'contributions' => AspirantContribution::query()
+                ->where('candidate_id', $candidateId)
+                ->paid()
+                ->orderBy('paid_at')
+                ->get(['id', 'amount', 'net_amount', 'paid_at']),
+            'withdrawals' => AspirantWithdrawal::query()
+                ->where('candidate_id', $candidateId)
+                ->where('status', 'paid')
+                ->orderBy('paid_at')
+                ->get(['id', 'amount', 'usage_category', 'paid_at']),
+        ];
+    }
+
+    public function logCallback(array $data): void
+    {
+        OnekittyCallbackLog::query()->create($data);
+    }
+
+    public function recentCallbackLogs(int $limit = 20): Collection
+    {
+        return OnekittyCallbackLog::query()->latest('id')->limit($limit)->get();
     }
 
     public function createWithdrawal(array $data): AspirantWithdrawal

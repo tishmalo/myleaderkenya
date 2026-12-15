@@ -412,4 +412,115 @@ class AspirantFundingTest extends TestCase
         $this->kittyCallback($stale)->assertOk()->assertJson(['result' => 'paid']);
         $this->assertSame('paid', $stale->refresh()->status);
     }
+
+    public function test_every_callback_is_logged_and_shown_to_the_admin(): void
+    {
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $this->openFunding($candidate);
+        $contribution = $this->contribute($candidate);
+
+        $this->actingAs($this->admin())->get(route('funding.index'))
+            ->assertOk()
+            ->assertSee('No callback has ever reached this site.');
+
+        $this->postJson(route('onekitty.callback'), ['result_code' => '0', 'third_party_reference' => $contribution->reference])->assertForbidden();
+        $this->kittyCallback($contribution)->assertOk();
+
+        $logs = \App\Models\OnekittyCallbackLog::query()->orderBy('id')->get();
+        $this->assertSame(['forbidden', 'paid'], $logs->pluck('result')->all());
+        $this->assertSame($contribution->id, $logs[1]->aspirant_contribution_id);
+        $this->assertSame($contribution->reference, $logs[1]->reference);
+        $this->assertArrayNotHasKey('token', $logs[1]->payload);
+
+        $this->actingAs($this->admin())->get(route('funding.index'))
+            ->assertOk()
+            ->assertDontSee('No callback has ever reached this site.')
+            ->assertSee('Rejected: wrong or missing token')
+            ->assertSee('Recorded as paid');
+    }
+
+    public function test_admin_withdrawal_fees_come_out_of_the_withdrawal_only(): void
+    {
+        Notification::fake();
+        $this->fakeContribute();
+        \App\Models\FundingCharge::query()->delete();
+
+        $this->actingAs($this->admin())
+            ->post(route('funding.charges.store'), ['name' => 'Payout fee', 'applies_to' => 'withdrawal', 'type' => 'percent', 'value' => 5, 'is_active' => 1])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($this->admin())
+            ->post(route('funding.charges.store'), ['name' => 'Transfer cost', 'applies_to' => 'withdrawal', 'type' => 'fixed', 'value' => 50, 'is_active' => 1])
+            ->assertSessionHasNoErrors();
+
+        $owner = $this->aspirantUser();
+        $candidate = $this->candidate($owner);
+        $this->openFunding($candidate);
+        $contribution = $this->contribute($candidate, ['amount' => 2000]);
+        $this->kittyCallback($contribution, ['amount' => '2000']);
+
+        // Withdrawal charges do not touch contributions.
+        $contribution->refresh();
+        $this->assertEquals(0.0, (float) $contribution->fees_total);
+        $this->assertEquals(2000.0, (float) $contribution->net_amount);
+
+        $this->actingAs($owner)->get(route('aspirant.support.index'))
+            ->assertOk()
+            ->assertSee('Withdrawal fees, taken from the amount you withdraw: Payout fee 5%, Transfer cost KES 50.00.');
+
+        $this->actingAs($owner)->post(route('aspirant.support.withdrawals.store'), [
+            'amount' => 1000, 'usage_category' => 'transport', 'usage_description' => 'Fuel for the county tour vehicles.',
+            'payout_method' => 'mpesa', 'payout_account' => '0712345678',
+        ])->assertSessionHasNoErrors();
+
+        $withdrawal = AspirantWithdrawal::query()->sole();
+        $this->assertEquals(1000.0, (float) $withdrawal->amount);
+        $this->assertEquals(100.0, (float) $withdrawal->fees_total);
+        $this->assertEquals(900.0, (float) $withdrawal->net_amount);
+        $this->assertSame(['Payout fee', 'Transfer cost'], array_column($withdrawal->fee_breakdown, 'name'));
+
+        $this->actingAs($this->admin())->get(route('funding.withdrawals'))
+            ->assertOk()
+            ->assertSee('pay out KES 900.00');
+
+        // The whole 1,000 leaves the balance; the aspirant receives 900.
+        $this->actingAs($owner)->get(route('aspirant.support.index'))->assertOk()->assertSee('you receive KES 900.00');
+
+        // A withdrawal the fees would swallow whole is refused.
+        \App\Models\FundingCharge::query()->where('name', 'Transfer cost')->update(['value' => 5000]);
+        $this->actingAs($owner)->post(route('aspirant.support.withdrawals.store'), [
+            'amount' => 200, 'usage_category' => 'transport', 'usage_description' => 'Fuel for the county tour vehicles.',
+            'payout_method' => 'mpesa', 'payout_account' => '0712345678',
+        ])->assertSessionHasErrors('amount');
+    }
+
+    public function test_the_dashboard_opens_with_contributions_charts_and_a_marked_history(): void
+    {
+        Notification::fake();
+        $this->fakeContribute();
+        $owner = $this->aspirantUser();
+        $candidate = $this->candidate($owner);
+        $this->openFunding($candidate);
+
+        $paid = $this->contribute($candidate, ['amount' => 1000, 'name' => 'Paid Supporter']);
+        $this->kittyCallback($paid);
+        $this->contribute($candidate, ['amount' => 300, 'name' => 'Waiting Supporter']);
+
+        $html = (string) $this->actingAs($owner)->get(route('aspirant.support.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="fundLineChart"', $html);
+        $this->assertStringContainsString('id="fundBarChart"', $html);
+        $this->assertStringContainsString('Paid Supporter', $html);
+        $this->assertStringContainsString('Waiting Supporter', $html);
+        $this->assertStringContainsString('fund-tl-dot paid', $html);
+        $this->assertStringContainsString('fund-tl-dot pending', $html);
+        $this->assertLessThan(strpos($html, '<h2>Your support page</h2>'), strpos($html, 'id="contributions"'));
+        $this->assertLessThan(strpos($html, '<h2>Withdraw</h2>'), strpos($html, 'id="contributions"'));
+
+        $series = app(\App\Services\Web\AspirantFundingService::class)->activitySeries($candidate->id);
+        $this->assertSame('day', $series['unit']);
+        $this->assertEquals(1000.0, array_sum($series['raised']));
+        $this->assertEquals(1000.0, end($series['raisedTotal']));
+        $this->assertEquals(0.0, array_sum($series['spent']));
+    }
 }

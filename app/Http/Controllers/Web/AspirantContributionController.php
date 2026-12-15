@@ -57,7 +57,7 @@ class AspirantContributionController extends Controller
 
     public function callback(Request $request): JsonResponse
     {
-        $result = $this->funding->handleCallback($request->json()->all() ?: $request->all(), $request->query('token'));
+        $result = $this->funding->handleCallback($request->json()->all() ?: $request->except('token'), $request->query('token'), $request->ip());
 
         return response()->json(['received' => $result !== 'forbidden', 'result' => $result], $result === 'forbidden' ? 403 : 200);
     }

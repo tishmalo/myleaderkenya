@@ -20,7 +20,7 @@ interface AspirantFundingRepositoryInterface
     public function accountCounts(): array;
 
     // Charges
-    public function activeCharges(): Collection;
+    public function activeCharges(string $appliesTo = 'contribution'): Collection;
     public function allCharges(): Collection;
     public function createCharge(array $data): FundingCharge;
     public function updateCharge(FundingCharge $charge, array $data): bool;
@@ -38,11 +38,23 @@ interface AspirantFundingRepositoryInterface
 
     public function stalePendingContributions(\DateTimeInterface $before): Collection;
     public function paginateContributions(array $filters, int $perPage = 30): LengthAwarePaginator;
-    public function contributionsForCandidate(int $candidateId, int $perPage = 20): LengthAwarePaginator;
+    public function contributionsForCandidate(int $candidateId, int $perPage = 8): LengthAwarePaginator;
     public function contributionsForUser(int $userId, int $limit = 100): Collection;
     public function recentSupporters(int $candidateId, int $limit = 8): Collection;
     public function candidateTotals(int $candidateId): array;
     public function platformTotals(): array;
+
+    /**
+     * Every paid contribution and every paid or in-review withdrawal of an
+     * aspirant, oldest first, for the activity charts and timeline.
+     *
+     * @return array{contributions: Collection, withdrawals: Collection}
+     */
+    public function activityForCandidate(int $candidateId): array;
+
+    public function logCallback(array $data): void;
+
+    public function recentCallbackLogs(int $limit = 20): Collection;
 
     // Withdrawals
     public function createWithdrawal(array $data): AspirantWithdrawal;

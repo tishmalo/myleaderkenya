@@ -11,7 +11,7 @@
 <div class="max-w-7xl mx-auto">
     <div class="mb-6">
         <h1 class="text-3xl font-semibold flex items-center gap-3 text-white"><i class="fas fa-money-bill-transfer text-emerald-500"></i> Withdrawals</h1>
-        <p class="text-sm text-zinc-500 mt-2">Aspirants ask to withdraw from their balance and say what the money is for. OneKitty has no payout API: send the money from the kitty, then mark the request paid with the M-Pesa or bank reference. The payout is then drawn from the aspirant's oldest contributions, and those contributors can see what it paid for.</p>
+        <p class="text-sm text-zinc-500 mt-2">Aspirants ask to withdraw from their balance and say what the money is for. OneKitty has no payout API: send the money from the kitty (the amount after any withdrawal fees), then mark the request paid with the M-Pesa or bank reference. The payout is then drawn from the aspirant's oldest contributions, and those contributors can see what it paid for.</p>
     </div>
 
     @include('funding._tabs')
@@ -33,6 +33,13 @@
                     <div>
                         <div class="text-lg font-semibold text-white">{{ $money($withdrawal->amount) }} <span class="text-sm font-normal text-zinc-400">· {{ $withdrawal->candidate?->name }}</span></div>
                         <div class="text-xs text-zinc-500 mt-1">Requested {{ $withdrawal->created_at->format('d M Y H:i') }} by {{ $withdrawal->requester?->name ?? '—' }}</div>
+                        @if((float) $withdrawal->fees_total > 0)
+                            <div class="text-xs text-zinc-400 mt-1">
+                                Fees {{ $money($withdrawal->fees_total) }}
+                                (@foreach((array) $withdrawal->fee_breakdown as $fee){{ $fee['name'] }} {{ $fee['rate'] }}@if(! $loop->last), @endif @endforeach)
+                                · <span class="text-emerald-300 font-semibold">pay out {{ $money($withdrawal->payoutAmount()) }}</span>
+                            </div>
+                        @endif
                     </div>
                     <span class="self-start px-3 py-1 rounded-full text-xs {{ $badges[$withdrawal->status] ?? '' }}">{{ ucfirst($withdrawal->status) }}</span>
                 </div>
@@ -73,7 +80,7 @@
                             <input type="hidden" name="action" value="pay">
                             <input type="text" name="payout_reference" required maxlength="120" placeholder="Payout reference (e.g. M-Pesa code)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-sm min-w-[240px]">
                             <input type="text" name="admin_note" maxlength="500" placeholder="Note (optional)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white text-sm">
-                            <button class="bg-emerald-600 hover:bg-emerald-700 rounded-xl px-4 py-2 text-xs font-medium text-white" onclick="return confirm(@js('Mark '.$money($withdrawal->amount).' as paid to '.($withdrawal->candidate?->name ?? 'the aspirant').'?'))">Mark paid</button>
+                            <button class="bg-emerald-600 hover:bg-emerald-700 rounded-xl px-4 py-2 text-xs font-medium text-white" onclick="return confirm(@js('Mark '.$money($withdrawal->payoutAmount()).' as paid to '.($withdrawal->candidate?->name ?? 'the aspirant').'?'))">Mark paid</button>
                         </form>
                         <form method="POST" action="{{ route('funding.withdrawals.review', $withdrawal) }}" class="flex flex-wrap gap-2 items-end">
                             @csrf @method('PATCH')

@@ -11,7 +11,12 @@ class FundingCharge extends Model implements AuditableContract
 {
     use AuditsChanges;
 
-    protected $fillable = ['name', 'type', 'value', 'is_active', 'sort_order'];
+    public const APPLIES_TO = [
+        'contribution' => 'Contributions',
+        'withdrawal' => 'Withdrawals',
+    ];
+
+    protected $fillable = ['name', 'applies_to', 'type', 'value', 'is_active', 'sort_order'];
 
     protected $casts = [
         'value' => 'decimal:2',
@@ -22,6 +27,11 @@ class FundingCharge extends Model implements AuditableContract
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeFor(Builder $query, string $appliesTo): Builder
+    {
+        return $query->where('applies_to', $appliesTo);
     }
 
     public function amountFor(float $gross): float

@@ -124,12 +124,12 @@ class AspirantFundingService
      * What the platform keeps from a contribution of $gross, per the
      * admin's active charges. Charges never exceed the contribution.
      */
-    public function feesFor(float $gross): array
+    public function feesFor(float $gross, string $appliesTo = 'contribution'): array
     {
         $breakdown = [];
         $total = 0.0;
 
-        foreach ($this->funding->activeCharges() as $charge) {
+        foreach ($this->funding->activeCharges($appliesTo) as $charge) {
             $amount = min($charge->amountFor($gross), max(0, round($gross - $total, 2)));
             $breakdown[] = ['name' => $charge->name, 'rate' => $charge->label(), 'amount' => $amount];
             $total = round($total + $amount, 2);
@@ -197,7 +197,32 @@ class AspirantFundingService
      * kitty; anything else means the payment failed. Returns a short status
      * for the response.
      */
-    public function handleCallback(array $payload, ?string $token): string
+    public function handleCallback(array $payload, ?string $token, ?string $ip = null): string
+    {
+        $contribution = null;
+        $result = $this->settleCallback($payload, $token, $contribution);
+
+        // Every call is logged so an admin can see whether, and how, OneKitty
+        // is reaching the site.
+        try {
+            $this->funding->logCallback([
+                'result' => $result,
+                'reference' => mb_substr((string) (($payload['third_party_reference'] ?? null) ?: ($payload['request_reference'] ?? null) ?: ($payload['payment_ref'] ?? '')), 0, 120) ?: null,
+                'result_code' => mb_substr((string) ($payload['result_code'] ?? ''), 0, 20) ?: null,
+                'aspirant_contribution_id' => $contribution?->id,
+                'ip_address' => $ip,
+                'payload' => $payload,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Could not log a OneKitty callback', ['error' => $e->getMessage()]);
+        }
+
+        Log::info('OneKitty callback', ['result' => $result, 'reference' => $payload['third_party_reference'] ?? null, 'ip' => $ip]);
+
+        return $result;
+    }
+
+    private function settleCallback(array $payload, ?string $token, ?AspirantContribution &$contribution): string
     {
         $expected = $this->onekitty->callbackToken();
         if ($expected !== null && ! hash_equals($expected, (string) $token)) {
@@ -463,9 +488,70 @@ class AspirantFundingService
             'usageCategories' => config('funding.usage_categories', []),
             'payoutMethods' => config('funding.payout_methods', []),
             'charges' => $this->funding->activeCharges(),
+            'withdrawalCharges' => $this->funding->activeCharges('withdrawal'),
+            'activity' => $this->activitySeries($candidate->id),
             'minWithdrawal' => (int) config('funding.min_withdrawal', 100),
             'kittyConfigured' => $this->onekitty->isConfigured(),
         ];
+    }
+
+    /**
+     * Money in (paid contributions, gross) and money spent (paid withdrawals)
+     * per day when the activity spans two months or less, otherwise per
+     * month, with running totals for the line chart.
+     *
+     * @return array{labels: array<int, string>, raised: array<int, float>, spent: array<int, float>, raisedTotal: array<int, float>, spentTotal: array<int, float>, byCategory: array<int, array{label: string, amount: float}>, unit: string}
+     */
+    public function activitySeries(int $candidateId): array
+    {
+        $activity = $this->funding->activityForCandidate($candidateId);
+        $contributions = $activity['contributions']->filter(fn ($c) => $c->paid_at);
+        $withdrawals = $activity['withdrawals']->filter(fn ($w) => $w->paid_at);
+
+        $dates = $contributions->pluck('paid_at')->merge($withdrawals->pluck('paid_at'));
+        if ($dates->isEmpty()) {
+            return ['labels' => [], 'raised' => [], 'spent' => [], 'raisedTotal' => [], 'spentTotal' => [], 'byCategory' => [], 'unit' => 'day'];
+        }
+
+        $tz = 'Africa/Nairobi';
+        $first = $dates->min()->copy()->timezone($tz);
+        $last = now($tz);
+        $daily = $first->diffInDays($last) <= 62;
+        $cursor = $daily ? $first->copy()->startOfDay() : $first->copy()->startOfMonth();
+        $keyOf = fn ($date) => $date->copy()->timezone($tz)->format($daily ? 'Y-m-d' : 'Y-m');
+
+        $raisedBy = $contributions->groupBy(fn ($c) => $keyOf($c->paid_at))->map(fn ($g) => round((float) $g->sum('amount'), 2));
+        $spentBy = $withdrawals->groupBy(fn ($w) => $keyOf($w->paid_at))->map(fn ($g) => round((float) $g->sum('amount'), 2));
+
+        $series = ['labels' => [], 'raised' => [], 'spent' => [], 'raisedTotal' => [], 'spentTotal' => []];
+        $raisedRunning = $spentRunning = 0.0;
+        while ($cursor->lte($last)) {
+            $key = $cursor->format($daily ? 'Y-m-d' : 'Y-m');
+            $raised = (float) ($raisedBy[$key] ?? 0);
+            $spent = (float) ($spentBy[$key] ?? 0);
+            $raisedRunning = round($raisedRunning + $raised, 2);
+            $spentRunning = round($spentRunning + $spent, 2);
+
+            $series['labels'][] = $cursor->format($daily ? 'd M' : 'M Y');
+            $series['raised'][] = $raised;
+            $series['spent'][] = $spent;
+            $series['raisedTotal'][] = $raisedRunning;
+            $series['spentTotal'][] = $spentRunning;
+
+            $daily ? $cursor->addDay() : $cursor->addMonth();
+        }
+
+        $series['byCategory'] = $withdrawals->groupBy('usage_category')
+            ->map(fn ($group, $key) => [
+                'label' => config('funding.usage_categories.'.$key, ucfirst((string) $key)),
+                'amount' => round((float) $group->sum('amount'), 2),
+            ])
+            ->sortByDesc('amount')
+            ->values()
+            ->all();
+        $series['unit'] = $daily ? 'day' : 'month';
+
+        return $series;
     }
 
     public function requestActivation(Candidate $candidate, User $user, array $data): AspirantFundingAccount
@@ -505,10 +591,19 @@ class AspirantFundingService
                 throw ValidationException::withMessages(['amount' => 'You can withdraw at most KES '.number_format($available, 2).'.']);
             }
 
+            // Withdrawal fees come out of the amount withdrawn.
+            $fees = $this->feesFor($amount, 'withdrawal');
+            if ($fees['net'] <= 0) {
+                throw ValidationException::withMessages(['amount' => 'After withdrawal fees of KES '.number_format($fees['total'], 2).' nothing would be paid out. Withdraw a larger amount.']);
+            }
+
             return $this->funding->createWithdrawal([
                 'candidate_id' => $candidate->id,
                 'requested_by' => $user->id,
                 'amount' => $amount,
+                'fees_total' => $fees['total'],
+                'fee_breakdown' => $fees['breakdown'],
+                'net_amount' => $fees['net'],
                 'usage_category' => $data['usage_category'],
                 'usage_description' => $data['usage_description'],
                 'payout_method' => $data['payout_method'],

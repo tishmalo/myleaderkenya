@@ -37,6 +37,7 @@ class FundingAdminService
                 'callback_url' => route('onekitty.callback', array_filter(['token' => $this->onekitty->callbackToken()])),
             ],
             'charges' => $this->funding->activeCharges(),
+            'callbackLogs' => $this->funding->recentCallbackLogs(15),
             'statuses' => AspirantFundingAccount::STATUSES,
         ];
     }
@@ -220,7 +221,7 @@ class FundingAdminService
 
     public function charges(): array
     {
-        return ['charges' => $this->funding->allCharges()];
+        return ['charges' => $this->funding->allCharges(), 'appliesTo' => FundingCharge::APPLIES_TO];
     }
 
     public function createCharge(array $data): FundingCharge
@@ -242,6 +243,7 @@ class FundingAdminService
     {
         return [
             'name' => $data['name'],
+            'applies_to' => $data['applies_to'] ?? 'contribution',
             'type' => $data['type'],
             'value' => $data['value'],
             'is_active' => (bool) ($data['is_active'] ?? false),

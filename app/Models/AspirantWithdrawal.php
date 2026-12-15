@@ -16,16 +16,27 @@ class AspirantWithdrawal extends Model implements AuditableContract
     public const COMMITTED = ['pending', 'approved', 'paid'];
 
     protected $fillable = [
-        'candidate_id', 'requested_by', 'amount', 'usage_category', 'usage_description',
+        'candidate_id', 'requested_by', 'amount', 'fees_total', 'fee_breakdown', 'net_amount', 'usage_category', 'usage_description',
         'payout_method', 'payout_account', 'status', 'admin_note', 'reviewed_by',
         'reviewed_at', 'payout_reference', 'paid_at',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'fees_total' => 'decimal:2',
+        'fee_breakdown' => 'array',
+        'net_amount' => 'decimal:2',
         'reviewed_at' => 'datetime',
         'paid_at' => 'datetime',
     ];
+
+    /**
+     * What the aspirant actually receives after withdrawal fees.
+     */
+    public function payoutAmount(): float
+    {
+        return round((float) ($this->net_amount ?? $this->amount), 2);
+    }
 
     public function candidate(): BelongsTo
     {

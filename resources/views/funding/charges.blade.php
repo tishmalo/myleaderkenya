@@ -6,7 +6,7 @@
 <div class="max-w-5xl mx-auto">
     <div class="mb-6">
         <h1 class="text-3xl font-semibold flex items-center gap-3 text-white"><i class="fas fa-percent text-emerald-500"></i> Charges &amp; Fees</h1>
-        <p class="text-sm text-zinc-500 mt-2">What the platform keeps from each contribution, applied in this order. A percentage is taken from the contribution; a fixed charge is a flat amount per contribution. Changes apply to new contributions only: each contribution keeps the charges it was made with.</p>
+        <p class="text-sm text-zinc-500 mt-2">What the platform keeps, applied in this order. <strong class="text-zinc-300">Contribution</strong> charges come out of each contribution before it is credited to the aspirant. <strong class="text-zinc-300">Withdrawal</strong> charges come out of each amount an aspirant withdraws, so they receive the rest. A percentage is taken from the amount; a fixed charge is a flat amount each time. Changes apply to new contributions and withdrawal requests only.</p>
     </div>
 
     @include('funding._tabs')
@@ -16,6 +16,7 @@
             <thead class="bg-zinc-950 text-zinc-400">
                 <tr>
                     <th class="px-5 py-4 text-left">Name</th>
+                    <th class="px-5 py-4 text-left">Applies to</th>
                     <th class="px-5 py-4 text-left">Type</th>
                     <th class="px-5 py-4 text-left">Value</th>
                     <th class="px-5 py-4 text-left">Order</th>
@@ -26,11 +27,16 @@
             <tbody class="divide-y divide-zinc-800">
                 @forelse($charges as $charge)
                     <tr>
-                        <td colspan="6" class="px-5 py-3">
+                        <td colspan="7" class="px-5 py-3">
                             <div class="flex flex-wrap items-center gap-3">
                                 <form method="POST" action="{{ route('funding.charges.update', $charge) }}" class="flex flex-1 flex-wrap items-center gap-3">
                                     @csrf @method('PUT')
                                     <input type="text" name="name" value="{{ $charge->name }}" required maxlength="80" class="flex-1 min-w-[160px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                    <select name="applies_to" class="min-w-[150px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white">
+                                        @foreach($appliesTo as $key => $label)
+                                            <option value="{{ $key }}" @selected($charge->applies_to === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
                                     <select name="type" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white">
                                         <option value="percent" @selected($charge->type === 'percent')>Percent</option>
                                         <option value="fixed" @selected($charge->type === 'fixed')>Fixed (KES)</option>
@@ -48,7 +54,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-5 py-8 text-center text-zinc-500">No charges: aspirants receive the full contribution.</td></tr>
+                    <tr><td colspan="7" class="px-5 py-8 text-center text-zinc-500">No charges: aspirants receive full contributions and full withdrawals.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -60,6 +66,11 @@
             <label class="block text-xs uppercase tracking-wider text-zinc-500 mb-2">New charge</label>
             <input type="text" name="name" required maxlength="80" placeholder="e.g. Transaction cost" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white">
         </div>
+        <select name="applies_to" class="min-w-[150px] bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white" aria-label="Applies to">
+            @foreach($appliesTo as $key => $label)
+                <option value="{{ $key }}">{{ $label }}</option>
+            @endforeach
+        </select>
         <select name="type" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-white">
             <option value="percent">Percent</option>
             <option value="fixed">Fixed (KES)</option>

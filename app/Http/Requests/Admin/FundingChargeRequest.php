@@ -20,6 +20,7 @@ class FundingChargeRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:80'],
+            'applies_to' => ['nullable', 'in:'.implode(',', array_keys(\App\Models\FundingCharge::APPLIES_TO))],
             'type' => ['required', 'in:percent,fixed'],
             'value' => ['required', 'numeric', 'min:0', $this->input('type') === 'percent' ? 'max:100' : 'max:1000000'],
             'is_active' => ['boolean'],
