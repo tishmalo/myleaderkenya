@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CampaignWebsiteSampleController;
 use App\Http\Controllers\Admin\CandidateCampaignPriorityReviewController;
 use App\Http\Controllers\Admin\CandidateClaimRequestController as AdminCandidateClaimRequestController;
 use App\Http\Controllers\Admin\CandidateController;
+use App\Http\Controllers\Admin\CandidateDuplicateController;
 use App\Http\Controllers\Admin\CandidateTokenLedgerController;
 use App\Http\Controllers\Admin\CandidateTokenPackageController;
 use App\Http\Controllers\Admin\CandidateTokenPurchaseController;
@@ -330,6 +331,18 @@ Route::middleware('auth')->group(function () {
             Route::get('candidates/export/{run}/download', [CandidateController::class, 'exportDownload'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.export.download');
+            Route::get('candidate-duplicates', [CandidateDuplicateController::class, 'index'])
+                ->middleware('permission:aspirants.view')
+                ->name('candidate-duplicates.index');
+            Route::post('candidate-duplicates/merge', [CandidateDuplicateController::class, 'merge'])
+                ->middleware('permission:aspirants.delete')
+                ->name('candidate-duplicates.merge');
+            Route::post('candidate-duplicates/{candidate}/dismiss', [CandidateDuplicateController::class, 'dismiss'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.dismiss');
+            Route::delete('candidate-duplicates/{candidate}', [CandidateDuplicateController::class, 'destroy'])
+                ->middleware('permission:aspirants.delete')
+                ->name('candidate-duplicates.destroy');
             Route::post('candidates/export/{run}/cancel', [CandidateController::class, 'cancelExport'])
                 ->middleware('permission:aspirants.create')
                 ->name('candidates.export.cancel');

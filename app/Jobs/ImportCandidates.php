@@ -45,6 +45,7 @@ class ImportCandidates implements ShouldQueue
                 'completed_at' => now(),
                 'imported_count' => $result['imported'],
                 'linked_count' => $result['linked'],
+                'duplicate_count' => $result['duplicates'] ?? 0,
                 'skipped_count' => count($result['errors']),
                 'errors' => array_slice($result['errors'], 0, 100),
                 'error_message' => null,

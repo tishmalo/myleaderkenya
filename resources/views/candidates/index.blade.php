@@ -21,7 +21,7 @@
                   data-export-form data-export-label="Export Excel" data-export-count="{{ $candidates->total() }}">
                 @csrf
                 <input type="hidden" name="include_images" value="1" data-export-images>
-                @foreach(request()->only(['candidate', 'position', 'political_party', 'approval_status', 'account_claim', 'import_filter', 'county', 'constituency', 'ward']) as $key => $value)
+                @foreach(request()->only(['candidate', 'position', 'political_party', 'approval_status', 'account_claim', 'import_filter', 'duplicates', 'county', 'constituency', 'ward']) as $key => $value)
                     @if($value !== '' && $value !== null)
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                     @endif
@@ -119,6 +119,13 @@
                     <option value="not_imported" {{ request('import_filter') === 'not_imported' ? 'selected' : '' }}>Not imported</option>
                 </select>
             </div>
+            <div>
+                <label class="block text-sm text-zinc-400 mb-2">Duplicates</label>
+                <select name="duplicates" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+                    <option value="">All aspirants</option>
+                    <option value="only" @selected(request('duplicates') === 'only')>Duplicate names only ({{ number_format($duplicateGroupCount) }} {{ $duplicateGroupCount === 1 ? 'name' : 'names' }})</option>
+                </select>
+            </div>
             @php
                 $selectedCounty = (string) request('county', '');
                 $selectedConstituency = (string) request('constituency', '');
@@ -195,6 +202,12 @@
                             <div>
                                 <p class="font-medium text-white">{{ $candidate->name }}</p>
                                 <p class="text-sm text-zinc-500">{{ $candidate->nick_name ?? '-' }}</p>
+                                @if(isset($duplicateKeys[$candidate->name_key]))
+                                    <a href="{{ route('candidate-duplicates.index', ['search' => $candidate->name]) }}" data-duplicate-badge
+                                       class="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/25">
+                                        <i class="fas fa-clone"></i> Duplicate name
+                                    </a>
+                                @endif
                                 @if(($candidate->paid_support_count ?? 0) > 0)
                                     <p class="mt-1 text-xs font-semibold text-emerald-400">Donations: KES {{ number_format((float) $candidate->paid_support_gross_sum, 2) }}</p>
                                 @endif
@@ -492,7 +505,10 @@
                     @endif
                     <span class="ml-auto text-xs text-zinc-400" data-transfer-summary>
                         @if($run->type === 'import' && $run->status === 'complete')
-                            {{ $run->imported_count }} imported, {{ $run->linked_count }} linked, {{ $run->skipped_count }} skipped
+                            {{ $run->imported_count }} imported, {{ $run->skipped_count }} skipped
+                            @if($run->duplicate_count > 0)
+                                &middot; <a href="{{ route('candidate-duplicates.index', ['source' => 'imported']) }}" class="font-semibold text-amber-300 underline" data-import-duplicates>{{ $run->duplicate_count }} duplicate {{ $run->duplicate_count === 1 ? 'name' : 'names' }} &ndash; review</a>
+                            @endif
                         @elseif($run->type === 'export' && $run->status === 'complete')
                             {{ $run->exported_count }} exported
                         @elseif($run->status === 'pending' && $run->created_at->lt(now()->subMinute()))
@@ -776,7 +792,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (summaryEl) {
             if (data.type === 'import' && data.status === 'complete') {
-                summaryEl.textContent = `${data.imported_count} imported, ${data.linked_count} linked, ${data.skipped_count} skipped`;
+                summaryEl.textContent = `${data.imported_count} imported, ${data.skipped_count} skipped`;
+                if (data.duplicate_count > 0) {
+                    const link = document.createElement('a');
+                    link.href = data.duplicates_url;
+                    link.className = 'font-semibold text-amber-300 underline';
+                    link.textContent = `${data.duplicate_count} duplicate ${data.duplicate_count === 1 ? 'name' : 'names'} – review`;
+                    summaryEl.append(' · ', link);
+                }
             } else if (data.type === 'export' && data.status === 'complete') {
                 summaryEl.textContent = `${data.exported_count} exported`;
             } else if (data.status === 'cancelled') {

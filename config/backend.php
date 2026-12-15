@@ -47,6 +47,7 @@ return [
                 'label' => 'Aspirant Campaigns',
                 'items' => [
                     ['label' => 'Candidates', 'route' => 'candidates.index', 'icon' => 'fas fa-id-badge', 'active' => ['candidates.*'], 'permission' => 'aspirants.view'],
+                    ['label' => 'Duplicates', 'route' => 'candidate-duplicates.index', 'icon' => 'fas fa-clone', 'active' => ['candidate-duplicates.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Parliamentary Data', 'route' => 'parliament-members.index', 'icon' => 'fas fa-landmark-dome', 'active' => ['parliament-members.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Positions', 'route' => 'positions.index', 'icon' => 'fas fa-user-tie', 'active' => ['positions.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Campaign Priorities', 'route' => 'campaign-priority-categories.index', 'icon' => 'fas fa-bullseye', 'active' => ['campaign-priority-categories.*'], 'permission' => 'aspirants.view'],

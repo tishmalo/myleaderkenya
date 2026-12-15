@@ -118,6 +118,8 @@ class CandidateTransferService
             'imported_count' => $run->imported_count,
             'linked_count' => $run->linked_count,
             'skipped_count' => $run->skipped_count,
+            'duplicate_count' => (int) $run->duplicate_count,
+            'duplicates_url' => route('candidate-duplicates.index', ['source' => 'imported']),
             'exported_count' => $run->exported_count,
             'include_images' => $run->include_images,
             'can_cancel' => $run->type === 'export' && $run->isActive(),

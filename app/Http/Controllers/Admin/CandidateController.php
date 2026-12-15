@@ -20,6 +20,7 @@ use App\Models\County;
 use App\Models\Ward;
 use App\Services\Admin\CandidateAccountPasswordService;
 use App\Services\Admin\CandidateClaimLinkService;
+use App\Services\Admin\CandidateDuplicateService;
 use App\Services\Admin\CandidateService;
 use App\Services\Admin\CandidateTransferService;
 use App\Services\Web\CandidateSeoService;
@@ -49,13 +50,18 @@ class CandidateController extends Controller
         private PublicCountyService $publicCountyService,
         private ViewTracker $viewTracker,
         private CandidateAccountPasswordService $accountPasswordService,
+        private CandidateDuplicateService $duplicates,
     ) {}
 
     public function index(CandidateFilterRequest $request): View
     {
+        $candidates = $this->candidateService->getPaginatedCandidates(15, $request->filters());
+
         return view('candidates.index', [
             ...$this->candidateService->getFormData(),
-            'candidates' => $this->candidateService->getPaginatedCandidates(15, $request->filters()),
+            'candidates' => $candidates,
+            'duplicateKeys' => array_flip($this->duplicates->duplicateKeysAmong($candidates->items())),
+            'duplicateGroupCount' => $this->duplicates->groupCount(),
             'locationOptions' => $this->candidateService->locationFilterOptions($request->filters()),
             'transferRuns' => $this->candidateTransferService->recentRuns(),
         ]);

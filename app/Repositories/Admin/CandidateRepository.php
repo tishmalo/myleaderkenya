@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Admin;
 
+use App\Contracts\Repositories\Admin\CandidateDuplicateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateRepositoryInterface;
 use App\Models\Candidate;
 use App\Models\Constituency;
@@ -36,6 +37,11 @@ class CandidateRepository implements CandidateRepositoryInterface
             ]);
 
         $this->applyFilters($query, $filters);
+
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
 
         return $query->latest()->paginate($perPage)->withQueryString();
     }
@@ -123,6 +129,10 @@ class CandidateRepository implements CandidateRepositoryInterface
                 }),
                 default => null,
             };
+        }
+
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->whereIn('name_key', app(CandidateDuplicateRepositoryInterface::class)->duplicateKeysQuery());
         }
 
         // Hide discarded imports from the default list
@@ -319,12 +329,22 @@ class CandidateRepository implements CandidateRepositoryInterface
     {
         $query = $this->publicQuery($filters);
 
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
+
         return $query->latest()->paginate($perPage)->withQueryString();
     }
 
     public function filterPublic(array $filters, int $perPage = 30): LengthAwarePaginator
     {
         $query = $this->publicQuery($filters);
+
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
 
         return $query->latest()->paginate($perPage)->withQueryString();
     }

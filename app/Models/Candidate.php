@@ -43,7 +43,50 @@ class Candidate extends Model implements AuditableContract
     {
         static::saving(function (Candidate $candidate): void {
             $candidate->ensureCandidateSlug();
+
+            if ($candidate->isDirty('name') || ! $candidate->exists) {
+                if (static::hasNameKeyColumn()) {
+                    $candidate->attributes['name_key'] = static::nameKey((string) $candidate->name);
+                }
+            }
         });
+    }
+
+    /**
+     * The name as duplicate checks compare it: lower case, accents folded,
+     * punctuation and repeated spaces removed. "John  Kamau." = "john kamau".
+     */
+    public static function nameKey(string $name): string
+    {
+        $key = Str::lower(Str::ascii($name));
+        $key = preg_replace('/[^a-z0-9]+/', ' ', $key) ?? '';
+
+        return Str::limit(trim($key), 191, '');
+    }
+
+    private static ?bool $nameKeyColumn = null;
+
+    /** Checked once per process, so saving stays one query until the migration has run. */
+    private static function hasNameKeyColumn(): bool
+    {
+        return static::$nameKeyColumn ??= Schema::hasColumn('candidates', 'name_key');
+    }
+
+    /**
+     * The profile a merged-away aspirant's old slug now belongs to.
+     */
+    private function mergedInto(string $slug): ?self
+    {
+        if (! Schema::hasTable('candidate_merges')) {
+            return null;
+        }
+
+        return CandidateMerge::query()
+            ->where('merged_slug', $slug)
+            ->whereNotNull('kept_candidate_id')
+            ->latest('id')
+            ->first()
+            ?->keptCandidate;
     }
 
     public function getEmailAttribute($value): ?string
@@ -170,7 +213,7 @@ class Candidate extends Model implements AuditableContract
         }
 
         if (Schema::hasColumn($this->getTable(), 'slug')) {
-            return $query->where('slug', $value)->first();
+            return $query->where('slug', $value)->first() ?? $this->mergedInto($value);
         }
 
         return null;

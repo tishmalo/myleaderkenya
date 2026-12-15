@@ -23,6 +23,7 @@ class CandidateFilterRequest extends FormRequest
             'county' => ['nullable', 'string', 'max:120'],
             'constituency' => ['nullable', 'string', 'max:120'],
             'ward' => ['nullable', 'string', 'max:120'],
+            'duplicates' => ['nullable', 'in:only'],
             'include_images' => ['nullable', 'boolean'],
         ];
     }

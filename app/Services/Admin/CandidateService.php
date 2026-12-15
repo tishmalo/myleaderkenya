@@ -879,7 +879,7 @@ class CandidateService
      * Import aspirants from an Excel (.xlsx) or CSV file. Pictures placed on
      * a row of an Excel file become that aspirant's profile picture.
      *
-     * @return array{imported:int, linked:int, errors:array<int, string>}
+     * @return array{imported:int, linked:int, duplicates:int, errors:array<int, string>}
      */
     public function importCandidatesFromFile(string $path): array
     {
@@ -923,6 +923,7 @@ class CandidateService
 
         $imported = 0;
         $linked = 0;
+        $duplicates = 0;
         $errors = [];
 
         for (; $rows->valid(); $rows->next()) {
@@ -1022,6 +1023,9 @@ class CandidateService
                 if ($result['linked']) {
                     $linked++;
                 }
+                if ($this->sharesNameWithAnother($result['candidate'])) {
+                    $duplicates++;
+                }
             } catch (\Throwable $e) {
                 if ($picture) {
                     Storage::disk('public')->delete($picture);
@@ -1030,7 +1034,20 @@ class CandidateService
             }
         }
 
-        return compact('imported', 'linked', 'errors');
+        return compact('imported', 'linked', 'duplicates', 'errors');
+    }
+
+    /**
+     * Another live aspirant (earlier, or an earlier row of the same file) has
+     * the same name: the pair shows on the Duplicates page.
+     */
+    private function sharesNameWithAnother(Candidate $candidate): bool
+    {
+        return filled($candidate->name_key) && Candidate::query()
+            ->where('name_key', $candidate->name_key)
+            ->whereKeyNot($candidate->id)
+            ->where(fn ($q) => $q->whereNull('import_status')->orWhere('import_status', '!=', 'discarded'))
+            ->exists();
     }
 
     /**

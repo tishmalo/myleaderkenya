@@ -13,7 +13,7 @@ class CandidateTransferRun extends Model implements AuditableContract
 
     protected $fillable = [
         'type', 'status', 'requested_by', 'source_path', 'result_path', 'download_name',
-        'filters', 'include_images', 'imported_count', 'linked_count', 'skipped_count', 'exported_count',
+        'filters', 'include_images', 'imported_count', 'linked_count', 'skipped_count', 'duplicate_count', 'exported_count',
         'errors', 'error_message', 'started_at', 'completed_at',
     ];
 
