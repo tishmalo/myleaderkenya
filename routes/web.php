@@ -207,7 +207,7 @@ Route::get('/payments/ipay/callback', [AspirantTokenController::class, 'ipayCall
 Route::get('/party/payments/ipay/callback', [PoliticalPartyDashboardController::class, 'callback'])->name('party.payments.ipay.callback');
 Route::get('/toolbox/payments/ipay/callback', [DonorToolboxController::class, 'callback'])->name('toolbox.payments.ipay.callback');
 Route::get('/toolbox/supports/ipay/callback', [DonorToolboxController::class, 'supportCallback'])->name('toolbox.supports.ipay.callback');
-Route::post('/webhooks/onekitty/contributions', [AspirantContributionController::class, 'callback'])->middleware('throttle:120,1')->name('onekitty.callback');
+Route::match(['get', 'post'], '/webhooks/onekitty/contributions', [AspirantContributionController::class, 'callback'])->middleware('throttle:120,1')->name('onekitty.callback');
 Route::get('/events/payment/callback', [WebEventController::class, 'callback'])->name('events.payment.callback');
 
 Route::middleware('auth')->group(function () {

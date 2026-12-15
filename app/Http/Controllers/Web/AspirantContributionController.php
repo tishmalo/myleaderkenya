@@ -57,9 +57,23 @@ class AspirantContributionController extends Controller
 
     public function callback(Request $request): JsonResponse
     {
-        $result = $this->funding->handleCallback($request->json()->all() ?: $request->except('token'), $request->query('token'), $request->ip());
+        $payload = $request->json()->all() ?: $request->except('token');
 
-        return response()->json(['received' => $result !== 'forbidden', 'result' => $result], $result === 'forbidden' ? 403 : 200);
+        // Opening the callback URL in a browser confirms it is deployed and
+        // that its token is right, without touching any contribution.
+        if ($request->isMethod('GET') && ! isset($payload['result_code'])) {
+            return response()->json($this->funding->callbackEndpointCheck($request->query('token')));
+        }
+
+        $result = $this->funding->handleCallback($payload, $request->query('token'), $request->ip());
+
+        $status = match ($result) {
+            'forbidden' => 403,
+            'error' => 500, // OneKitty may retry; the log keeps the payload.
+            default => 200,
+        };
+
+        return response()->json(['received' => ! in_array($result, ['forbidden', 'error'], true), 'result' => $result], $status);
     }
 
     public function mine(Request $request): View

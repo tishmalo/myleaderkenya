@@ -243,7 +243,12 @@ class AspirantFundingService
     public function handleCallback(array $payload, ?string $token, ?string $ip = null): string
     {
         $contribution = null;
-        $result = $this->settleCallback($payload, $token, $contribution);
+        try {
+            $result = $this->settleCallback($payload, $token, $contribution);
+        } catch (\Throwable $e) {
+            Log::error('OneKitty callback could not be recorded', ['error' => $e->getMessage(), 'payload' => $payload]);
+            $result = 'error';
+        }
 
         // Every call is logged so an admin can see whether, and how, OneKitty
         // is reaching the site.
@@ -263,6 +268,27 @@ class AspirantFundingService
         Log::info('OneKitty callback', ['result' => $result, 'reference' => $payload['third_party_reference'] ?? null, 'ip' => $ip]);
 
         return $result;
+    }
+
+    /**
+     * What a GET on the callback URL reports: that the route is live and
+     * whether the token in the URL is the one this site expects.
+     */
+    public function callbackEndpointCheck(?string $token): array
+    {
+        $expected = $this->onekitty->callbackToken();
+
+        return [
+            'endpoint' => 'OneKitty contribution callback',
+            'reachable' => true,
+            'method' => 'OneKitty must POST CallbackPayloadOnekitty here',
+            'token' => match (true) {
+                $expected === null => 'not required (ONEKITTY_CALLBACK_TOKEN is empty)',
+                blank($token) => 'missing: add ?token=<ONEKITTY_CALLBACK_TOKEN> to the URL',
+                hash_equals($expected, (string) $token) => 'accepted',
+                default => 'wrong: it does not match ONEKITTY_CALLBACK_TOKEN',
+            },
+        ];
     }
 
     private function settleCallback(array $payload, ?string $token, ?AspirantContribution &$contribution): string
@@ -291,13 +317,38 @@ class AspirantFundingService
 
         $succeeded = in_array(trim((string) ($payload['result_code'] ?? '')), ['0', '00'], true);
 
-        return $this->applyResult($contribution, $succeeded ? 'paid' : 'failed', (float) ($payload['amount'] ?? 0), [
+        return $this->applyResult($contribution, $succeeded ? 'paid' : 'failed', $this->callbackAmount($payload, (float) $contribution->amount), [
             'transaction_code' => ($payload['transaction_code'] ?? null) ?: null,
             'payment_ref' => ($payload['payment_ref'] ?? null) ?: null,
             'result_desc' => ($payload['result_desc'] ?? null) ?: ($succeeded ? null : 'The payment was not completed.'),
             'gateway_charges' => isset($payload['charges_total']) && $payload['charges_total'] !== '' ? (float) $payload['charges_total'] : null,
             'callback' => $payload,
         ]);
+    }
+
+    /**
+     * The amount a success callback reports, read leniently: a callback with
+     * no amount, or one that adds or removes OneKitty's own charges_total,
+     * still counts as the amount we asked for. Anything else is returned as
+     * is so applyResult flags the mismatch.
+     */
+    private function callbackAmount(array $payload, float $expected): float
+    {
+        $raw = $payload['amount'] ?? null;
+        if ($raw === null || $raw === '' || ! is_numeric($raw)) {
+            return $expected;
+        }
+
+        $amount = (float) $raw;
+        $charges = is_numeric($payload['charges_total'] ?? null) ? (float) $payload['charges_total'] : 0.0;
+
+        foreach ([$amount, $amount - $charges, $amount + $charges] as $candidate) {
+            if (abs($candidate - $expected) < 0.01) {
+                return $expected;
+            }
+        }
+
+        return $amount;
     }
 
     /**

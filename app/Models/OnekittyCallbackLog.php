@@ -20,6 +20,7 @@ class OnekittyCallbackLog extends Model
         'forbidden' => 'Rejected: wrong or missing token',
         'unknown' => 'No matching contribution',
         'ignored' => 'For another kitty',
+        'error' => 'Error while recording (see laravel.log)',
     ];
 
     protected $fillable = ['result', 'reference', 'result_code', 'aspirant_contribution_id', 'ip_address', 'payload'];

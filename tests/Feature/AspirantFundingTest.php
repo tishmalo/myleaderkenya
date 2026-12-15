@@ -36,6 +36,7 @@ class AspirantFundingTest extends TestCase
             'services.onekitty.kitty_id' => 42,
             'services.onekitty.auth_code' => 'ok_test_code',
             'services.onekitty.callback_token' => 'secret-token',
+            'services.onekitty.redirect_url' => null,
         ]);
     }
 
@@ -601,5 +602,57 @@ class AspirantFundingTest extends TestCase
         Http::assertSent(fn (HttpRequest $request) => $request['external_ref'] === $stk->reference
             && $request['is_checkout'] === false
             && ! isset($request['redirect_url']));
+    }
+
+    public function test_opening_the_callback_url_reports_whether_it_is_live_and_the_token_is_right(): void
+    {
+        $url = '/webhooks/onekitty/contributions';
+
+        $this->getJson($url.'?token=secret-token')->assertOk()->assertJson(['reachable' => true, 'token' => 'accepted']);
+        $this->getJson($url.'?token=nope')->assertOk()->assertJsonPath('token', 'wrong: it does not match ONEKITTY_CALLBACK_TOKEN');
+        $this->getJson($url)->assertOk()->assertJsonPath('token', 'missing: add ?token=<ONEKITTY_CALLBACK_TOKEN> to the URL');
+        $this->assertDatabaseCount('onekitty_callback_logs', 0);
+    }
+
+    public function test_a_success_callback_counts_when_the_amount_is_missing_or_carries_onekitty_charges(): void
+    {
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $this->openFunding($candidate);
+
+        $noAmount = $this->contribute($candidate);
+        $payload = ['result_code' => '0', 'third_party_reference' => $noAmount->reference, 'kitty_id' => 42];
+        $this->postJson(route('onekitty.callback', ['token' => 'secret-token']), $payload)->assertOk()->assertJson(['result' => 'paid']);
+
+        $withCharges = $this->contribute($candidate);
+        $this->kittyCallback($withCharges, ['amount' => '1030.00', 'charges_total' => '30.00'])->assertOk()->assertJson(['result' => 'paid']);
+
+        $short = $this->contribute($candidate);
+        $this->kittyCallback($short, ['amount' => '10.00', 'charges_total' => '0.00'])->assertOk()->assertJson(['result' => 'mismatch']);
+
+        $this->assertSame('paid', $noAmount->fresh()->status);
+        $this->assertSame('paid', $withCharges->fresh()->status);
+        $this->assertSame('failed', $short->fresh()->status);
+    }
+
+    public function test_a_form_encoded_callback_from_a_blocked_ip_on_a_trailing_slash_still_settles(): void
+    {
+        $this->fakeContribute();
+        $candidate = $this->candidate();
+        $this->openFunding($candidate);
+        $contribution = $this->contribute($candidate);
+
+        // The spam filter's IP block must never stand between OneKitty and the webhook.
+        config(['spam_filter.enabled' => true, 'spam_filter.blocked_ips' => ['127.0.0.1']]);
+
+        $this->post('/webhooks/onekitty/contributions/?token=secret-token', [
+            'result_code' => '0',
+            'third_party_reference' => $contribution->reference,
+            'amount' => '1000',
+            'transaction_code' => 'RJK32HGEF9',
+        ])->assertOk()->assertJson(['result' => 'paid']);
+
+        $this->assertSame('paid', $contribution->fresh()->status);
+        $this->assertSame('RJK32HGEF9', $contribution->fresh()->transaction_code);
     }
 }
