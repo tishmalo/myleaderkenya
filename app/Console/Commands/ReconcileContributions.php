@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 
 /**
  * Settles contributions whose OneKitty callback never arrived, by asking
- * the OneKitty Developer API (needs ONEKITTY_SECRET_KEY).
+ * OneKitty's transaction list (authorised with ONEKITTY_AUTH_CODE).
  */
 class ReconcileContributions extends Command
 {

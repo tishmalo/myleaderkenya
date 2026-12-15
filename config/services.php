@@ -88,7 +88,6 @@ return [
         'base_url' => env('ONEKITTY_BASE_URL', 'https://apisalticon.onekitty.co.ke'),
         'kitty_id' => env('ONEKITTY_KITTY_ID'),
         'auth_code' => env('ONEKITTY_AUTH_CODE'),
-        'secret_key' => env('ONEKITTY_SECRET_KEY'),
         'callback_token' => env('ONEKITTY_CALLBACK_TOKEN'),
         'timeout' => (int) env('ONEKITTY_TIMEOUT', 30),
     ],

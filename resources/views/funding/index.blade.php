@@ -18,7 +18,7 @@
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span class="font-semibold text-white"><i class="fas fa-plug mr-2 {{ $kitty['configured'] ? 'text-emerald-400' : 'text-amber-400' }}"></i>OneKitty {{ $kitty['configured'] ? 'connected' : 'not configured' }}</span>
             <span class="text-zinc-400">Kitty ID: <span class="text-zinc-200">{{ $kitty['kitty_id'] ?? '—' }}</span></span>
-            <span class="text-zinc-400">Payment checks: <span class="{{ $kitty['verifies'] ? 'text-emerald-300' : 'text-amber-300' }}">{{ $kitty['verifies'] ? 'on (Developer API)' : 'off — set ONEKITTY_SECRET_KEY' }}</span></span>
+            <span class="text-zinc-400">Payment checks: <span class="{{ $kitty['verifies'] ? 'text-emerald-300' : 'text-amber-300' }}">{{ $kitty['verifies'] ? 'on (auth code)' : 'off — set ONEKITTY_AUTH_CODE' }}</span></span>
         </div>
         <div class="mt-3 text-zinc-400">Callback URL to register with OneKitty: <code class="select-all text-zinc-200 break-all">{{ $kitty['callback_url'] }}</code></div>
         @unless($kitty['configured'])

@@ -78,14 +78,14 @@ class FundingAdminService
             'totals' => $this->funding->platformTotals(),
             'verificationProblem' => $this->onekitty->canVerify()
                 ? $this->onekitty->verificationProblem()
-                : 'ONEKITTY_SECRET_KEY is not set, so payments are confirmed only by the OneKitty callback.',
+                : 'ONEKITTY_KITTY_ID and ONEKITTY_AUTH_CODE are not set, so payments cannot be checked with OneKitty.',
         ];
     }
 
     public function recheck(AspirantContribution $contribution): AspirantContribution
     {
         if (! $this->onekitty->canVerify()) {
-            throw ValidationException::withMessages(['contribution' => 'Add ONEKITTY_SECRET_KEY to check payments with OneKitty.']);
+            throw ValidationException::withMessages(['contribution' => 'Set ONEKITTY_KITTY_ID and ONEKITTY_AUTH_CODE to check payments with OneKitty.']);
         }
 
         $contribution = $this->aspirantFunding->refresh($contribution, true);

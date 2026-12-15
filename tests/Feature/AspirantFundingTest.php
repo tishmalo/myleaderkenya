@@ -34,8 +34,7 @@ class AspirantFundingTest extends TestCase
             'services.onekitty.base_url' => 'https://onekitty.test',
             'services.onekitty.kitty_id' => 42,
             'services.onekitty.auth_code' => 'ok_test_code',
-            'services.onekitty.secret_key' => null,
-            'services.onekitty.callback_token' => null,
+            'services.onekitty.callback_token' => 'secret-token',
         ]);
     }
 
@@ -81,6 +80,8 @@ class AspirantFundingTest extends TestCase
     {
         Http::fake([
             'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'message' => 'STK sent', 'data' => ['payment_ref' => 'OK-REF-1']]),
+            // An auth code not yet enabled for the transactions API.
+            'onekitty.test/developer/v1/transactions/*' => Http::response(['status' => false, 'message' => 'invalid or inactive API key'], 401),
         ]);
     }
 
@@ -100,7 +101,7 @@ class AspirantFundingTest extends TestCase
 
     private function kittyCallback(AspirantContribution $contribution, array $overrides = [])
     {
-        return $this->postJson(route('onekitty.callback'), array_merge([
+        return $this->postJson(route('onekitty.callback', ['token' => 'secret-token']), array_merge([
             'result_code' => '0',
             'result_desc' => 'The service request is processed successfully.',
             'amount' => (string) (int) $contribution->amount,
@@ -219,9 +220,8 @@ class AspirantFundingTest extends TestCase
         $this->assertSame('The amount received did not match the contribution.', $short->result_desc);
     }
 
-    public function test_with_a_secret_key_the_callback_is_checked_against_onekitty(): void
+    public function test_the_callback_is_checked_against_onekitty_with_the_auth_code(): void
     {
-        config(['services.onekitty.secret_key' => 'sk_live_test']);
         $onekittyHasIt = false;
         $reference = null;
         Http::fake([
@@ -249,18 +249,22 @@ class AspirantFundingTest extends TestCase
         $this->assertSame('VERIFIED1', $contribution->refresh()->transaction_code);
 
         Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), '/developer/v1/transactions/')
-            && $request->hasHeader('Authorization', 'Bearer sk_live_test'));
+            && $request->hasHeader('Authorization', 'Bearer ok_test_code'));
     }
 
     public function test_the_callback_token_is_enforced_when_configured(): void
     {
-        config(['services.onekitty.callback_token' => 'secret-token']);
         $this->fakeContribute();
         $candidate = $this->candidate();
         $this->openFunding($candidate);
         $contribution = $this->contribute($candidate);
 
-        $this->kittyCallback($contribution)->assertForbidden();
+        $this->postJson(route('onekitty.callback'), [
+            'result_code' => '0', 'amount' => '1000', 'third_party_reference' => $contribution->reference, 'kitty_id' => 42,
+        ])->assertForbidden();
+        $this->postJson(route('onekitty.callback', ['token' => 'wrong']), [
+            'result_code' => '0', 'amount' => '1000', 'third_party_reference' => $contribution->reference, 'kitty_id' => 42,
+        ])->assertForbidden();
         $this->assertSame('pending', $contribution->refresh()->status);
 
         $this->postJson(route('onekitty.callback', ['token' => 'secret-token']), [
@@ -389,7 +393,6 @@ class AspirantFundingTest extends TestCase
 
     public function test_the_reconcile_run_settles_payments_whose_callback_never_came(): void
     {
-        config(['services.onekitty.secret_key' => 'sk_live_test']);
         $reference = null;
         Http::fake([
             'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['payment_ref' => 'OK-REF-1']]),
@@ -411,10 +414,9 @@ class AspirantFundingTest extends TestCase
         $this->assertSame('LATE1', $contribution->transaction_code);
     }
 
-    public function test_a_rejected_secret_key_does_not_strand_a_paid_contribution(): void
+    public function test_a_rejected_auth_code_does_not_strand_a_paid_contribution(): void
     {
         Notification::fake();
-        config(['services.onekitty.secret_key' => 'wrong-key', 'services.onekitty.callback_token' => 'secret-token']);
         Http::fake([
             'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['checkout_request_id' => 'ws_CO_TEST_1']]),
             'onekitty.test/developer/v1/transactions/*' => Http::response(['status' => false, 'message' => 'invalid or inactive API key'], 401),
@@ -449,7 +451,6 @@ class AspirantFundingTest extends TestCase
 
     public function test_a_contribution_is_found_by_its_stk_request_id_when_the_reference_is_missing(): void
     {
-        config(['services.onekitty.secret_key' => 'sk_live_test']);
         Http::fake([
             'onekitty.test/kitty/api/contribute/*' => Http::response(['status' => true, 'data' => ['checkout_request_id' => 'ws_CO_TEST_2']]),
             'onekitty.test/developer/v1/transactions/*' => function (HttpRequest $request) {

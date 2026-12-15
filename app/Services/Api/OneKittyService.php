@@ -14,8 +14,8 @@ use Illuminate\Validation\ValidationException;
  *
  * Payments go in through POST /kitty/api/contribute/ (STK push or hosted
  * checkout). OneKitty then POSTs a callback; because that callback is not
- * signed, it is confirmed against the Developer API transaction list when a
- * secret key is configured. OneKitty has no payout API, so withdrawals are
+ * signed, it is confirmed against the kitty's transaction list
+ * (GET /developer/v1/transactions/), authorised with the same auth code. OneKitty has no payout API, so withdrawals are
  * paid out by an admin and recorded here by reference.
  */
 class OneKittyService
@@ -29,7 +29,7 @@ class OneKittyService
 
     public function canVerify(): bool
     {
-        return filled($this->config('kitty_id')) && filled($this->config('secret_key'));
+        return $this->isConfigured();
     }
 
     public function kittyId(): ?int
@@ -199,7 +199,7 @@ class OneKittyService
     {
         try {
             $response = $this->http()
-                ->withToken((string) $this->config('secret_key'))
+                ->withToken((string) $this->config('auth_code'))
                 ->get('/developer/v1/transactions/', [
                     'kitty_id' => (int) $this->config('kitty_id'),
                     'reference' => $search,
@@ -217,9 +217,9 @@ class OneKittyService
             Log::warning('OneKitty transaction lookup rejected', ['reference' => $search, 'http' => $response->status(), 'message' => $message]);
 
             if (in_array($response->status(), [401, 403], true)) {
-                Cache::put(self::PROBLEM_CACHE_KEY, 'OneKitty rejected ONEKITTY_SECRET_KEY ('.($message ?: 'HTTP '.$response->status()).'). '
-                    .'Use the sk_live_ secret key of a OneKitty Developer App with the transactions:read scope, '
-                    .'whose user is an active delegate on the kitty. Until then payments are confirmed only by the OneKitty callback.', now()->addHours(6));
+                Cache::put(self::PROBLEM_CACHE_KEY, 'OneKitty rejected ONEKITTY_AUTH_CODE when checking transactions ('.($message ?: 'HTTP '.$response->status()).'). '
+                    .'Ask OneKitty to enable this auth code for the transactions API (transactions:read) on the kitty. '
+                    .'Until then payments are confirmed only by the OneKitty callback.', now()->addHours(6));
             }
 
             return null;
