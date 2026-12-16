@@ -969,19 +969,7 @@ class CandidateService
             $constituency = ($row['constituency'] ?? '') !== '' ? $row['constituency'] : null;
             $ward = ($row['ward'] ?? '') !== '' ? $row['ward'] : null;
 
-            $pos = $positionName;
-            $needsCounty = str_contains($pos, 'governor')
-                || str_contains($pos, 'senator')
-                || str_contains($pos, 'women representative')
-                || str_contains($pos, 'mp')
-                || str_contains($pos, 'member of parliament')
-                || str_contains($pos, 'mca')
-                || str_contains($pos, 'county assembly');
-            $needsConstituency = str_contains($pos, 'mp')
-                || str_contains($pos, 'member of parliament')
-                || str_contains($pos, 'mca')
-                || str_contains($pos, 'county assembly');
-            $needsWard = str_contains($pos, 'mca') || str_contains($pos, 'county assembly');
+            ['county' => $needsCounty, 'constituency' => $needsConstituency, 'ward' => $needsWard] = self::importLocationNeeds($positionName);
 
             if ($needsCounty && ! $county) {
                 $errors[] = "Row {$rowNumber}: county is required for this position.";
@@ -1035,6 +1023,24 @@ class CandidateService
         }
 
         return compact('imported', 'linked', 'duplicates', 'errors');
+    }
+
+    /**
+     * Which location columns an imported row must fill for a position.
+     *
+     * @return array{county:bool, constituency:bool, ward:bool}
+     */
+    public static function importLocationNeeds(string $positionName): array
+    {
+        $pos = Str::lower(trim($positionName));
+        $ward = str_contains($pos, 'mca') || str_contains($pos, 'county assembly');
+        $constituency = $ward || str_contains($pos, 'mp') || str_contains($pos, 'member of parliament');
+        $county = $constituency
+            || str_contains($pos, 'governor')
+            || str_contains($pos, 'senator')
+            || str_contains($pos, 'women representative');
+
+        return ['county' => $county, 'constituency' => $constituency, 'ward' => $ward];
     }
 
     /**

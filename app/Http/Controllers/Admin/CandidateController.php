@@ -419,7 +419,9 @@ class CandidateController extends Controller
 
     public function importTemplate(): BinaryFileResponse
     {
-        return $this->candidateTransferService->importTemplateResponse();
+        $form = $this->candidateService->getFormData();
+
+        return $this->candidateTransferService->importTemplateResponse($form['positions'], $form['politicalParties']);
     }
 
     public function import(ImportCandidatesRequest $request): RedirectResponse

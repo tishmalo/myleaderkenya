@@ -141,8 +141,19 @@ class CandidateTransferService
         return $run->status === 'pending' && $run->created_at?->lt(now()->subMinute());
     }
 
-    public function importTemplateResponse(): BinaryFileResponse
+    /**
+     * The Excel file admins fill in to import aspirants: the columns the
+     * importer reads with example rows, then a Guide sheet and the exact
+     * position and party names it accepts.
+     *
+     * @param  iterable<\App\Models\Position>  $positions
+     * @param  iterable<\App\Models\PoliticalParty>  $parties
+     */
+    public function importTemplateResponse(iterable $positions = [], iterable $parties = []): BinaryFileResponse
     {
+        $positions = collect($positions);
+        $parties = collect($parties);
+
         $path = tempnam(sys_get_temp_dir(), 'tpl');
         $writer = new XlsxWriter($path, 'Aspirants');
         $writer->setColumns(array_map(fn (string $header) => [
@@ -151,6 +162,45 @@ class CandidateTransferService
             'text' => $header === 'phone',
         ], self::TEMPLATE_COLUMNS));
         $writer->addRow(self::TEMPLATE_SAMPLE_ROW);
+
+        // A second example showing the location an MCA needs, using this site's own position name.
+        $mca = $positions->first(fn ($p) => CandidateService::importLocationNeeds((string) $p->name)['ward']);
+        if ($mca) {
+            $writer->addRow(['John Kamau', '', '0722000111', '', '', $mca->name, 'Nakuru', 'Gilgil', 'Elementaita', 'Example row: delete before importing']);
+        }
+
+        $writer->addInfoSheet('Guide', [18, 14, 70, 22], [
+            ['Column', 'Required?', 'What to enter', 'Example'],
+            ['name', 'Yes', 'Full name as it should appear on the profile. A name already on the site is listed on the Duplicates page.', 'Jane Doe'],
+            ['nick_name', 'No', 'Name supporters know them by.', 'JD'],
+            ['phone', 'No', 'Kenyan number. The column is text, so the leading 0 is kept.', '0712345678'],
+            ['email', 'No', 'Email address for the claim link.', 'jane@example.com'],
+            ['political_party', 'No', 'A party name or abbreviation exactly as on the Parties sheet. Leave blank if none. An unknown party skips the row.', 'UDA'],
+            ['position', 'Yes', 'A position name exactly as on the Positions sheet. An unknown position skips the row.', 'Governor'],
+            ['county', 'Depends', 'Required for Governor, Senator, Women Representative, MP and MCA.', 'Nairobi'],
+            ['constituency', 'Depends', 'Required for MP and MCA.', 'Westlands'],
+            ['ward', 'Depends', 'Required for MCA.', 'Parklands/Highridge'],
+            ['about', 'No', 'A short biography.', ''],
+            ['Photo', 'No', 'Insert a picture over a row of the Aspirants sheet (Excel: Insert > Picture). It becomes that aspirant\'s profile photo.', ''],
+            ['', '', '', ''],
+            ['Before importing', '', 'Keep the header row as it is. Delete the example rows. One aspirant per row. Save as .xlsx (or .csv), up to 20 MB.', ''],
+            ['After importing', '', 'Imported aspirants wait as "Not published" until you publish them. Rows with problems are skipped and listed in the Import / Export Jobs panel.', ''],
+        ]);
+
+        $writer->addInfoSheet('Positions', [34, 12, 14, 10], array_merge(
+            [['position', 'county', 'constituency', 'ward']],
+            $positions->map(function ($p) {
+                $needs = CandidateService::importLocationNeeds((string) $p->name);
+
+                return [$p->name, $needs['county'] ? 'Required' : '', $needs['constituency'] ? 'Required' : '', $needs['ward'] ? 'Required' : ''];
+            })->values()->all()
+        ));
+
+        $writer->addInfoSheet('Parties', [44, 18], array_merge(
+            [['political_party', 'abbreviation']],
+            $parties->map(fn ($p) => [$p->name, (string) ($p->abbreviation ?? '')])->values()->all()
+        ));
+
         $writer->close();
 
         return response()->download($path, 'aspirants_import_template.xlsx', [

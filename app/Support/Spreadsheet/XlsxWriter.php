@@ -42,6 +42,9 @@ class XlsxWriter
 
     private bool $closed = false;
 
+    /** @var array<int, array{name:string, widths:array<int, float>, rows:array<int, array<int, string>>}> */
+    private array $extraSheets = [];
+
     /** Folder where finished thumbnails are kept between exports, if any. */
     private ?string $thumbnailCache = null;
 
@@ -130,6 +133,21 @@ class XlsxWriter
         fwrite($this->sheetStream, '<row r="'.$rowNumber.'"'.$height.'>'.$cells.'</row>');
     }
 
+    /**
+     * A small text-only sheet after the main one, such as instructions or a
+     * list of allowed values. Its first row is styled as a header. Readers
+     * that import only the first sheet ignore it.
+     *
+     * @param  array<int, float>  $widths  column widths
+     * @param  array<int, array<int, string>>  $rows
+     */
+    public function addInfoSheet(string $name, array $widths, array $rows): static
+    {
+        $this->extraSheets[] = ['name' => self::safeSheetName($name), 'widths' => $widths, 'rows' => $rows];
+
+        return $this;
+    }
+
     public function rowCount(): int
     {
         return max(0, $this->rowCount - 1);
@@ -159,10 +177,15 @@ class XlsxWriter
             ['rId1', 'officeDocument', 'xl/workbook.xml'],
         ]));
         $zip->addFromString('xl/workbook.xml', $this->workbook());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $this->relationships([
+        $workbookRelations = [
             ['rId1', 'worksheet', 'worksheets/sheet1.xml'],
             ['rId2', 'styles', 'styles.xml'],
-        ]));
+        ];
+        foreach ($this->extraSheets as $i => $extra) {
+            $workbookRelations[] = ['rId'.($i + 3), 'worksheet', 'worksheets/sheet'.($i + 2).'.xml'];
+            $zip->addFromString('xl/worksheets/sheet'.($i + 2).'.xml', $this->infoSheet($extra));
+        }
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $this->relationships($workbookRelations));
         $zip->addFromString('xl/styles.xml', $this->styles());
 
         $sheetFile = $this->tempFile();
@@ -429,6 +452,34 @@ class XlsxWriter
         fclose($out);
     }
 
+    /**
+     * @param  array{name:string, widths:array<int, float>, rows:array<int, array<int, string>>}  $sheet
+     */
+    private function infoSheet(array $sheet): string
+    {
+        $cols = '';
+        foreach ($sheet['widths'] as $index => $width) {
+            $cols .= '<col min="'.($index + 1).'" max="'.($index + 1).'" width="'.(float) $width.'" customWidth="1"/>';
+        }
+
+        $rows = '';
+        foreach (array_values($sheet['rows']) as $r => $values) {
+            $rowNumber = $r + 1;
+            $cells = '';
+            foreach (array_values($values) as $c => $value) {
+                $cells .= $this->stringCell($c, $rowNumber, (string) $value, $r === 0 ? self::STYLE_HEADER : self::STYLE_CELL);
+            }
+            $rows .= '<row r="'.$rowNumber.'">'.$cells.'</row>';
+        }
+
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<sheetFormatPr defaultRowHeight="15"/>'
+            .($cols !== '' ? '<cols>'.$cols.'</cols>' : '')
+            .'<sheetData>'.$rows.'</sheetData>'
+            .'</worksheet>';
+    }
+
     private function workbook(): string
     {
         $defined = '';
@@ -442,7 +493,13 @@ class XlsxWriter
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
             .' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-            .'<sheets><sheet name="'.self::escape($this->sheetName).'" sheetId="1" r:id="rId1"/></sheets>'
+            .'<sheets><sheet name="'.self::escape($this->sheetName).'" sheetId="1" r:id="rId1"/>'
+            .implode('', array_map(
+                fn (array $extra, int $i) => '<sheet name="'.self::escape($extra['name']).'" sheetId="'.($i + 2).'" r:id="rId'.($i + 3).'"/>',
+                $this->extraSheets,
+                array_keys($this->extraSheets)
+            ))
+            .'</sheets>'
             .$defined
             .'</workbook>';
     }
@@ -479,6 +536,10 @@ class XlsxWriter
             .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
             .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
             .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            .implode('', array_map(
+                fn (int $i) => '<Override PartName="/xl/worksheets/sheet'.($i + 2).'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+                array_keys($this->extraSheets)
+            ))
             .($hasDrawing ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '')
             .'</Types>';
     }

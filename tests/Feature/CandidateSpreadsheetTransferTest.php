@@ -300,6 +300,43 @@ class CandidateSpreadsheetTransferTest extends TestCase
         $this->assertSame('0712345678', $book['rows'][2][2]);
     }
 
+    public function test_the_template_carries_a_guide_and_the_accepted_positions_and_parties(): void
+    {
+        $this->position('Governor');
+        $this->position('MCA');
+        \App\Models\PoliticalParty::create(['name' => 'Template Test Party', 'abbreviation' => 'TTP', 'content' => 'About.', 'status' => 'published']);
+        // The example row's party, as on the live site.
+        \App\Models\PoliticalParty::create(['name' => 'United Democratic Alliance', 'abbreviation' => 'UDA', 'content' => 'About.', 'status' => 'published']);
+
+        $this->actingAs($this->admin())->get(route('candidates.index'))
+            ->assertSee(route('candidates.import.template'), false)
+            ->assertSee('data-template-download', false);
+
+        $response = $this->actingAs($this->admin())->get(route('candidates.import.template'))->assertOk();
+        $file = $response->getFile()->getPathname();
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($file) === true);
+        $workbook = $zip->getFromName('xl/workbook.xml');
+        $this->assertSame(4, substr_count($workbook, '<sheet '));
+        foreach (['Aspirants', 'Guide', 'Positions', 'Parties'] as $sheet) {
+            $this->assertStringContainsString('name="'.$sheet.'"', $workbook);
+        }
+        $positions = $zip->getFromName('xl/worksheets/sheet3.xml');
+        $this->assertStringContainsString('MCA', $positions);
+        $this->assertStringContainsString('Required', $positions);
+        $this->assertStringContainsString('TTP', $zip->getFromName('xl/worksheets/sheet4.xml'));
+        $this->assertStringContainsString('Delete the example rows', $zip->getFromName('xl/worksheets/sheet2.xml'));
+        $zip->close();
+
+        // The example rows import cleanly: the importer reads the first sheet only.
+        $copy = $this->tempPath();
+        copy($file, $copy);
+        $result = app(CandidateService::class)->importCandidatesFromFile($copy);
+        $this->assertSame(2, $result['imported'], implode('; ', $result['errors']));
+        $this->assertSame('Elementaita', Candidate::where('name', 'John Kamau')->value('ward'));
+    }
+
     public function test_the_listing_filters_by_county_constituency_and_ward(): void
     {
         $mca = $this->position('MCA');

@@ -17,6 +17,12 @@
                 <i class="fas fa-file-excel"></i> Import Excel
             </button>
 
+            <a href="{{ route('candidates.import.template') }}" data-template-download
+               title="Excel file with the columns the import reads, a guide, and the accepted positions and parties"
+               class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
+                <i class="fas fa-table"></i> Import Template
+            </a>
+
             <form method="POST" action="{{ route('candidates.export') }}" class="inline"
                   data-export-form data-export-label="Export Excel" data-export-count="{{ $candidates->total() }}">
                 @csrf
