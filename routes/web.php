@@ -267,6 +267,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/aspirant/tokens', [AspirantTokenController::class, 'index'])->name('aspirant.tokens.index');
             Route::get('/aspirant/support', [AspirantSupportController::class, 'index'])->name('aspirant.support.index');
             Route::post('/aspirant/support/activation', [AspirantSupportController::class, 'requestActivation'])->middleware('throttle:6,10')->name('aspirant.support.activation');
+            Route::get('/aspirant/support/agreement', [AspirantSupportController::class, 'agreement'])->name('aspirant.support.agreement');
             Route::post('/aspirant/support/withdrawals', [AspirantSupportController::class, 'storeWithdrawal'])->middleware('throttle:6,10')->name('aspirant.support.withdrawals.store');
             Route::post('/aspirant/support/withdrawals/{withdrawal}/cancel', [AspirantSupportController::class, 'cancelWithdrawal'])->middleware('throttle:10,1')->name('aspirant.support.withdrawals.cancel');
             Route::post('/aspirant/support/withdrawals/{withdrawal}/receipts', [AspirantSupportController::class, 'storeReceipt'])->middleware('throttle:20,10')->name('aspirant.support.withdrawals.receipts');
@@ -453,6 +454,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/funding', [FundingController::class, 'index'])->middleware('permission:funding.view')->name('funding.index');
             Route::post('/admin/funding/accounts', [FundingController::class, 'storeAccount'])->middleware('permission:funding.manage')->name('funding.accounts.store');
             Route::patch('/admin/funding/accounts/{account}', [FundingController::class, 'updateAccount'])->middleware('permission:funding.manage')->name('funding.accounts.update');
+            Route::get('/admin/funding/agreements/{agreement}', [FundingController::class, 'agreement'])->middleware('permission:funding.view')->name('funding.agreements.show');
             Route::get('/admin/funding/contributions', [FundingController::class, 'contributions'])->middleware('permission:funding.view')->name('funding.contributions');
             Route::get('/admin/funding/withdrawals', [FundingController::class, 'withdrawals'])->middleware('permission:funding.view')->name('funding.withdrawals');
             Route::patch('/admin/funding/withdrawals/{withdrawal}', [FundingController::class, 'reviewWithdrawal'])->middleware('permission:funding.withdrawals')->name('funding.withdrawals.review');

@@ -134,6 +134,15 @@
                         <td class="px-5 py-4">
                             <span class="px-3 py-1 rounded-full text-xs {{ $badge }}">{{ ucfirst($account->status) }}</span>
                             <div class="text-xs text-zinc-500 mt-2">{{ $account->status === 'requested' ? 'Asked '.$account->requested_at?->diffForHumans() : ($account->activated_at ? 'Opened '.$account->activated_at->format('d M Y') : '') }}</div>
+                            @if($account->latestAgreement)
+                                <a href="{{ route('funding.agreements.show', $account->latestAgreement) }}" target="_blank" data-agreement-link
+                                   class="mt-2 inline-flex items-center gap-1 text-xs text-emerald-400 hover:underline"
+                                   title="Signed by {{ $account->latestAgreement->signed_name }}, version {{ $account->latestAgreement->version }}">
+                                    <i class="fas fa-file-signature"></i> Undertaking signed {{ $account->latestAgreement->signed_at->format('d M Y') }}
+                                </a>
+                            @else
+                                <div class="mt-2 text-xs text-amber-300" data-agreement-missing><i class="fas fa-triangle-exclamation"></i> No signed undertaking</div>
+                            @endif
                         </td>
                         <td class="px-5 py-4 text-right text-zinc-200">{{ $money($account->raised_total) }}</td>
                         <td class="px-5 py-4 text-right text-zinc-200">{{ $money($account->net_total) }}</td>

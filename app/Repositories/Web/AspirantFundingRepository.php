@@ -20,6 +20,21 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
         return AspirantFundingAccount::query()->where('candidate_id', $candidateId)->first();
     }
 
+    public function latestAgreement(int $candidateId, ?string $version = null): ?\App\Models\AspirantFundingAgreement
+    {
+        return \App\Models\AspirantFundingAgreement::query()
+            ->where('candidate_id', $candidateId)
+            ->when($version, fn ($q) => $q->where('version', $version))
+            ->latest('signed_at')
+            ->latest('id')
+            ->first();
+    }
+
+    public function createAgreement(array $data): \App\Models\AspirantFundingAgreement
+    {
+        return \App\Models\AspirantFundingAgreement::create($data);
+    }
+
     public function saveAccount(int $candidateId, array $data): AspirantFundingAccount
     {
         return AspirantFundingAccount::query()->updateOrCreate(['candidate_id' => $candidateId], $data);
@@ -33,7 +48,7 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
             ->where('status', 'paid');
 
         return AspirantFundingAccount::query()
-            ->with(['candidate:id,name,slug,position_id', 'candidate.position:id,name'])
+            ->with(['candidate:id,name,slug,position_id', 'candidate.position:id,name', 'latestAgreement:id,aspirant_funding_agreements.candidate_id,signed_at,signed_name,version'])
             ->select('aspirant_funding_accounts.*')
             ->selectSub($sums('amount'), 'raised_total')
             ->selectSub($sums('net_amount'), 'net_total')

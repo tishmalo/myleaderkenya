@@ -38,4 +38,16 @@ return [
     ],
 
     'receipt_max_kb' => 5120,
+
+    // The Aspirant Code of Conduct and Campaign Funds Undertaking signed
+    // before contributions are switched on. Raise the version when the text
+    // in resources/views/aspirants/funding/agreement/_terms.blade.php
+    // changes; aspirants then sign the new version on their next request.
+    'agreement' => [
+        'version' => '2026-12',
+        // Kenya's National Flag, Emblems and Names Act (Cap. 99) restricts
+        // using the Coat of Arms without the Cabinet Secretary's written
+        // permission. Set to false to print the agreement without it.
+        'show_coat_of_arms' => (bool) env('FUNDING_AGREEMENT_COAT_OF_ARMS', true),
+    ],
 ];

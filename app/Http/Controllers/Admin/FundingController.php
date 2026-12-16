@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\FundingChargeRequest;
 use App\Http\Requests\Admin\FundingPageSettingsRequest;
 use App\Http\Requests\Admin\WithdrawalReviewRequest;
 use App\Models\AspirantFundingAccount;
+use App\Models\AspirantFundingAgreement;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
 use App\Models\FundingCharge;
@@ -26,6 +27,15 @@ class FundingController extends Controller
             'candidates' => Candidate::query()->where('approval_status', 'approved')
                 ->whereDoesntHave('fundingAccount', fn ($q) => $q->where('status', 'active'))
                 ->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    /** A signed Code of Conduct and Funds Undertaking, ready to print. */
+    public function agreement(AspirantFundingAgreement $agreement): View
+    {
+        return view('aspirants.funding.agreement.show', [
+            'agreement' => $agreement->loadMissing(['candidate.position', 'user']),
+            'backUrl' => route('funding.index'),
         ]);
     }
 

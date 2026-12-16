@@ -86,6 +86,16 @@
 html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
 @media(max-width:1100px){.fund-charts{grid-template-columns:1fr}}
 @media(max-width:900px){.fund-layout{display:block;padding:16px}.fund-main{margin-top:22px}.fund-grid{grid-template-columns:1fr}.fund-item-head{display:block}.fund-table{display:block;overflow-x:auto}}
+.agr-dialog{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:18px;background:var(--lt-bg-151517, #151517);color:var(--lt-fg-f5f5f0, #f5f5f0);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.agr-dialog[open]{display:flex;flex-direction:column}
+.agr-dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(3px)}
+.agr-dialog-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--lt-bd-29292d, #29292d);font:600 18px 'Oswald',sans-serif}
+.agr-dialog-close{background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer}
+.agr-dialog-body{overflow:auto;padding:20px;background:var(--lt-bg-0d0d0f, #0d0d0f)}
+.agr-dialog-foot{display:grid;gap:12px;padding:16px 20px;border-top:1px solid var(--lt-bd-29292d, #29292d)}
+.agr-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--lt-fg-d4d4d8, #d4d4d8)}
+.agr-check input{margin-top:3px;width:18px;height:18px;accent-color:#10b981}
+.agr-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 </style>
 <div class="fund-layout">
     @include('components.aspirant-sidebar')
@@ -113,7 +123,14 @@ html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
                 @if($charges->isNotEmpty())
                     <p class="fund-muted" style="margin-top:8px">Platform charges per contribution: {{ $charges->map(fn ($c) => $c->name.' '.$c->label())->join(', ') }}.</p>
                 @endif
-                <form method="POST" action="{{ route('aspirant.support.activation') }}" class="fund-grid" style="margin-top:16px">
+                @if($signedAgreement)
+                    <p class="fund-muted" style="margin-top:8px" data-signed-agreement>
+                        <i class="fas fa-file-signature" style="color:var(--lt-fg-34d399, #34d399)"></i>
+                        You signed the Code of Conduct and Funds Undertaking on {{ $signedAgreement->signed_at->timezone('Africa/Nairobi')->format('j M Y') }}.
+                        <a href="{{ route('aspirant.support.agreement') }}" target="_blank" style="color:var(--lt-fg-34d399, #34d399)">View or print it</a>
+                    </p>
+                @endif
+                <form method="POST" action="{{ route('aspirant.support.activation') }}" class="fund-grid" style="margin-top:16px" id="fundActivationForm">
                     @csrf
                     <label class="fund-field full">Tell supporters why they should back your campaign
                         <textarea name="pitch" required minlength="30" maxlength="2000" placeholder="What you stand for and what the money will do…">{{ old('pitch', $account?->pitch) }}</textarea>
@@ -122,8 +139,45 @@ html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
                         <input type="number" name="goal_amount" min="1000" value="{{ old('goal_amount', $account?->goal_amount) }}">
                     </label>
                     <div class="fund-field" style="align-content:end">
-                        <button class="fund-btn" type="submit"><i class="fas fa-paper-plane"></i> {{ $status === 'requested' ? 'Update request' : 'Request activation' }}</button>
+                        @if($needsAgreement)
+                            <button class="fund-btn" type="button" data-open-agreement><i class="fas fa-file-signature"></i> Request activation</button>
+                            <span class="fund-meta">You will be asked to sign the Code of Conduct and Funds Undertaking.</span>
+                        @else
+                            <button class="fund-btn" type="submit"><i class="fas fa-paper-plane"></i> {{ $status === 'requested' ? 'Update request' : 'Request activation' }}</button>
+                        @endif
                     </div>
+
+                    @if($needsAgreement)
+                        <dialog class="agr-dialog" id="agreementDialog" aria-labelledby="agreementDialogTitle" @if($errors->hasAny(['signature_name', 'agreement_accepted'])) data-open-on-load @endif>
+                            <div class="agr-dialog-bar">
+                                <strong id="agreementDialogTitle">Sign before sending your request</strong>
+                                <button type="button" class="agr-dialog-close" data-close-agreement aria-label="Close">&times;</button>
+                            </div>
+                            <div class="agr-dialog-body">
+                                @include('aspirants.funding.agreement._document', [
+                                    'body' => $agreementTerms,
+                                    'candidateName' => $candidate->name,
+                                    'positionLabel' => $candidate->position?->name,
+                                    'version' => $agreementVersion,
+                                    'signatureSlot' => '<div class="agr-sign-line empty" data-signature-preview>Your typed name appears here</div>',
+                                ])
+                            </div>
+                            <div class="agr-dialog-foot">
+                                <label class="fund-field">Type your full name to sign
+                                    <input type="text" name="signature_name" maxlength="120" autocomplete="name" required
+                                           value="{{ old('signature_name') }}" placeholder="{{ auth()->user()->name }}" data-signature-input>
+                                </label>
+                                <label class="agr-check">
+                                    <input type="checkbox" name="agreement_accepted" value="1" required @checked(old('agreement_accepted'))>
+                                    <span>I have read this undertaking, I agree to be bound by it, and I accept my typed name as my signature.</span>
+                                </label>
+                                <div class="agr-dialog-actions">
+                                    <button type="button" class="fund-btn ghost" data-close-agreement>Cancel</button>
+                                    <button type="submit" class="fund-btn" data-sign-agreement><i class="fas fa-pen-nib"></i> Sign and send request</button>
+                                </div>
+                            </div>
+                        </dialog>
+                    @endif
                 </form>
             </section>
         @else
@@ -243,7 +297,7 @@ html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
 
             <section class="fund-card">
                 <h2>Your support page</h2>
-                <p class="fund-muted">Share this link with your supporters.</p>
+                <p class="fund-muted">Share this link with your supporters.@if($signedAgreement) <a href="{{ route('aspirant.support.agreement') }}" target="_blank" style="color:var(--lt-fg-34d399, #34d399)" data-signed-agreement><i class="fas fa-file-signature"></i> Your signed undertaking</a>@endif</p>
                 <div class="fund-share">
                     <input type="text" readonly value="{{ route('aspirants.support', $candidate) }}" onclick="this.select()">
                     <a class="fund-btn ghost" href="{{ route('aspirants.support', $candidate) }}" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i> Open</a>
@@ -377,6 +431,37 @@ html[data-theme="light"]{--fund-raised:#059669;--fund-spent:#b07d12}
     </main>
 </div>
 
+<script>
+(function () {
+    var dialog = document.getElementById('agreementDialog');
+    if (!dialog) return;
+    var form = document.getElementById('fundActivationForm');
+    var input = dialog.querySelector('[data-signature-input]');
+    var preview = dialog.querySelector('[data-signature-preview]');
+    var placeholder = preview.textContent;
+
+    var showName = function () {
+        var name = input.value.trim();
+        preview.textContent = name || placeholder;
+        preview.classList.toggle('empty', !name);
+    };
+    var open = function () { dialog.showModal(); dialog.querySelector('.agr-dialog-body').scrollTop = 0; };
+
+    document.querySelector('[data-open-agreement]').addEventListener('click', function () {
+        // Check the request itself first; the undertaking is the last step.
+        var pitch = form.querySelector('[name="pitch"]');
+        var goal = form.querySelector('[name="goal_amount"]');
+        if (!pitch.reportValidity() || !goal.reportValidity()) return;
+        open();
+    });
+    dialog.querySelectorAll('[data-close-agreement]').forEach(function (button) {
+        button.addEventListener('click', function () { dialog.close(); });
+    });
+    input.addEventListener('input', showName);
+    showName();
+    if (dialog.hasAttribute('data-open-on-load')) open();
+})();
+</script>
 <script>
 (function () {
     var preview = document.querySelector('[data-withdraw-preview]');

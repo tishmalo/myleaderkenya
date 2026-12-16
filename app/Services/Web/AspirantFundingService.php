@@ -6,6 +6,7 @@ use App\Contracts\Repositories\Admin\SettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
 use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
+use App\Models\AspirantFundingAgreement;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
 use App\Models\User;
@@ -634,6 +635,10 @@ class AspirantFundingService
             'activity' => $this->activitySeries($candidate->id),
             'minWithdrawal' => (int) config('funding.min_withdrawal', 100),
             'kittyConfigured' => $this->onekitty->isConfigured(),
+            'needsAgreement' => $this->needsAgreement($candidate),
+            'agreementTerms' => $this->agreementTerms($candidate),
+            'agreementVersion' => $this->agreementVersion(),
+            'signedAgreement' => $this->latestAgreement($candidate),
         ];
     }
 
@@ -696,7 +701,13 @@ class AspirantFundingService
         return $series;
     }
 
-    public function requestActivation(Candidate $candidate, User $user, array $data): AspirantFundingAccount
+    /**
+     * Ask for contributions to be switched on, or update what supporters
+     * read. A new request carries the signed undertaking (see needsAgreement).
+     *
+     * @param  array{ip?: string|null, user_agent?: string|null}  $context
+     */
+    public function requestActivation(Candidate $candidate, User $user, array $data, array $context = []): AspirantFundingAccount
     {
         $account = $this->accountFor($candidate);
         $fields = [
@@ -710,11 +721,69 @@ class AspirantFundingService
             return $account;
         }
 
-        return $this->funding->saveAccount($candidate->id, $fields + [
-            'status' => 'requested',
-            'requested_by' => $user->id,
-            'requested_at' => now(),
-        ]);
+        $needsAgreement = $this->needsAgreement($candidate);
+        if ($needsAgreement && blank($data['signature_name'] ?? null)) {
+            throw ValidationException::withMessages(['signature_name' => 'Sign the Code of Conduct and Funds Undertaking to send your request.']);
+        }
+
+        return DB::transaction(function () use ($candidate, $user, $fields, $data, $context, $needsAgreement) {
+            $account = $this->funding->saveAccount($candidate->id, $fields + [
+                'status' => 'requested',
+                'requested_by' => $user->id,
+                'requested_at' => now(),
+            ]);
+
+            if ($needsAgreement) {
+                $body = $this->agreementTerms($candidate);
+                $this->funding->createAgreement([
+                    'candidate_id' => $candidate->id,
+                    'user_id' => $user->id,
+                    'funding_account_id' => $account->id,
+                    'version' => $this->agreementVersion(),
+                    'signed_name' => trim((string) $data['signature_name']),
+                    'signed_at' => now(),
+                    'ip_address' => $context['ip'] ?? null,
+                    'user_agent' => isset($context['user_agent']) ? mb_substr((string) $context['user_agent'], 0, 500) : null,
+                    'content_hash' => hash('sha256', $body),
+                    'body' => $body,
+                ]);
+            }
+
+            return $account;
+        });
+    }
+
+    public function agreementVersion(): string
+    {
+        return (string) config('funding.agreement.version', '1');
+    }
+
+    /**
+     * A new request needs the current version of the undertaking signed.
+     * Aspirants already receiving contributions are not asked again.
+     */
+    public function needsAgreement(Candidate $candidate): bool
+    {
+        $account = $this->accountFor($candidate);
+        if ($account && in_array($account->status, ['active', 'paused'], true)) {
+            return false;
+        }
+
+        return $this->funding->latestAgreement($candidate->id, $this->agreementVersion()) === null;
+    }
+
+    public function latestAgreement(Candidate $candidate): ?AspirantFundingAgreement
+    {
+        return $this->funding->latestAgreement($candidate->id);
+    }
+
+    /** The undertaking's terms for this aspirant, as HTML. */
+    public function agreementTerms(Candidate $candidate): string
+    {
+        return view('aspirants.funding.agreement._terms', [
+            'candidateName' => $candidate->name,
+            'positionLabel' => $candidate->position?->name,
+        ])->render();
     }
 
     public function requestWithdrawal(Candidate $candidate, User $user, array $data): AspirantWithdrawal

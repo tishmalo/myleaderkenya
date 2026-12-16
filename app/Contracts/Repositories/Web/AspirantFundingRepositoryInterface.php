@@ -16,6 +16,11 @@ interface AspirantFundingRepositoryInterface
     // Accounts
     public function accountForCandidate(int $candidateId): ?AspirantFundingAccount;
     public function saveAccount(int $candidateId, array $data): AspirantFundingAccount;
+
+    /** The newest agreement the aspirant signed, optionally of one version. */
+    public function latestAgreement(int $candidateId, ?string $version = null): ?\App\Models\AspirantFundingAgreement;
+
+    public function createAgreement(array $data): \App\Models\AspirantFundingAgreement;
     public function paginateAccounts(array $filters, int $perPage = 25): LengthAwarePaginator;
     public function accountCounts(): array;
 

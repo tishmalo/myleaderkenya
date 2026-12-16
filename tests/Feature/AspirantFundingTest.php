@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AspirantContribution;
 use App\Models\AspirantFundingAccount;
+use App\Models\AspirantFundingAgreement;
 use App\Models\AspirantWithdrawal;
 use App\Models\Candidate;
 use App\Models\FundingCharge;
@@ -333,12 +334,100 @@ class AspirantFundingTest extends TestCase
         $this->actingAs($owner)->post(route('aspirant.support.activation'), [
             'pitch' => 'I am running to fix our roads and markets; help me reach every ward.',
             'goal_amount' => 200000,
+            'signature_name' => 'Amina Wekesa',
+            'agreement_accepted' => '1',
         ])->assertSessionHasNoErrors();
 
         $account = AspirantFundingAccount::query()->where('candidate_id', $candidate->id)->firstOrFail();
         $this->assertSame('requested', $account->status);
 
         $this->actingAs($this->admin())->get(route('funding.index'))->assertOk()->assertSee('Amina Wekesa')->assertSee('Requested');
+    }
+
+    public function test_a_new_request_needs_the_signed_undertaking_and_keeps_the_text_as_signed(): void
+    {
+        $owner = $this->aspirantUser();
+        $candidate = $this->candidate($owner);
+        $pitch = 'I am running to fix our roads and markets; help me reach every ward.';
+
+        // The dashboard offers the undertaking with all three logos before the request goes.
+        $this->actingAs($owner)->get(route('aspirant.support.index'))->assertOk()
+            ->assertSee('type="button" data-open-agreement', false)
+            ->assertSee('Aspirant Code of Conduct and')
+            ->assertSee('Lawful use of contributions')
+            ->assertSee('images/myleader.png', false)
+            ->assertSee('images/agreement/onekitty-logo.svg', false)
+            ->assertSee('images/agreement/kenya-coat-of-arms.png', false);
+
+        // Unsigned, or signed with one word, or without ticking the box: refused.
+        foreach ([[], ['signature_name' => 'Amina', 'agreement_accepted' => '1'], ['signature_name' => 'Amina Wekesa']] as $signature) {
+            $this->actingAs($owner)->post(route('aspirant.support.activation'), ['pitch' => $pitch] + $signature)
+                ->assertSessionHasErrors();
+        }
+        $this->assertSame(0, AspirantFundingAccount::count());
+        $this->assertSame(0, AspirantFundingAgreement::count());
+
+        $this->actingAs($owner)
+            ->withServerVariables(['REMOTE_ADDR' => '102.68.1.20', 'HTTP_USER_AGENT' => 'TestBrowser/1.0'])
+            ->post(route('aspirant.support.activation'), ['pitch' => $pitch, 'signature_name' => ' Amina Wekesa ', 'agreement_accepted' => '1'])
+            ->assertSessionHasNoErrors();
+
+        $agreement = AspirantFundingAgreement::sole();
+        $account = AspirantFundingAccount::sole();
+        $this->assertSame('requested', $account->status);
+        $this->assertSame($account->id, $agreement->funding_account_id);
+        $this->assertSame($owner->id, $agreement->user_id);
+        $this->assertSame('Amina Wekesa', $agreement->signed_name);
+        $this->assertSame(config('funding.agreement.version'), $agreement->version);
+        $this->assertSame('102.68.1.20', $agreement->ip_address);
+        $this->assertSame('TestBrowser/1.0', $agreement->user_agent);
+        $this->assertStringContainsString('Amina Wekesa', $agreement->body);
+        $this->assertTrue($agreement->isIntact());
+
+        // Signed once: updating the request does not ask again.
+        $this->actingAs($owner)->post(route('aspirant.support.activation'), ['pitch' => $pitch.' Updated.'])->assertSessionHasNoErrors();
+        $this->assertSame(1, AspirantFundingAgreement::count());
+
+        // The aspirant and the admin can open the signed copy to print.
+        $this->actingAs($owner)->get(route('aspirant.support.index'))->assertSee(route('aspirant.support.agreement'), false)->assertDontSee('type="button" data-open-agreement', false);
+        $this->actingAs($owner)->get(route('aspirant.support.agreement'))->assertOk()
+            ->assertSee('Signed electronically')
+            ->assertSee($agreement->content_hash)
+            ->assertSee('102.68.1.20');
+        $this->actingAs($this->admin())->get(route('funding.index'))->assertOk()
+            ->assertSee(route('funding.agreements.show', $agreement), false);
+        $this->actingAs($this->admin())->get(route('funding.agreements.show', $agreement))->assertOk()->assertSee('Amina Wekesa');
+
+        // Someone without funding access cannot open it.
+        $this->actingAs(User::factory()->create())->get(route('funding.agreements.show', $agreement))->assertRedirect();
+
+        // A new version of the text is signed on the next new request.
+        config(['funding.agreement.version' => '2027-01']);
+        $this->assertTrue(app(\App\Services\Web\AspirantFundingService::class)->needsAgreement($candidate));
+    }
+
+    public function test_the_coat_of_arms_can_be_left_off_the_undertaking(): void
+    {
+        config(['funding.agreement.show_coat_of_arms' => false]);
+        $owner = $this->aspirantUser();
+        $this->candidate($owner);
+
+        $this->actingAs($owner)->get(route('aspirant.support.index'))->assertOk()
+            ->assertSee('images/agreement/onekitty-logo.svg', false)
+            ->assertDontSee('kenya-coat-of-arms.png', false);
+    }
+
+    public function test_aspirants_already_receiving_contributions_are_not_asked_to_sign(): void
+    {
+        $owner = $this->aspirantUser();
+        $candidate = $this->candidate($owner);
+        $this->openFunding($candidate);
+
+        $this->actingAs($owner)->post(route('aspirant.support.activation'), [
+            'pitch' => 'Updated story for my supporters about roads and markets.',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame(0, AspirantFundingAgreement::count());
+        $this->actingAs($this->admin())->get(route('funding.index'))->assertSee('No signed undertaking');
     }
 
     public function test_charges_are_managed_by_the_admin_and_only_with_permission(): void

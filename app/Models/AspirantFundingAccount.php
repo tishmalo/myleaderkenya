@@ -24,6 +24,12 @@ class AspirantFundingAccount extends Model implements AuditableContract
         'activated_at' => 'datetime',
     ];
 
+    /** The newest agreement the aspirant signed, for any version. */
+    public function latestAgreement(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(AspirantFundingAgreement::class, 'candidate_id', 'candidate_id')->latestOfMany('signed_at');
+    }
+
     public function candidate(): BelongsTo
     {
         return $this->belongsTo(Candidate::class);

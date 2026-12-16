@@ -36,11 +36,26 @@ class AspirantSupportController extends Controller
     public function requestActivation(FundingActivationRequest $request): RedirectResponse
     {
         $candidate = $this->workspaces->candidateForUser($request->user()) ?? abort(404);
-        $account = $this->funding->requestActivation($candidate, $request->user(), $request->validated());
+        $account = $this->funding->requestActivation($candidate, $request->user(), $request->validated(), [
+            'ip' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return back()->with('success', $account->status === 'requested'
-            ? 'Your request was sent. An admin will review it and switch on contributions.'
+            ? 'Your request and signed undertaking were sent. An admin will review them and switch on contributions.'
             : 'Your support page details were updated.');
+    }
+
+    /** The aspirant's own signed undertaking, ready to print or save as PDF. */
+    public function agreement(Request $request): View
+    {
+        $candidate = $this->workspaces->candidateForUser($request->user()) ?? abort(404);
+        $agreement = $this->funding->latestAgreement($candidate) ?? abort(404);
+
+        return view('aspirants.funding.agreement.show', [
+            'agreement' => $agreement->loadMissing(['candidate.position', 'user']),
+            'backUrl' => route('aspirant.support.index'),
+        ]);
     }
 
     public function storeWithdrawal(StoreWithdrawalRequest $request): RedirectResponse
