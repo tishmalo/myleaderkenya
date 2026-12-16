@@ -24,8 +24,8 @@ class CandidateTransferService
     ];
 
     private const TEMPLATE_SAMPLE_ROW = [
-        null, 'Jane Doe', 'JD', '0712345678', 'jane@example.com', 'UDA',
-        'Governor', 'Nairobi', '', '', 'About text', '',
+        null, 'Jane Doe', 'JD', '0712345678', 'jane@example.com', '',
+        '', 'Nairobi', '', '', 'About text', '',
     ];
 
     /** The example portrait placed in the template's Photo column. */
@@ -180,7 +180,7 @@ class CandidateTransferService
             $first[8] = $needs['constituency'] ? 'Westlands' : '';
             $first[9] = $needs['ward'] ? 'Parklands/Highridge' : '';
         }
-        $first[5] = $party ? ($party->abbreviation ?: $party->name) : '';
+        $first[5] = $party ? $party->name : '';
         $writer->addRow($first, is_file($photo) ? [0 => $photo] : []);
 
         // A second example showing the location an MCA needs.
@@ -189,17 +189,27 @@ class CandidateTransferService
             $writer->addRow([null, 'John Kamau', '', '0722000111', '', '', $mca->name, 'Nakuru', 'Gilgil', 'Elementaita', 'Example row: delete before importing', '']);
         }
 
+        // The position and party cells are dropdowns limited to what is on this site.
+        $writer->addListValidation(6, 'Positions', $positions->count(), 'Unknown position',
+            'Pick a position from the list. Only positions set up on the site can be imported.');
+        $writer->addListValidation(5, 'Parties', $parties->count(), 'Unknown party',
+            'Pick a party from the list, or leave the cell blank.');
+
         $writer->addInfoSheet('Guide', [18, 14, 80, 30], [
             ['Column', 'Required?', 'What to enter', 'Example'],
             ['name', 'Yes', 'Full name as it should appear on the profile. A name already on the site is listed on the Duplicates page.', 'Jane Doe'],
             ['nick_name', 'No', 'Name supporters know them by.', 'JD'],
             ['phone', 'No', 'Kenyan number. The column is text, so the leading 0 is kept.', '0712345678'],
             ['email', 'No', 'Email address for the claim link.', 'jane@example.com'],
-            ['political_party', 'No', 'A party name or abbreviation exactly as on the Parties sheet. Leave blank if none. An unknown party skips the row.', 'UDA'],
-            ['position', 'Yes', 'A position name exactly as on the Positions sheet. An unknown position skips the row.', 'Governor'],
-            ['county', 'Depends', 'Required for Governor, Senator, Women Representative, MP and MCA.', 'Nairobi'],
-            ['constituency', 'Depends', 'Required for MP and MCA.', 'Westlands'],
-            ['ward', 'Depends', 'Required for MCA.', 'Parklands/Highridge'],
+            ['political_party', 'No', $parties->isEmpty()
+                ? 'No parties are set up on the site yet. Leave blank, or add parties under Political Parties and download the template again.'
+                : 'Pick from the dropdown in the cell. It lists only the parties on the site (also on the Parties sheet). Leave blank if none.', (string) ($party?->name ?? '')],
+            ['position', 'Yes', $positions->isEmpty()
+                ? 'No positions are set up on the site yet. Add them under Positions and download the template again.'
+                : 'Pick from the dropdown in the cell. It lists only the positions on the site (also on the Positions sheet, with the location each one needs).', (string) ($county?->name ?? '')],
+            ['county', 'Depends', 'Required where the Positions sheet says Required in the county column.', 'Nairobi'],
+            ['constituency', 'Depends', 'Required where the Positions sheet says Required in the constituency column.', 'Westlands'],
+            ['ward', 'Depends', 'Required where the Positions sheet says Required in the ward column.', 'Parklands/Highridge'],
             ['about', 'No', 'A short biography.', ''],
             ['photo', 'No', 'The aspirant\'s profile photo. Click the photo cell of the row, then Insert > Picture > Place in Cell (or Place over Cells and drag it onto the row). JPG, PNG, GIF or WebP, up to 5 MB. Replace the example picture with the real one.', '(picture)'],
             ['photo_url', 'No', 'Instead of a picture: a web link to the photo (https://...). Used only when the row has no picture. A link that does not open as an image is skipped and the aspirant is imported without a photo.', 'https://example.com/photo.jpg'],

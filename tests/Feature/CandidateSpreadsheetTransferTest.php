@@ -300,6 +300,13 @@ class CandidateSpreadsheetTransferTest extends TestCase
         $this->assertSame('0712345678', $book['rows'][2][3]);
         // The example row carries an example photo in its photo cell.
         $this->assertSame(0, $book['images'][2][0]['column']);
+        // Nothing on the site yet: no made-up position or party, and no empty dropdowns.
+        $this->assertSame('', $book['rows'][2][5] ?? '');
+        $this->assertSame('', $book['rows'][2][6] ?? '');
+        $zip = new \ZipArchive;
+        $zip->open($response->getFile()->getPathname());
+        $this->assertStringNotContainsString('dataValidation', $zip->getFromName('xl/worksheets/sheet1.xml'));
+        $zip->close();
     }
 
     public function test_the_template_carries_a_guide_and_the_accepted_positions_and_parties(): void
@@ -329,7 +336,15 @@ class CandidateSpreadsheetTransferTest extends TestCase
         $this->assertStringContainsString('Required', $positions);
         $this->assertStringContainsString('TTP', $zip->getFromName('xl/worksheets/sheet4.xml'));
         $this->assertStringContainsString('Delete the example rows', $zip->getFromName('xl/worksheets/sheet2.xml'));
+        // Position and party cells are dropdowns of exactly the site's positions and parties.
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $this->assertStringContainsString('<dataValidations count="2">', $sheet);
+        $this->assertStringContainsString('sqref="G2:G2000"><formula1>\'Positions\'!$A$2:$A$3</formula1>', $sheet);
+        $this->assertStringContainsString('sqref="F2:F2000"><formula1>\'Parties\'!$A$2:$A$3</formula1>', $sheet);
+        $this->assertLessThan(strpos($sheet, '<drawing'), strpos($sheet, '<dataValidations'));
         $zip->close();
+        $book = $this->readWorkbook($file);
+        $this->assertContains($book['rows'][2][5], ['Template Test Party', 'United Democratic Alliance'], 'the example party is a name from the dropdown');
 
         // The example rows import cleanly: the importer reads the first sheet only.
         $copy = $this->tempPath();

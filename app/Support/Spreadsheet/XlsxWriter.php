@@ -45,6 +45,9 @@ class XlsxWriter
     /** @var array<int, array{name:string, widths:array<int, float>, rows:array<int, array<int, string>>}> */
     private array $extraSheets = [];
 
+    /** @var array<int, array{column:int, source:string, count:int, title:string, error:string, lastRow:int}> */
+    private array $listValidations = [];
+
     /** Folder where finished thumbnails are kept between exports, if any. */
     private ?string $thumbnailCache = null;
 
@@ -144,6 +147,27 @@ class XlsxWriter
     public function addInfoSheet(string $name, array $widths, array $rows): static
     {
         $this->extraSheets[] = ['name' => self::safeSheetName($name), 'widths' => $widths, 'rows' => $rows];
+
+        return $this;
+    }
+
+    /**
+     * Turn a main-sheet column into a dropdown whose choices are column A
+     * (from row 2) of another sheet added with addInfoSheet(). Excel refuses
+     * any value typed in that is not on the list.
+     */
+    public function addListValidation(int $columnIndex, string $sourceSheet, int $count, string $errorTitle, string $error, int $lastRow = 2000): static
+    {
+        if ($count > 0) {
+            $this->listValidations[] = [
+                'column' => $columnIndex,
+                'source' => self::safeSheetName($sourceSheet),
+                'count' => $count,
+                'title' => $errorTitle,
+                'error' => $error,
+                'lastRow' => max(2, $lastRow),
+            ];
+        }
 
         return $this;
     }
@@ -444,6 +468,19 @@ class XlsxWriter
         fwrite($out, '</sheetData>');
         if ($this->columns !== []) {
             fwrite($out, '<autoFilter ref="A1:'.$lastColumn.$lastRow.'"/>');
+        }
+        if ($this->listValidations !== []) {
+            fwrite($out, '<dataValidations count="'.count($this->listValidations).'">');
+            foreach ($this->listValidations as $v) {
+                $letter = self::columnLetter($v['column']);
+                $sheet = "'".str_replace("'", "''", $v['source'])."'";
+                fwrite($out, '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorStyle="stop"'
+                    .' errorTitle="'.self::escape(mb_substr($v['title'], 0, 32)).'" error="'.self::escape(mb_substr($v['error'], 0, 255)).'"'
+                    .' sqref="'.$letter.'2:'.$letter.$v['lastRow'].'">'
+                    .'<formula1>'.htmlspecialchars($sheet.'!$A$2:$A$'.($v['count'] + 1), ENT_NOQUOTES | ENT_XML1, 'UTF-8').'</formula1>'
+                    .'</dataValidation>');
+            }
+            fwrite($out, '</dataValidations>');
         }
         if ($hasDrawing) {
             fwrite($out, '<drawing r:id="rId1"/>');
