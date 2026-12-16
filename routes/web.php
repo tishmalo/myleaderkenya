@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\PublicPulseJobController;
 use App\Http\Controllers\Admin\PublicPulseSourceAccountController;
 use App\Http\Controllers\Admin\RecaptchaSettingController;
 use App\Http\Controllers\Admin\SeoPageController;
+use App\Http\Controllers\Admin\SystemSocialController;
 use App\Http\Controllers\Admin\SitemapController as AdminSitemapController;
 use App\Http\Controllers\Admin\SmsBalanceRequestController;
 use App\Http\Controllers\Admin\SmtpController;
@@ -563,6 +564,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/frontend-pages/{page}/edit', [AdminFrontendPageController::class, 'edit'])->middleware('permission:frontend-pages.update')->name('frontend-pages.edit');
             Route::put('/admin/frontend-pages/{page}', [AdminFrontendPageController::class, 'update'])->middleware('permission:frontend-pages.update')->name('frontend-pages.update');
 
+            Route::get('/admin/system-socials', [SystemSocialController::class, 'index'])->middleware('permission:frontend-pages.view')->name('system-socials.index');
+            Route::put('/admin/system-socials', [SystemSocialController::class, 'update'])->middleware('permission:frontend-pages.update')->name('system-socials.update');
+            Route::post('/admin/system-socials', [SystemSocialController::class, 'store'])->middleware('permission:frontend-pages.update')->name('system-socials.store');
+            Route::delete('/admin/system-socials/{systemSocial}', [SystemSocialController::class, 'destroy'])->middleware('permission:frontend-pages.update')->name('system-socials.destroy');
             Route::get('/admin/seo-pages', [SeoPageController::class, 'index'])->middleware('permission:frontend-pages.view')->name('seo-pages.index');
             Route::get('/admin/seo-pages/{seoPage}/edit', [SeoPageController::class, 'edit'])->middleware('permission:frontend-pages.view')->name('seo-pages.edit');
             Route::put('/admin/seo-pages/{seoPage}', [SeoPageController::class, 'update'])->middleware('permission:frontend-pages.update')->name('seo-pages.update');

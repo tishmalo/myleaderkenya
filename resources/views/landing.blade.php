@@ -578,6 +578,7 @@
             </button>
         </div>
         @endguest
+        @include('components.site-socials')
     </div>
 
     <!-- FOOTER -->

@@ -17,8 +17,10 @@ use App\Contracts\Repositories\Admin\CandidateTokenPackageRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTransferRunRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateDuplicateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateDuplicateScanRepositoryInterface;
+use App\Contracts\Repositories\Admin\SystemSocialRepositoryInterface;
 use App\Repositories\Admin\CandidateDuplicateRepository;
 use App\Repositories\Admin\CandidateDuplicateScanRepository;
+use App\Repositories\Admin\SystemSocialRepository;
 use App\Contracts\Repositories\Admin\CandidateTokenPurchaseRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTokenRateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTokenTransactionRepositoryInterface;
@@ -205,6 +207,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CandidateTransferRunRepositoryInterface::class, CandidateTransferRunRepository::class);
         $this->app->bind(CandidateDuplicateRepositoryInterface::class, CandidateDuplicateRepository::class);
         $this->app->bind(CandidateDuplicateScanRepositoryInterface::class, CandidateDuplicateScanRepository::class);
+        $this->app->bind(SystemSocialRepositoryInterface::class, SystemSocialRepository::class);
         $this->app->bind(CandidateSmsBalanceRequestRepositoryInterface::class, CandidateSmsBalanceRequestRepository::class);
         $this->app->bind(CandidateTokenPackageRepositoryInterface::class, CandidateTokenPackageRepository::class);
         $this->app->bind(CandidateTokenPurchaseRepositoryInterface::class, CandidateTokenPurchaseRepository::class);
