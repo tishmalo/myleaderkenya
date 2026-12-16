@@ -16,9 +16,10 @@ return [
         'whatsapp_channel' => ['label' => 'WhatsApp Channel', 'icon' => 'fab fa-whatsapp'],
         'telegram' => ['label' => 'Telegram', 'icon' => 'fab fa-telegram'],
         'threads' => ['label' => 'Threads', 'icon' => 'fab fa-threads'],
+        'palscity' => ['label' => 'Palscity', 'icon' => 'fas fa-globe'],
         'custom' => ['label' => 'Other page', 'icon' => 'fas fa-link'],
     ],
 
     // Platforms listed, ready for a link, on a fresh install.
-    'defaults' => ['facebook', 'x', 'linkedin', 'instagram', 'tiktok', 'youtube', 'whatsapp_channel'],
+    'defaults' => ['facebook', 'x', 'linkedin', 'instagram', 'tiktok', 'youtube', 'whatsapp_channel', 'palscity'],
 ];

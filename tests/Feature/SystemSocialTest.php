@@ -24,11 +24,30 @@ class SystemSocialTest extends TestCase
     public function test_the_usual_platforms_are_ready_but_nothing_shows_until_a_link_is_added(): void
     {
         $this->assertSame(
-            ['facebook', 'x', 'linkedin', 'instagram', 'tiktok', 'youtube', 'whatsapp_channel'],
+            ['facebook', 'x', 'linkedin', 'instagram', 'tiktok', 'youtube', 'whatsapp_channel', 'palscity'],
             SystemSocial::query()->ordered()->pluck('platform')->all()
         );
 
         $this->get(route('landing'))->assertOk()->assertDontSee('id="site-socials"', false);
+    }
+
+    public function test_palscity_is_ready_with_its_site_and_shows_once_switched_on(): void
+    {
+        $palscity = SystemSocial::where('platform', 'palscity')->firstOrFail();
+        $this->assertSame('Palscity', $palscity->label);
+        $this->assertSame('https://palscity.com', $palscity->url);
+        $this->assertFalse($palscity->is_active);
+        $this->assertSame(1, SystemSocial::where('platform', 'palscity')->count(), 'added once, not twice');
+
+        $this->actingAs($this->admin())->put(route('system-socials.update'), ['socials' => [
+            $palscity->id => ['label' => 'Palscity', 'url' => 'https://palscity.com', 'is_active' => '1', 'sort_order' => 8],
+        ]])->assertRedirect();
+
+        auth()->logout();
+        $this->get(route('landing'))->assertOk()
+            ->assertSee('data-site-social="palscity"', false)
+            ->assertSee('href="https://palscity.com"', false)
+            ->assertSee('fas fa-globe', false);
     }
 
     public function test_an_admin_sets_links_and_the_home_page_shows_the_switched_on_ones_in_order(): void
