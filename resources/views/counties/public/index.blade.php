@@ -52,9 +52,9 @@
     /* The name and count sit on the photo, so the shade stays dark and the text white in both themes. */
     .county-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.82) 100%); }
     .county-card-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 40px; font-size: 64px; font-weight: 800; color: rgba(255,255,255,.22); background: linear-gradient(135deg, #5c1010, #123d1f); }
-    /* A solid dark panel behind the name, so it reads on any photo, light or dark, in both themes. */
-    .county-card-caption { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 11px; border-radius: 12px; background: rgba(10,10,10,.82); border: 1px solid rgba(255,255,255,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-    .county-card-label { display: block; font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; color: #fff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* A small dark panel that hugs the name and count, so they read on any photo in both themes. */
+    .county-card-caption { position: absolute; left: 14px; bottom: 14px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: max-content; max-width: calc(100% - 28px); padding: 7px 12px 8px; border-radius: 10px; background: rgba(10,10,10,.82); border: 1px solid rgba(255,255,255,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .county-card-label { display: block; font-family: 'Oswald', sans-serif; font-size: 21px; font-weight: 700; line-height: 1.15; color: #fff !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .county-card-meta { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7 !important; }
     .county-card:hover { border-color: rgba(0,168,107,.4); }
     .county-directory-empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--lt-fg-a1a1aa, #a1a1aa); }
