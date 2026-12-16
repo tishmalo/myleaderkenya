@@ -336,6 +336,12 @@ Route::middleware('auth')->group(function () {
             Route::get('candidate-duplicates', [CandidateDuplicateController::class, 'index'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidate-duplicates.index');
+            Route::post('candidate-duplicates/scan', [CandidateDuplicateController::class, 'scan'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.scan');
+            Route::post('candidate-duplicates/scan-groups/{group}/dismiss', [CandidateDuplicateController::class, 'dismissScanGroup'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.scan.dismiss');
             Route::post('candidate-duplicates/merge', [CandidateDuplicateController::class, 'merge'])
                 ->middleware('permission:aspirants.delete')
                 ->name('candidate-duplicates.merge');

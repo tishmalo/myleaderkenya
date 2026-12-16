@@ -19,6 +19,8 @@ class CandidateDuplicateFilterRequest extends FormRequest
             'county' => ['nullable', 'string', 'max:120'],
             'source' => ['nullable', 'in:imported'],
             'show_reviewed' => ['nullable', 'boolean'],
+            'view' => ['nullable', 'in:scan'],
+            'reason' => ['nullable', 'in:'.implode(',', array_keys(\App\Models\CandidateDuplicateScanGroup::REASONS))],
         ];
     }
 

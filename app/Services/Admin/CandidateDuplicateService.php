@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Contracts\Repositories\Admin\CandidateDuplicateRepositoryInterface;
+use App\Contracts\Repositories\Admin\CandidateDuplicateScanRepositoryInterface;
 use App\Models\Candidate;
 use App\Models\CandidateMerge;
 use App\Models\User;
@@ -36,6 +37,7 @@ class CandidateDuplicateService
     public function __construct(
         private CandidateDuplicateRepositoryInterface $duplicates,
         private CandidateService $candidates,
+        private CandidateDuplicateScanRepositoryInterface $scans,
     ) {}
 
     public function groups(array $filters): LengthAwarePaginator
@@ -90,8 +92,10 @@ class CandidateDuplicateService
             throw ValidationException::withMessages(['merge_ids' => 'Choose at least one other aspirant to merge into the one you keep.']);
         }
 
-        if ($others->contains(fn (Candidate $other) => $other->name_key !== $keep->name_key)) {
-            throw ValidationException::withMessages(['merge_ids' => 'Only aspirants with the same name can be merged.']);
+        // Same name, or grouped together by the latest database scan (other spelling, same phone...).
+        if ($others->contains(fn (Candidate $other) => $other->name_key !== $keep->name_key)
+            && ! $this->scans->foundTogether((int) $keep->id, $others->pluck('id')->all())) {
+            throw ValidationException::withMessages(['merge_ids' => 'Only aspirants with the same name, or found together by a database scan, can be merged.']);
         }
 
         $owners = $others->pluck('user_id')->push($keep->user_id)->filter()->unique();
