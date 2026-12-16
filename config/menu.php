@@ -13,18 +13,19 @@ return [
                 ['label' => 'Counties', 'route' => 'counties.public', 'active' => ['counties.public', 'county.show']],
                 ['label' => 'Live stats', 'route' => 'live-stats.public', 'active' => ['live-stats.public']],
                 ['label' => 'Download App', 'route' => 'download-app.public', 'active' => ['download-app.public']],
+                ['label' => 'Coordinators Guide', 'route' => 'coordinators-guide.public', 'active' => ['coordinators-guide.public']],
             ],
         ],
         [
             'label' => 'Aspirants',
             'route' => 'aspirants.public',
-            'active' => ['aspirants.public', 'aspirants.show'],
+            'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
             'dynamic' => 'positions',
             'prepend_children' => [
                 [
                     'label' => 'All Aspirants',
                     'route' => 'aspirants.public',
-                    'active' => ['aspirants.public', 'aspirants.show'],
+                    'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                 ],
             ],
         ],
@@ -32,6 +33,11 @@ return [
             'label' => 'News',
             'route' => 'news.public',
             'active' => ['news.public', 'news.public.show'],
+        ],
+        [
+            'label' => 'Videos',
+            'route' => 'videos.public',
+            'active' => ['videos.public', 'videos.public.*'],
         ],
         [
             'label' => 'Events',

@@ -82,20 +82,6 @@ class SettingService
                 'cta_url' => '/aspirants',
             ],
         ],
-        'campaign-tools' => [
-            'label' => 'Campaign Tools SEO',
-            'route' => 'campaign-tools.public',
-            'defaults' => [
-                'title' => 'Campaign Tools',
-                'hero_title' => 'Campaign Tools for Kenya Elections',
-                'excerpt' => 'Explore campaign tools for call centers, bulk SMS, bulk WhatsApp, websites, voter databases, opinion polls, and aspirant profile management.',
-                'content' => 'Use this page to manage SEO content for the public campaign tools directory.',
-                'meta_title' => 'Campaign Tools for Kenya Election Aspirants - My Leader Kenya',
-                'meta_description' => 'Explore campaign tools for Kenya election aspirants, including call centers, bulk SMS, bulk WhatsApp, websites, voter databases, opinion polls, and profile management.',
-                'cta_label' => 'View Tools',
-                'cta_url' => '/campaign-tools',
-            ],
-        ],
     ];
 
     public const NOTIFICATION_EMAILS = [
@@ -143,6 +129,80 @@ class SettingService
                 'enabled' => true,
                 'subject' => 'Claim your My Leader Kenya aspirant account',
                 'body' => '<p>Hello {candidate_name},</p><p>An admin has created an aspirant profile for you on My Leader Kenya.</p><p>Use the secure link below to set your password and claim your account.</p><p><a href="{claim_url}">Claim Aspirant Account</a></p><p>This link expires on {expires_at}.</p><p>If you did not expect this email, you can ignore it safely.</p>',
+            ],
+        ],
+        'aspirant-contribution-received' => [
+            'label' => 'Aspirant: Contribution Received',
+            'description' => 'Sent to an aspirant when a supporter\'s contribution is confirmed.',
+            'placeholders' => ['{candidate_name}', '{contributor_name}', '{amount}', '{net_amount}', '{message}', '{dashboard_url}'],
+            'samples' => [
+                '{candidate_name}' => 'Jane Aspirant',
+                '{contributor_name}' => 'John Supporter',
+                '{amount}' => 'KES 1,000.00',
+                '{net_amount}' => 'KES 880.00',
+                '{message}' => 'Keep going!',
+                '{dashboard_url}' => 'https://myleader.co.ke/aspirant/support',
+            ],
+            'defaults' => [
+                'enabled' => true,
+                'subject' => 'You received a contribution of {amount}',
+                'body' => '<p>Hello {candidate_name},</p><p><strong>{contributor_name}</strong> has contributed <strong>{amount}</strong> to your campaign. After platform charges, <strong>{net_amount}</strong> has been added to your available balance.</p><p>{message}</p><p><a href="{dashboard_url}">Open your support dashboard</a></p><p>Remember: every withdrawal must state how the money will be used, and your contributors can follow it.</p>',
+            ],
+        ],
+        'contribution-receipt' => [
+            'label' => 'Contributor: Receipt',
+            'description' => 'Sent to a contributor when their contribution is confirmed, with their tracking link.',
+            'placeholders' => ['{contributor_name}', '{candidate_name}', '{amount}', '{fees}', '{net_amount}', '{reference}', '{tracking_url}'],
+            'samples' => [
+                '{contributor_name}' => 'John Supporter',
+                '{candidate_name}' => 'Jane Aspirant',
+                '{amount}' => 'KES 1,000.00',
+                '{fees}' => 'KES 120.00',
+                '{net_amount}' => 'KES 880.00',
+                '{reference}' => 'MLK-SAMPLE123',
+                '{tracking_url}' => 'https://myleader.co.ke/support/contributions/sample-token',
+            ],
+            'defaults' => [
+                'enabled' => true,
+                'subject' => 'Thank you for supporting {candidate_name}',
+                'body' => '<p>Hi {contributor_name},</p><p>Your contribution of <strong>{amount}</strong> to {candidate_name} has been received (reference {reference}).</p><p>Platform charges: {fees}. Amount credited to the aspirant: <strong>{net_amount}</strong>.</p><p>You can follow how your contribution is used at any time:</p><p><a href="{tracking_url}">Track my contribution</a></p>',
+            ],
+        ],
+        'aspirant-withdrawal-update' => [
+            'label' => 'Aspirant: Withdrawal Update',
+            'description' => 'Sent to an aspirant when a withdrawal is approved, rejected or paid.',
+            'placeholders' => ['{candidate_name}', '{amount}', '{status}', '{usage}', '{admin_note}', '{payout_reference}', '{dashboard_url}'],
+            'samples' => [
+                '{candidate_name}' => 'Jane Aspirant',
+                '{amount}' => 'KES 5,000.00',
+                '{status}' => 'paid',
+                '{usage}' => 'Campaign materials & branding',
+                '{admin_note}' => 'Paid to M-Pesa.',
+                '{payout_reference}' => 'RJK32HGEF1',
+                '{dashboard_url}' => 'https://myleader.co.ke/aspirant/support',
+            ],
+            'defaults' => [
+                'enabled' => true,
+                'subject' => 'Your withdrawal of {amount} is {status}',
+                'body' => '<p>Hello {candidate_name},</p><p>Your withdrawal of <strong>{amount}</strong> for <em>{usage}</em> is now <strong>{status}</strong>.</p><p>{admin_note}</p><p>Payout reference: {payout_reference}</p><p><a href="{dashboard_url}">Open your support dashboard</a> to add receipts showing how the money was spent.</p>',
+            ],
+        ],
+        'contribution-usage-update' => [
+            'label' => 'Contributor: Usage Update',
+            'description' => 'Sent to contributors when money from their contribution is paid out, with what it was used for.',
+            'placeholders' => ['{contributor_name}', '{candidate_name}', '{amount_used}', '{usage}', '{usage_description}', '{tracking_url}'],
+            'samples' => [
+                '{contributor_name}' => 'John Supporter',
+                '{candidate_name}' => 'Jane Aspirant',
+                '{amount_used}' => 'KES 880.00',
+                '{usage}' => 'Campaign materials & branding',
+                '{usage_description}' => 'Printing 2,000 posters for the ward tour.',
+                '{tracking_url}' => 'https://myleader.co.ke/support/contributions/sample-token',
+            ],
+            'defaults' => [
+                'enabled' => true,
+                'subject' => 'How {candidate_name} used your contribution',
+                'body' => '<p>Hi {contributor_name},</p><p>{candidate_name} has used <strong>{amount_used}</strong> of your contribution for <strong>{usage}</strong>:</p><p><em>{usage_description}</em></p><p><a href="{tracking_url}">See the full breakdown</a></p>',
             ],
         ],
         'public-pulse-issue' => [

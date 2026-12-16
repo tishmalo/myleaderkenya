@@ -13,10 +13,11 @@ class Position extends Model implements AuditableContract
     use AuditsChanges;
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'sort_order'];
+    protected $fillable = ['name', 'description', 'sort_order', 'campaign_spending_limit'];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'campaign_spending_limit' => 'decimal:2',
     ];
 
     public function scopeOrdered($query)

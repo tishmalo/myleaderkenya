@@ -57,7 +57,7 @@ class AspirantListingOrderTest extends TestCase
         $this->imported('Imported Kamau', now()->subDays(2)->toDateTimeString());
         $this->imported('Imported Wanjiku', now()->toDateTimeString());
 
-        $this->get(route('aspirants.public', ['position' => $this->position()->id]))
+        $this->followingRedirects()->get(route('aspirants.public', ['position' => $this->position()->id]))
             ->assertOk()
             ->assertSeeInOrder([
                 'Registered Achieng',
@@ -108,7 +108,7 @@ class AspirantListingOrderTest extends TestCase
             'approval_status' => 'pending',
         ]);
 
-        $this->get(route('aspirants.public', ['position' => $this->position()->id]))
+        $this->followingRedirects()->get(route('aspirants.public', ['position' => $this->position()->id]))
             ->assertOk()
             ->assertSee('Registered Wekesa')
             ->assertDontSee('Pending Import');

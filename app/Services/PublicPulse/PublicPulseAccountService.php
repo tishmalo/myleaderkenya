@@ -69,9 +69,9 @@ class PublicPulseAccountService
 
         foreach ($cookies as $key => $cookie) {
             if (is_array($cookie) && isset($cookie['name'], $cookie['value'])) {
-                $normalized[(string) $cookie['name']] = (string) $cookie['value'];
+                $normalized[(string) $cookie['name']] = $this->cookieValue((string) $cookie['value']);
             } elseif (is_string($key) && is_scalar($cookie)) {
-                $normalized[$key] = (string) $cookie;
+                $normalized[$key] = $this->cookieValue((string) $cookie);
             }
         }
 
@@ -80,5 +80,18 @@ class PublicPulseAccountService
         }
 
         return ['auth_token' => $normalized['auth_token'], 'ct0' => $normalized['ct0']];
+    }
+
+    /**
+     * Values pasted from a browser devtools cookie header sometimes keep the
+     * attributes that followed them ("<ct0>; twid=..."). The engine passes
+     * the value straight to twscrape, which then fails with "Failed to get
+     * XClIdGen", so keep only the cookie value itself.
+     */
+    private function cookieValue(string $value): string
+    {
+        $value = trim($value, " \t\n\r\0\x0B\"'");
+
+        return trim(explode(';', $value, 2)[0], " \t\n\r\0\x0B\"'");
     }
 }

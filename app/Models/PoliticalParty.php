@@ -45,6 +45,11 @@ class PoliticalParty extends Model implements AuditableContract
         return $this->belongsToMany(Coalition::class, 'coalition_political_party');
     }
 
+    public function videos()
+    {
+        return $this->belongsToMany(Video::class)->withTimestamps();
+    }
+
     public function newsArticles()
     {
         return $this->belongsToMany(NewsArticle::class, 'news_article_political_party');

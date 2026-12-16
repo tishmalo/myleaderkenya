@@ -6,14 +6,14 @@
 
 :root {
     --kenya-red: #BB0000;
-    --kenya-black: #111111;
-    --kenya-white: #F5F5F0;
+    --kenya-black: var(--lt-pg-111111, #111111);
+    --kenya-white: var(--lt-fg-f5f5f0, #F5F5F0);
     --green-bright: #00A86B;
     --kenya-green: #006600;
 }
 
 * { box-sizing: border-box; }
-body { font-family: 'Barlow', sans-serif; background:#080808; color:var(--kenya-white); }
+body { font-family: 'Barlow', sans-serif; background:var(--lt-bg-080808, #080808); color:var(--kenya-white); }
 h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
 
 .profile-page {
@@ -21,26 +21,26 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
     background:
         radial-gradient(900px 420px at 18% 18%, rgba(187,0,0,.16), transparent 60%),
         radial-gradient(900px 420px at 86% 12%, rgba(0,102,0,.18), transparent 62%),
-        #080808;
+        var(--lt-bg-080808, #080808);
 }
-    .profile-shell { max-width: 1280px; margin: 0 auto; padding: 0 32px 80px; }
+    .profile-shell { max-width: var(--site-max); margin: 0 auto; padding: 0 var(--site-pad) 80px; }
 .profile-cover {
     position: relative;
     min-height: 420px;
     border-radius: 0 0 24px 24px;
     overflow: hidden;
-    background: #141414;
-    border: 1px solid rgba(255,255,255,.07);
+    background: var(--lt-bg-141414, #141414);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(.07 * var(--lt-line, 1)));
     border-top: 0;
-    box-shadow: 0 30px 90px rgba(0,0,0,.55);
+    box-shadow: 0 30px 90px rgba(0,0,0,calc(.55 * var(--lt-shadow, 1)));
 }
 .profile-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .profile-cover-fallback {
     position:absolute; inset:0;
     background:
         linear-gradient(135deg, rgba(187,0,0,.48), rgba(0,102,0,.46)),
-        repeating-linear-gradient(-45deg, rgba(255,255,255,.025) 0 1px, transparent 1px 42px),
-        #121212;
+        repeating-linear-gradient(-45deg, rgba(var(--lt-ink, 255,255,255),calc(.025 * var(--lt-tint, 1))) 0 1px, transparent 1px 42px),
+        var(--lt-bg-121212, #121212);
 }
 .profile-cover::after {
     content:''; position:absolute; inset:0;
@@ -50,15 +50,15 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
     position:absolute; right:28px; bottom:28px; z-index:2;
     display:inline-flex; align-items:center; gap:9px;
     padding:11px 15px; border-radius:12px;
-    background:rgba(0,0,0,.58); border:1px solid rgba(255,255,255,.14);
-    color:rgba(245,245,240,.86); font-size:13px; font-weight:700;
+    background:rgba(var(--lt-paper, 0,0,0),.58); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.14 * var(--lt-line, 1)));
+    color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .86 * var(--lt-text-k, 1))); font-size:13px; font-weight:700;
     backdrop-filter: blur(10px);
 }
 .cover-edit-action {
     position:absolute; right:28px; top:24px; z-index:3;
     display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 12px;
-    border:1px solid rgba(255,255,255,.16); border-radius:8px;
-    background:rgba(0,0,0,.68); color:white; font-size:12px; font-weight:900;
+    border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.16 * var(--lt-line, 1))); border-radius:8px;
+    background:rgba(var(--lt-paper, 0,0,0),.68); color:var(--lt-fg-ffffff, white); font-size:12px; font-weight:900;
     text-transform:uppercase; letter-spacing:.04em; cursor:pointer;
 }
 .cover-edit-action:hover { border-color:rgba(0,168,107,.5); color:var(--green-bright); }
@@ -75,27 +75,27 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
 .profile-avatar {
     width: 190px; height: 190px;
     border-radius: 50%;
-    border: 5px solid #101010;
+    border: 5px solid var(--lt-bd-101010, #101010);
     outline: 2px solid rgba(0,168,107,.75);
     overflow: hidden;
-    background: #151515;
-    box-shadow: 0 22px 55px rgba(0,0,0,.65);
+    background: var(--lt-bg-151515, #151515);
+    box-shadow: 0 22px 55px rgba(0,0,0,calc(.65 * var(--lt-shadow, 1)));
     display:flex; align-items:center; justify-content:center;
 }
 .profile-avatar img { width:100%; height:100%; object-fit:cover; object-position:top center; }
-.avatar-initials { font-family:'Oswald',sans-serif; font-size:64px; color:rgba(255,255,255,.22); }
+.avatar-initials { font-family:'Oswald',sans-serif; font-size:64px; color:rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + .22 * var(--lt-text-k, 1))); }
 .profile-identity { padding-bottom: 10px; }
 .profile-name-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-.profile-name { font-size:46px; line-height:1; font-weight:700; color:white; text-shadow:0 12px 30px rgba(0,0,0,.55); }
+.profile-name { font-size:46px; line-height:1; font-weight:700; color:white; text-shadow:0 12px 30px rgba(0,0,0,calc(.55 * var(--lt-shadow, 1))); }
 .verified-dot { width:28px; height:28px; border-radius:50%; background:var(--green-bright); color:white; display:grid; place-items:center; font-size:13px; }
-.profile-subtitle { margin-top:10px; color:rgba(245,245,240,.68); font-size:17px; }
+.profile-subtitle { margin-top:10px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .68 * var(--lt-text-k, 1))); font-size:17px; }
 .profile-subtitle strong { color:var(--green-bright); font-weight:700; }
 .profile-chips { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; }
-.profile-chip { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border-radius:10px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.045); color:rgba(245,245,240,.72); font-size:13px; }
+.profile-chip { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border-radius:10px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.1 * var(--lt-line, 1))); background:rgba(var(--lt-ink, 255,255,255),calc(.045 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .72 * var(--lt-text-k, 1))); font-size:13px; }
 .profile-chip i { color:var(--green-bright); }
 .profile-actions { display:flex; gap:12px; padding-bottom:12px; }
-.profile-action { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:118px; padding:14px 18px; border-radius:12px; text-decoration:none; font-weight:800; color:white; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.05); }
-.profile-action.primary { background:linear-gradient(135deg,#00A86B,#007a4f); border-color:rgba(0,168,107,.7); }
+.profile-action { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:118px; padding:14px 18px; border-radius:12px; text-decoration:none; font-weight:800; color:var(--lt-fg-ffffff, white); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.13 * var(--lt-line, 1))); background:rgba(var(--lt-ink, 255,255,255),calc(.05 * var(--lt-tint, 1))); }
+.profile-action.primary { background:linear-gradient(135deg,#00A86B,#007a4f); border-color:rgba(0,168,107,.7); color:#fff; }
 .profile-action:hover { transform: translateY(-1px); border-color:rgba(0,168,107,.45); }
     .profile-content { display:grid; grid-template-columns: 340px 1fr; gap:28px; }
     /* Videos sit at the bottom of the Profile Summary card, under the personal
@@ -105,89 +105,104 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
     .summary-videos-title {
         display:flex; align-items:center; gap:8px;
         margin-bottom:12px; padding-top:20px;
-        border-top:1px solid rgba(255,255,255,.06);
-        color:#fff;
+        border-top:1px solid rgba(var(--lt-ink, 255,255,255),calc(.06 * var(--lt-line, 1)));
+        color:var(--lt-fg-ffffff, #fff);
         font-family:'Oswald', sans-serif; font-size:15px;
         font-weight:700; letter-spacing:.3px;
     }
     .summary-videos-title i { color:var(--kenya-red); }
-.profile-card { background:rgba(20,20,20,.86); border:1px solid rgba(255,255,255,.075); border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.26); }
-.profile-card-head { display:flex; align-items:center; gap:12px; padding:22px 24px; border-bottom:1px solid rgba(255,255,255,.06); }
+.profile-card { background:rgba(var(--lt-paper, 20,20,20),.86); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.075 * var(--lt-line, 1))); border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,calc(.26 * var(--lt-shadow, 1))); }
+.profile-card-head { display:flex; align-items:center; gap:12px; padding:22px 24px; border-bottom:1px solid rgba(var(--lt-ink, 255,255,255),calc(.06 * var(--lt-line, 1))); }
 .profile-card-head .bar { width:4px; height:28px; border-radius:99px; background:linear-gradient(180deg,var(--kenya-red),var(--kenya-green)); }
-.profile-card-title { font-size:22px; color:white; font-weight:700; }
+.profile-card-title { font-size:22px; color:var(--lt-fg-ffffff, white); font-weight:700; }
 .profile-card-body { padding:22px 24px 26px; }
 .summary-list { display:flex; flex-direction:column; gap:14px; }
-.summary-item { display:flex; gap:13px; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.055); }
+.summary-item { display:flex; gap:13px; align-items:flex-start; padding-bottom:14px; border-bottom:1px solid rgba(var(--lt-ink, 255,255,255),calc(.055 * var(--lt-line, 1))); }
 .summary-item:last-child { padding-bottom:0; border-bottom:0; }
 .summary-icon { width:38px; height:38px; border-radius:12px; background:rgba(0,168,107,.12); border:1px solid rgba(0,168,107,.18); display:grid; place-items:center; color:var(--green-bright); flex-shrink:0; }
-.summary-label { font-size:12px; color:rgba(245,245,240,.36); margin-bottom:3px; }
+.summary-label { font-size:12px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .36 * var(--lt-text-k, 1))); margin-bottom:3px; }
 .summary-value { font-size:14px; color:var(--kenya-white); font-weight:700; overflow-wrap:anywhere; }
+.profile-fund { display:grid; gap:14px; }
+.profile-fund-figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.profile-fund-figures div { border:1px solid var(--lt-bd-27272a, #27272a); border-radius:14px; padding:12px 14px; background:var(--lt-bg-111113, #111113); }
+.profile-fund-figures strong { display:block; font:700 20px 'Oswald',sans-serif; color:var(--lt-fg-6ee7b7, #6ee7b7); }
+.profile-fund-figures span { display:block; margin-top:2px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--lt-fg-a1a1aa, #a1a1aa); }
+.profile-fund-bar { height:8px; border-radius:999px; background:rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-tint, 1))); overflow:hidden; }
+.profile-fund-bar span { display:block; height:100%; background:#10b981; }
+.profile-fund-cta { justify-self:start; }
+.profile-content > main, .profile-fund, .profile-fund-thread { min-width:0; }
+.profile-fund-threads .fs-thread-scroll { max-height: 400px; }
+.profile-fund-threads { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; padding-top:6px; border-top:1px solid var(--lt-bd-27272a, #27272a); }
+.profile-fund-thread-title { margin:10px 0 12px; font:600 16px 'Oswald',sans-serif; letter-spacing:.02em; }
+.profile-fund-thread-title i { margin-right:6px; color:var(--lt-fg-6ee7b7, #6ee7b7); }
+.profile-fund-thread[data-profile-usage-timeline] .profile-fund-thread-title i { color:#e0a44a; }
+.profile-fund-threads .fs-thread-card { background:var(--lt-bg-111113, #111113); }
 .social-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.social-link { display:flex; align-items:center; gap:10px; min-height:42px; padding:0 13px; border:1px solid rgba(255,255,255,.08); border-radius:10px; background:rgba(255,255,255,.035); color:rgba(245,245,240,.78); text-decoration:none; font-weight:900; font-size:13px; }
+.social-link { display:flex; align-items:center; gap:10px; min-height:42px; padding:0 13px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.08 * var(--lt-line, 1))); border-radius:10px; background:rgba(var(--lt-ink, 255,255,255),calc(.035 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .78 * var(--lt-text-k, 1))); text-decoration:none; font-weight:900; font-size:13px; }
 .social-link i { color:var(--green-bright); width:18px; text-align:center; font-size:16px; }
-.social-link:hover { border-color:rgba(0,168,107,.4); color:white; }
-.about-text { color:rgba(245,245,240,.68); font-size:16px; line-height:1.85; }
+.social-link:hover { border-color:rgba(0,168,107,.4); color:var(--lt-fg-ffffff, white); }
+.about-text { color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .68 * var(--lt-text-k, 1))); font-size:16px; line-height:1.85; }
 .priority-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.priority { padding:18px; border:1px solid rgba(255,255,255,.075); border-radius:16px; background:rgba(255,255,255,.035); color:rgba(245,245,240,.72); font-weight:700; font-size:13px; }
+.priority { padding:18px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.075 * var(--lt-line, 1))); border-radius:16px; background:rgba(var(--lt-ink, 255,255,255),calc(.035 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .72 * var(--lt-text-k, 1))); font-weight:700; font-size:13px; }
 .priority i { display:block; color:var(--green-bright); font-size:22px; margin-bottom:12px; }
-.priority strong { display:block; color:white; font-size:16px; }
-.priority p { overflow-wrap:anywhere; margin:9px 0 0; color:rgba(245,245,240,.58); font-weight:400; font-size:14px; line-height:1.6; white-space:pre-line; }
+.priority strong { display:block; color:var(--lt-fg-ffffff, white); font-size:16px; }
+.priority p { overflow-wrap:anywhere; margin:9px 0 0; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .58 * var(--lt-text-k, 1))); font-weight:400; font-size:14px; line-height:1.6; white-space:pre-line; }
 .parliament-overview { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.parliament-stat { border:1px solid rgba(255,255,255,.075); border-radius:14px; background:rgba(255,255,255,.03); padding:16px; }
-.parliament-stat span { display:block; color:rgba(245,245,240,.4); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
-.parliament-stat strong { display:block; margin-top:6px; color:white; font-size:18px; }
-.parliament-biography { margin-top:18px; color:rgba(245,245,240,.68); line-height:1.75; }
+.parliament-stat { border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.075 * var(--lt-line, 1))); border-radius:14px; background:rgba(var(--lt-ink, 255,255,255),calc(.03 * var(--lt-tint, 1))); padding:16px; }
+.parliament-stat span { display:block; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .4 * var(--lt-text-k, 1))); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+.parliament-stat strong { display:block; margin-top:6px; color:var(--lt-fg-ffffff, white); font-size:18px; }
+.parliament-biography { margin-top:18px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .68 * var(--lt-text-k, 1))); line-height:1.75; }
 .parliament-subsection { margin-top:22px; }
-.parliament-subsection h3 { margin-bottom:12px; color:white; font-size:18px; }
+.parliament-subsection h3 { margin-bottom:12px; color:var(--lt-fg-ffffff, white); font-size:18px; }
 .parliament-tags { display:flex; flex-wrap:wrap; gap:8px; }
-.parliament-tag { border:1px solid rgba(0,168,107,.25); border-radius:999px; background:rgba(0,168,107,.08); padding:8px 12px; color:#a7f3d0; font-size:12px; }
+.parliament-tag { border:1px solid rgba(0,168,107,.25); border-radius:999px; background:rgba(0,168,107,.08); padding:8px 12px; color:var(--lt-fg-a7f3d0, #a7f3d0); font-size:12px; }
 .parliament-activity-list { display:grid; gap:10px; }
-.parliament-activity { display:grid; grid-template-columns:90px 1fr auto; gap:12px; align-items:center; border:1px solid rgba(255,255,255,.07); border-radius:13px; background:rgba(255,255,255,.025); padding:13px; }
+.parliament-activity { display:grid; grid-template-columns:90px 1fr auto; gap:12px; align-items:center; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.07 * var(--lt-line, 1))); border-radius:13px; background:rgba(var(--lt-ink, 255,255,255),calc(.025 * var(--lt-tint, 1))); padding:13px; }
 .parliament-activity-type { color:var(--green-bright); font-size:11px; font-weight:900; text-transform:uppercase; }
-.parliament-activity-title { color:rgba(245,245,240,.82); font-weight:700; }
-.parliament-activity-meta { color:rgba(245,245,240,.42); font-size:12px; }
+.parliament-activity-title { color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .82 * var(--lt-text-k, 1))); font-weight:700; }
+.parliament-activity-meta { color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .42 * var(--lt-text-k, 1))); font-size:12px; }
 .news-list { display:grid; gap:14px; }
-.news-row { display:flex; gap:14px; align-items:center; padding:12px; border:1px solid rgba(255,255,255,.07); border-radius:15px; color:inherit; text-decoration:none; background:rgba(255,255,255,.03); }
+.news-row { display:flex; gap:14px; align-items:center; padding:12px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.07 * var(--lt-line, 1))); border-radius:15px; color:inherit; text-decoration:none; background:rgba(var(--lt-ink, 255,255,255),calc(.03 * var(--lt-tint, 1))); }
 .news-row:hover { border-color:rgba(0,168,107,.35); }
-.news-thumb { width:86px; height:64px; border-radius:11px; overflow:hidden; flex-shrink:0; background:#101010; }
+.news-thumb { width:86px; height:64px; border-radius:11px; overflow:hidden; flex-shrink:0; background:var(--lt-bg-101010, #101010); }
 .news-thumb img { width:100%; height:100%; object-fit:cover; }
-.news-title { font-family:'Oswald',sans-serif; color:white; font-size:16px; line-height:1.25; }
-.news-date { margin-top:5px; color:rgba(245,245,240,.35); font-size:12px; }
-.empty-note { color:rgba(245,245,240,.4); font-size:14px; }
-.profile-cover-modal { position:fixed; inset:0; z-index:10040; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.76); backdrop-filter:blur(8px); }
+.news-title { font-family:'Oswald',sans-serif; color:var(--lt-fg-ffffff, white); font-size:16px; line-height:1.25; }
+.news-date { margin-top:5px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .35 * var(--lt-text-k, 1))); font-size:12px; }
+.empty-note { color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .4 * var(--lt-text-k, 1))); font-size:14px; }
+.profile-cover-modal { position:fixed; inset:0; z-index:10040; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(var(--lt-paper, 0,0,0),.76); backdrop-filter:blur(8px); }
 .profile-cover-modal.is-open { display:flex; }
-.profile-cover-dialog { width:min(560px,100%); border:1px solid rgba(255,255,255,.12); border-radius:8px; background:#111; padding:22px; box-shadow:0 24px 70px rgba(0,0,0,.58); }
+.profile-cover-dialog { width:min(560px,100%); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.12 * var(--lt-line, 1))); border-radius:8px; background:var(--lt-bg-111111, #111); padding:22px; box-shadow:0 24px 70px rgba(0,0,0,calc(.58 * var(--lt-shadow, 1))); }
 .profile-cover-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
 .profile-cover-title { margin:0; font-family:'Oswald',sans-serif; font-size:26px; line-height:1.1; }
-.profile-cover-note { margin:6px 0 0; color:rgba(245,245,240,.58); font-size:13px; line-height:1.45; }
-.profile-cover-close { width:36px; height:36px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background:#151515; color:#fff; cursor:pointer; }
+.profile-cover-note { margin:6px 0 0; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .58 * var(--lt-text-k, 1))); font-size:13px; line-height:1.45; }
+.profile-cover-close { width:36px; height:36px; border-radius:8px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.12 * var(--lt-line, 1))); background:var(--lt-bg-151515, #151515); color:var(--lt-fg-ffffff, #fff); cursor:pointer; }
 .profile-cover-form { display:grid; gap:14px; }
-.profile-cover-preview { aspect-ratio:16/7; overflow:hidden; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:#171717; display:grid; place-items:center; color:rgba(245,245,240,.48); }
+.profile-cover-preview { aspect-ratio:16/7; overflow:hidden; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.1 * var(--lt-line, 1))); border-radius:8px; background:var(--lt-bg-171717, #171717); display:grid; place-items:center; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .48 * var(--lt-text-k, 1))); }
 .profile-cover-preview img { width:100%; height:100%; object-fit:cover; display:block; }
-.profile-cover-form label { display:grid; gap:7px; color:rgba(245,245,240,.68); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-.profile-cover-form input[type=file] { width:100%; border:1px dashed rgba(255,255,255,.18); border-radius:8px; background:#0b0b0b; color:rgba(245,245,240,.72); padding:13px; font:inherit; }
+.profile-cover-form label { display:grid; gap:7px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .68 * var(--lt-text-k, 1))); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.profile-cover-form input[type=file] { width:100%; border:1px dashed rgba(var(--lt-ink, 255,255,255),calc(.18 * var(--lt-line, 1))); border-radius:8px; background:var(--lt-bg-0b0b0b, #0b0b0b); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .72 * var(--lt-text-k, 1))); padding:13px; font:inherit; }
 .profile-cover-submit { min-height:44px; border:0; border-radius:8px; background:#006600; color:#fff; font-weight:900; cursor:pointer; }
-.profile-flash { margin:18px 0 0; padding:14px 16px; border-radius:12px; border:1px solid rgba(0,168,107,.35); background:rgba(0,168,107,.1); color:#d8fff0; font-weight:700; }
-.profile-flash.error { border-color:rgba(187,0,0,.4); background:rgba(187,0,0,.14); color:#ffd9d9; }
+.profile-flash { margin:18px 0 0; padding:14px 16px; border-radius:12px; border:1px solid rgba(0,168,107,.35); background:rgba(0,168,107,.1); color:var(--lt-fg-d8fff0, #d8fff0); font-weight:700; }
+.profile-flash.error { border-color:rgba(187,0,0,.4); background:rgba(187,0,0,.14); color:var(--lt-fg-ffd9d9, #ffd9d9); }
 .campaign-media-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(250px,1fr); gap:14px; align-items:start; }
 .campaign-media-grid > :only-child { grid-column:1 / -1; }
-.campaign-media-video, .campaign-media-item { overflow:hidden; border:1px solid rgba(255,255,255,.09); border-radius:13px; background:#111; }
-.campaign-media-label { display:flex; align-items:center; gap:8px; min-height:40px; padding:9px 12px; color:#fff; font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; }
+.campaign-media-video, .campaign-media-item { overflow:hidden; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.09 * var(--lt-line, 1))); border-radius:13px; background:var(--lt-bg-111111, #111); }
+.campaign-media-label { display:flex; align-items:center; gap:8px; min-height:40px; padding:9px 12px; color:var(--lt-fg-ffffff, #fff); font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; }
 .campaign-media-label i { color:var(--green-bright); }
-.campaign-media-label .fa-youtube { color:#ff3434; }
-.campaign-media-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
+.campaign-media-label .fa-youtube { color:var(--lt-fg-ff3434, #ff3434); }
+.campaign-media-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:var(--lt-bg-000000, #000); }
 .campaign-media-side { display:grid; gap:12px; }
 .campaign-media-audio { padding:0 12px 12px; }
 .campaign-media-audio audio { display:block; width:100%; height:38px; }
 .campaign-poster-row { display:grid; grid-template-columns:74px minmax(0,1fr); gap:12px; align-items:center; padding:0 12px 12px; }
-.campaign-poster-thumb { width:74px; aspect-ratio:3/4; border-radius:8px; object-fit:cover; background:#080808; }
-.campaign-poster-open { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; border:1px solid rgba(0,168,107,.35); border-radius:8px; background:rgba(0,168,107,.09); color:#5ee7a8; font-weight:800; cursor:pointer; }
-.campaign-poster-open:hover { border-color:var(--green-bright); color:#fff; }
-.campaign-poster-modal { position:fixed; inset:0; z-index:10040; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.88); backdrop-filter:blur(8px); }
+.campaign-poster-thumb { width:74px; aspect-ratio:3/4; border-radius:8px; object-fit:cover; background:var(--lt-bg-080808, #080808); }
+.campaign-poster-open { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; border:1px solid rgba(0,168,107,.35); border-radius:8px; background:rgba(0,168,107,.09); color:var(--lt-fg-5ee7a8, #5ee7a8); font-weight:800; cursor:pointer; }
+.campaign-poster-open:hover { border-color:var(--green-bright); color:var(--lt-fg-ffffff, #fff); }
+.campaign-poster-modal { position:fixed; inset:0; z-index:10040; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(var(--lt-paper, 0,0,0),.88); backdrop-filter:blur(8px); }
 .campaign-poster-modal.is-open { display:flex; }
 .campaign-poster-dialog { position:relative; max-width:min(760px,100%); max-height:calc(100vh - 48px); }
-.campaign-poster-dialog img { display:block; max-width:100%; max-height:calc(100vh - 48px); border-radius:14px; box-shadow:0 30px 90px rgba(0,0,0,.7); }
-.campaign-poster-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:40px; height:40px; border:1px solid rgba(255,255,255,.18); border-radius:9px; background:rgba(0,0,0,.78); color:#fff; cursor:pointer; }
+.campaign-poster-dialog img { display:block; max-width:100%; max-height:calc(100vh - 48px); border-radius:14px; box-shadow:0 30px 90px rgba(0,0,0,calc(.7 * var(--lt-shadow, 1))); }
+.campaign-poster-close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:40px; height:40px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.18 * var(--lt-line, 1))); border-radius:9px; background:rgba(var(--lt-paper, 0,0,0),.78); color:var(--lt-fg-ffffff, #fff); cursor:pointer; }
 
 @media (max-width: 980px) {
     .profile-shell { padding:0 16px 56px; }
@@ -258,6 +273,8 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
         ['label' => 'Instagram', 'url' => $candidate->instagram_url, 'icon' => 'fa-brands fa-instagram'],
         ['label' => 'TikTok', 'url' => $candidate->tiktok_url, 'icon' => 'fa-brands fa-tiktok'],
         ['label' => 'YouTube', 'url' => $candidate->youtube_url, 'icon' => 'fa-brands fa-youtube'],
+        ['label' => 'LinkedIn', 'url' => $candidate->linkedin_url, 'icon' => 'fa-brands fa-linkedin-in'],
+        ['label' => 'Palscity', 'url' => $candidate->palscity_url, 'icon' => 'fas fa-globe'],
         ['label' => 'WhatsApp Group', 'url' => $candidate->whatsapp_group_url, 'icon' => 'fa-brands fa-whatsapp'],
     ])->filter(fn ($link) => filled($link['url']))->values();
 @endphp
@@ -310,8 +327,12 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
             </div>
 
             <div class="profile-actions">
-                <a href="{{ route('aspirants.register', ['candidate_id' => $candidate->id, 'submission_mode' => 'adoption']) }}" class="profile-action primary" data-aspirant-register-popup data-aspirant-register-title="Support Aspirant"><i class="fas fa-heart"></i> Support</a>
+                {{-- Support always opens the contributions page; it says when the aspirant is not taking support. --}}
+                <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary" data-profile-support><i class="fas fa-heart"></i> Support</a>
                 <a href="{{ route('aspirants.register', ['candidate_id' => $candidate->id]) }}" class="profile-action" data-aspirant-register-popup data-aspirant-register-title="Claim Profile"><i class="fas fa-user-check"></i> Claim Profile</a>
+                @if($candidate->slug && $candidate->videos()->published()->exists())
+                    <a class="profile-action" href="{{ route('videos.public.aspirant', $candidate->slug) }}"><i class="fas fa-video"></i> Videos</a>
+                @endif
                 <a class="profile-action" href="{{ route('aspirants.public') }}"><i class="fas fa-arrow-left"></i> Aspirants</a>
                 @if($maskedEmail)<span class="profile-action"><i class="fas fa-envelope"></i> Contact</span>@endif
             </div>
@@ -328,7 +349,7 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     @if($candidate->ward)<div class="summary-item"><span class="summary-icon"><i class="fas fa-location-dot"></i></span><div><div class="summary-label">Ward</div><div class="summary-value">{{ $candidate->ward }}</div></div></div>@endif
                     @if($maskedPhone)<div class="summary-item"><span class="summary-icon"><i class="fas fa-phone"></i></span><div><div class="summary-label">Phone</div><div class="summary-value">{{ $maskedPhone }}</div></div></div>@endif
                     @if($maskedEmail)<div class="summary-item"><span class="summary-icon"><i class="fas fa-envelope"></i></span><div><div class="summary-label">Email</div><div class="summary-value">{{ $maskedEmail }}</div></div></div>@endif
-                    @if((int) ($candidate->views ?? 0) > 0)<div class="summary-item"><span class="summary-icon"><i class="fas fa-eye"></i></span><div><div class="summary-label">Profile views</div><div class="summary-value">{{ number_format((int) $candidate->views) }}</div></div></div>@endif
+                    @if((int) ($candidate->views ?? 0) > 0)<div class="summary-item"><span class="summary-icon"><i class="fas fa-eye"></i></span><div><div class="summary-label">Profile impressions</div><div class="summary-value">{{ number_format((int) $candidate->views) }}</div></div></div>@endif
                 </div>
                 <div class="summary-videos">
                     <div class="summary-videos-title"><i class="fas fa-circle-play"></i> Campaign Videos</div>
@@ -337,6 +358,45 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
             </aside>
 
             <main style="display:flex;flex-direction:column;gap:22px;">
+                @if($fundingSummary ?? null)
+                <section class="profile-card" data-profile-contributions>
+                    <div class="profile-card-head"><span class="bar"></span><div class="profile-card-title">Support this campaign</div></div>
+                    <div class="profile-card-body profile-fund">
+                        <div class="profile-fund-figures">
+                            <div><strong>KES {{ number_format($fundingSummary['raised'], 2) }}</strong><span>Raised</span></div>
+                            <div><strong>{{ number_format($fundingSummary['contributions']) }}</strong><span>Contributions</span></div>
+                            <div><strong>KES {{ number_format($fundingSummary['spent'], 2) }}</strong><span>Spent</span></div>
+                            @if($fundingSummary['goal'])<div><strong>{{ $fundingSummary['progress'] }}%</strong><span>of the KES {{ number_format($fundingSummary['goal']) }} goal</span></div>@endif
+                        </div>
+                        @if($fundingSummary['goal'])<div class="profile-fund-bar"><span style="width: {{ $fundingSummary['progress'] }}%"></span></div>@endif
+
+                        @if($fundingSummary['supporterMonths']->isNotEmpty() || $fundingSummary['usageMonths']->isNotEmpty())
+                            @include('aspirants.funding._thread_styles')
+                            <div class="profile-fund-threads fs-in-card">
+                                @if($fundingSummary['supporterMonths']->isNotEmpty())
+                                    <div class="profile-fund-thread" data-profile-supporter-timeline>
+                                        <div class="profile-fund-thread-title"><i class="fas fa-hand-holding-heart"></i> Contributions</div>
+                                        @include('aspirants.funding._thread', ['months' => $fundingSummary['supporterMonths'], 'kind' => 'contributions'])
+                                    </div>
+                                @endif
+                                @if($fundingSummary['usageMonths']->isNotEmpty())
+                                    <div class="profile-fund-thread" data-profile-usage-timeline>
+                                        <div class="profile-fund-thread-title"><i class="fas fa-receipt"></i> How the money is used</div>
+                                        @include('aspirants.funding._thread', ['months' => $fundingSummary['usageMonths'], 'kind' => 'usage'])
+                                    </div>
+                                @endif
+                                @if($fundingSummary['contributions'] > $fundingSummary['supporterMonths']->sum(fn ($m) => $m['days']->sum(fn ($d) => $d['items']->count())))
+                                    <a href="{{ route('aspirants.support', $candidate) }}" class="fs-thread-more">See every contribution <i class="fas fa-arrow-right"></i></a>
+                                @endif
+                            </div>
+                        @endif
+                        <a href="{{ route('aspirants.support', $candidate) }}" class="profile-action primary profile-fund-cta">
+                            <i class="fas fa-heart"></i> {{ $fundingSummary['open'] ? 'Contribute to '.$candidate->name : 'See contributions and spending' }}
+                        </a>
+                    </div>
+                </section>
+                @endif
+
                 @if($socialLinks->isNotEmpty())
                 <section class="profile-card">
                     <div class="profile-card-head"><span class="bar"></span><div class="profile-card-title">Social Media</div></div>
@@ -350,11 +410,6 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     </div>
                 </section>
                 @endif
-
-                @include('components.pages-links-list', [
-                    'resourceLinks' => $candidateLinks ?? collect(),
-                    'pagesLinksTitle' => 'Pages & Links',
-                ])
 
                 @if($hasCampaignMedia)
                 <section class="profile-card">
@@ -512,6 +567,11 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     </div>
                 </section>
                 @endif
+
+                @include('components.pages-links-list', [
+                    'resourceLinks' => $candidateLinks ?? collect(),
+                    'pagesLinksTitle' => 'Pages & Links',
+                ])
             </main>
         </div>
     </div>

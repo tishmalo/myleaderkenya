@@ -3,6 +3,7 @@
 namespace App\Contracts\Repositories\Admin;
 
 use App\Models\Candidate;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -11,7 +12,14 @@ interface CandidateRepositoryInterface
 {
     public function paginate(int $perPage = 15, array $filters = []): LengthAwarePaginator;
 
+    public function publishedArticlesFor(int $candidateId, int $limit): Collection;
+
     public function exportQuery(array $filters = []): Builder;
+
+    /**
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(?string $county, ?string $constituency): array;
 
     public function find(int $id): ?Candidate;
 
@@ -58,5 +66,11 @@ interface CandidateRepositoryInterface
     public function publicWardGroups(array $filters, int $limit = 5, bool $includeEmpty = false, bool $withCandidates = true): Collection;
 
     public function loadPublicShow(Candidate $candidate): Candidate;
+
+    public function loadForEdit(Candidate $candidate): Candidate;
+
+    public function searchOptions(string $term, int $limit = 20): Collection;
+
+    public function storeClaimToken(Candidate $candidate, string $tokenHash, CarbonInterface $expiresAt): void;
 }
 

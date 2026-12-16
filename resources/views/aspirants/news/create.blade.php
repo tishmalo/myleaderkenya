@@ -11,7 +11,7 @@
 <section class="news-account-content">
 <p class="news-kicker">Aspirant Dashboard</p><h1 class="news-title">Submit campaign news</h1><p class="news-subtitle">{{ $candidate->name }} will be tagged automatically. The article remains private until administrator approval.</p>
 <div class="news-actions"><a class="news-button" href="{{ route('aspirant.news.index') }}">&larr; Campaign News</a></div>
-@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#fecaca">{{ $errors->first() }}</div>@endif
+@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--lt-fg-fecaca, #fecaca)">{{ $errors->first() }}</div>@endif
 <form class="news-form" method="POST" action="{{ route('aspirant.news.store') }}" enctype="multipart/form-data">@csrf
 <div class="news-form-grid">
 <div class="news-field full"><label for="title">Article title *</label><input id="title" name="title" value="{{ old('title') }}" maxlength="255" required>@error('title')<p class="news-error">{{ $message }}</p>@enderror</div>

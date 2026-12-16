@@ -1,6 +1,9 @@
 @if($countyNavigation->isNotEmpty())
     @php
-        $selectedPosition = $positions->firstWhere('id', (int) request('position'));
+        $selectedPosition = $positions->first(
+            fn ($position) => (string) $position->id === (string) request('position')
+                || \Illuminate\Support\Str::slug($position->name) === \Illuminate\Support\Str::slug((string) request('position'))
+        );
         $countyNavigationQuery = request()->only(['position', 'political_party', 'country']);
     @endphp
     <section class="county-navigation" aria-labelledby="other-counties-title">
@@ -10,7 +13,7 @@
         </div>
         <div class="location-card-grid">
             @foreach($countyNavigation as $group)
-                <a href="{{ route('aspirants.public', array_merge($countyNavigationQuery, ['county' => $group['filter_value']])) }}" class="location-card">
+                <a href="{{ \App\Support\AspirantUrl::for(array_merge($countyNavigationQuery, ['county' => $group['filter_value']])) }}" class="location-card">
                     @if(!empty($group['image_url']))
                         <img src="{{ $group['image_url'] }}" alt="{{ $group['label'] }}">
                     @else

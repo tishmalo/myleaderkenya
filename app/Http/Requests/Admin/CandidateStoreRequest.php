@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Validator;
 
 class CandidateStoreRequest extends FormRequest
@@ -32,6 +35,8 @@ class CandidateStoreRequest extends FormRequest
             'x_url' => 'nullable|url|max:255',
             'instagram_url' => 'nullable|url|max:255',
             'tiktok_url' => 'nullable|url|max:255',
+            'linkedin_url' => 'nullable|url|max:255',
+            'palscity_url' => 'nullable|url|max:255',
             'youtube_url' => 'nullable|url|max:255',
             'whatsapp_group_url' => 'nullable|url|max:255',
             'country' => 'nullable|string',
@@ -50,12 +55,52 @@ class CandidateStoreRequest extends FormRequest
             'sms_sender_name' => 'nullable|string|max:50',
             'sms_username' => 'nullable|string|max:255',
             'sms_password' => 'nullable|string|max:500',
+            'create_account' => ['nullable', 'boolean'],
+            'account_email' => ['nullable', 'required_if:create_account,1', 'email', 'max:255'],
+            'account_password' => ['nullable', Password::defaults(), 'confirmed'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'account_email.required_if' => 'Enter the email address the aspirant will log in with.',
+        ];
+    }
+
+    public function wantsAccount(): bool
+    {
+        return $this->boolean('create_account');
+    }
+
+    /**
+     * The aspirant profile fields, without the login account fields.
+     */
+    public function candidateData(): array
+    {
+        return collect($this->validated())
+            ->except(['create_account', 'account_email', 'account_password', 'account_password_confirmation'])
+            ->all();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // The login email defaults to the aspirant's contact email.
+        if ($this->boolean('create_account') && blank($this->input('account_email')) && filled($this->input('email'))) {
+            $this->merge(['account_email' => $this->input('email')]);
+        }
     }
 
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            if ($this->wantsAccount()
+                && filled($this->input('account_email'))
+                && ! $validator->errors()->has('account_email')
+                && User::query()->where('email_hash', hash('sha256', Str::lower(trim((string) $this->input('account_email')))))->exists()) {
+                $validator->errors()->add('account_email', 'An account already uses this email address. Use a different email, or ask that user to claim the profile.');
+            }
+
             foreach ((array) $this->input('support_contacts', []) as $index => $contact) {
                 $hasAny = filled($contact['support_group_type_id'] ?? null)
                     || filled($contact['name'] ?? null)

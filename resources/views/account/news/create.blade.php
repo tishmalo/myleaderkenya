@@ -8,7 +8,7 @@
 <section class="news-account-content">
 <p class="news-kicker">My Account</p><h1 class="news-title">Submit news</h1><p class="news-subtitle">Your article will remain private until an administrator reviews and publishes it.</p>
 <div class="news-actions"><a class="news-button" href="{{ route('account.news.index') }}">&larr; My News</a></div>
-@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#fecaca">{{ $errors->first() }}</div>@endif
+@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--lt-fg-fecaca, #fecaca)">{{ $errors->first() }}</div>@endif
 <form class="news-form" method="POST" action="{{ route('account.news.store') }}" enctype="multipart/form-data">@csrf
 <div class="news-form-grid">
 <div class="news-field full"><label for="title">Article title *</label><input id="title" name="title" value="{{ old('title') }}" maxlength="255" required>@error('title')<p class="news-error">{{ $message }}</p>@enderror</div>

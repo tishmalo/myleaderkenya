@@ -41,8 +41,8 @@
             @endforelse
         </div>
     </form>
-    <div class="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <form method="POST" action="{{ route('public-pulse.jobs.store') }}" class="h-fit space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+    <div class="grid gap-6 2xl:grid-cols-[360px_minmax(0,1fr)]">
+        <form method="POST" action="{{ route('public-pulse.jobs.store') }}" class="h-fit w-full max-w-2xl space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
             @csrf
             <div>
                 <h2 class="text-lg font-semibold text-white">Submit monitoring job</h2>
@@ -97,8 +97,8 @@
         </form>
 
         <div class="min-w-0 space-y-4">
-            <form method="GET" class="grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:grid-cols-2 xl:grid-cols-5">
-                <div class="sm:col-span-2 xl:col-span-1">
+            <form method="GET" class="grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:grid-cols-2 2xl:grid-cols-5">
+                <div class="sm:col-span-2 2xl:col-span-1">
                     <x-aspirant-search
                         name="candidate_id"
                         :search-url="route('candidates.search')"
@@ -117,7 +117,7 @@
             </form>
 
             <div class="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/60">
-                <table class="min-w-full divide-y divide-zinc-800 text-sm">
+                <table class="w-full min-w-[720px] divide-y divide-zinc-800 text-sm">
                     <thead class="bg-zinc-950/70 text-left text-xs uppercase tracking-wider text-zinc-500"><tr><th class="px-4 py-3">Candidate</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Range / limit</th><th class="px-4 py-3">Summary</th><th class="px-4 py-3"></th></tr></thead>
                     <tbody class="divide-y divide-zinc-800 text-zinc-300">
                     @forelse($jobs as $job)

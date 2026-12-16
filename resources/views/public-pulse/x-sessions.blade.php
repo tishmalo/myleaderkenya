@@ -49,7 +49,7 @@
         </div>
     </form>
 
-    <form method="GET" action="{{ route('public-pulse.x-sessions.index') }}" class="grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 md:grid-cols-5">
+    <form method="GET" action="{{ route('public-pulse.x-sessions.index') }}" class="grid gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 md:grid-cols-6 md:items-center">
         <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search sessions" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white md:col-span-2">
         <select name="provider" class="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white">
             <option value="">All providers</option>
@@ -63,6 +63,10 @@
                 <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ str_replace('_', ' ', $status) }}</option>
             @endforeach
         </select>
+        <label class="flex items-center gap-2 text-sm text-zinc-400">
+            <input type="checkbox" name="include_removed" value="1" @checked($filters['include_removed'] ?? false) class="rounded border-zinc-700 bg-zinc-950">
+            Show removed
+        </label>
         <button class="rounded-xl bg-zinc-800 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-700">Filter</button>
     </form>
 
@@ -85,6 +89,9 @@
                         <td class="px-4 py-4 align-top">
                             <div class="font-semibold text-white">{{ $account->label }}</div>
                             <div class="text-xs text-zinc-500">{{ $account->provider }} @if($account->username) · {{ $account->username }} @endif</div>
+                            @if($account->replaced_at)
+                                <div class="mt-1 text-xs font-semibold text-red-400">Removed from pool {{ $account->replaced_at->format('d M Y H:i') }}</div>
+                            @endif
                         </td>
                         <td class="px-4 py-4 align-top">
                             <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $healthy ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300' }}">
@@ -101,11 +108,13 @@
                                     @method('PATCH')
                                     <button class="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:text-white">Check</button>
                                 </form>
-                                <form method="POST" action="{{ route('public-pulse.x-sessions.replace', $account) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button class="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-semibold text-red-300 hover:text-red-200">Remove From Pool</button>
-                                </form>
+                                @unless($account->replaced_at)
+                                    <form method="POST" action="{{ route('public-pulse.x-sessions.replace', $account) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-semibold text-red-300 hover:text-red-200">Remove From Pool</button>
+                                    </form>
+                                @endunless
                             </div>
                         </td>
                     </tr>
