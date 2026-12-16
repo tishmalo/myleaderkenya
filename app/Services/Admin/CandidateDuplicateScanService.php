@@ -30,7 +30,7 @@ class CandidateDuplicateScanService
     /** Similar-spelling buckets bigger than this are too common a name to judge. */
     private const BUCKET_LIMIT = 12;
 
-    private const SCORES = ['phone' => 8, 'email' => 8, 'reordered' => 4, 'subset' => 2, 'similar' => 1];
+    private const SCORES = ['phone' => 8, 'email' => 8, 'reordered' => 4, 'spacing' => 4, 'subset' => 2, 'similar' => 1];
 
     public function __construct(private CandidateDuplicateScanRepositoryInterface $scans) {}
 
@@ -59,9 +59,9 @@ class CandidateDuplicateScanService
         @set_time_limit(600);
 
         $distinct = $this->scans->distinctPairs();
-        $people = [];      // id => tokens key, for the similar-spelling check
+        $people = [];      // id => ['sorted' => words A-Z, 'position' => id|null, 'county' => lower-case|'']
         $buckets = [       // evidence type => bucket key => ids
-            'phone' => [], 'email' => [], 'reordered' => [], 'similar' => [], 'short' => [], 'long' => [],
+            'phone' => [], 'email' => [], 'reordered' => [], 'spacing' => [], 'similar' => [], 'short' => [], 'long' => [],
         ];
         $nameKeys = [];
         $checked = 0;
@@ -71,7 +71,6 @@ class CandidateDuplicateScanService
             $id = (int) $candidate->id;
             $nameKeys[$id] = (string) ($candidate->name_key ?: Candidate::nameKey((string) $candidate->name));
             $tokens = self::nameTokens((string) $candidate->name);
-            $place = ((int) $candidate->position_id).'|'.mb_strtolower(trim((string) $candidate->county));
 
             foreach (array_unique(array_filter(array_map(
                 [self::class, 'normalisePhone'], [$candidate->phone, $candidate->phone_1, $candidate->phone_2]
@@ -85,25 +84,45 @@ class CandidateDuplicateScanService
                 $buckets['email'][$email][] = $id;
             }
 
+            // "Abdirahman Husseinweytan Mohamed" and "Abdirahman Hussein Weytan Mohamed": the same letters.
+            $joined = implode('', $tokens);
+            if (strlen($joined) >= 8 && count($tokens) >= 2) {
+                $buckets['spacing'][$joined][] = $id;
+            }
+
             // Single names ("Kamau") are far too common to compare.
             if (count($tokens) < 2) {
                 continue;
             }
             $sorted = $tokens;
             sort($sorted);
-            $people[$id] = implode(' ', $sorted);
-            $buckets['reordered'][$people[$id]][] = $id;
-            $buckets['similar'][implode(' ', array_map('metaphone', $sorted)).'|'.$place][] = $id;
+            $people[$id] = [
+                'sorted' => implode(' ', $sorted),
+                'position' => $candidate->position_id ? (int) $candidate->position_id : null,
+                'county' => mb_strtolower(trim((string) $candidate->county)),
+            ];
+            $buckets['reordered'][$people[$id]['sorted']][] = $id;
+            $buckets['similar'][implode(' ', array_map('metaphone', $sorted))][] = $id;
 
-            // "John Kamau" against "John Mwangi Kamau": every two-word form of a longer name.
-            if (count($sorted) === 2) {
-                $buckets['short'][$people[$id].'|'.$place][] = $id;
-            } elseif (count($sorted) <= 5) {
-                foreach (self::pairsOf($sorted) as $pair) {
-                    $buckets['long'][$pair.'|'.$place][] = $id;
+            // "Evanson Nthiga" against "Evanson Nthiga Muthuri": every shorter form of a longer name.
+            if (count($sorted) <= 5) {
+                $buckets['short'][$people[$id]['sorted']][] = $id;
+            }
+            if (count($sorted) >= 3 && count($sorted) <= 6) {
+                foreach (self::shorterFormsOf($sorted) as $form) {
+                    $buckets['long'][$form][] = $id;
                 }
             }
         }
+
+        // Records whose position or county clearly disagree are different people with similar names.
+        $agree = function (int $a, int $b) use ($people): bool {
+            $x = $people[$a];
+            $y = $people[$b];
+
+            return ! ($x['position'] && $y['position'] && $x['position'] !== $y['position'])
+                && ! ($x['county'] !== '' && $y['county'] !== '' && $x['county'] !== $y['county']);
+        };
 
         $links = [];   // "a-b" => [types]
         $notes = [];
@@ -116,7 +135,7 @@ class CandidateDuplicateScanService
                 return;
             }
             // Exactly the same name is the Same name tab's job, unless contacts also match.
-            if (in_array($type, ['reordered', 'subset', 'similar'], true) && $nameKeys[$a] === $nameKeys[$b]) {
+            if (in_array($type, ['reordered', 'spacing', 'subset', 'similar'], true) && $nameKeys[$a] === $nameKeys[$b]) {
                 return;
             }
             $links[$a.'-'.$b][$type] = true;
@@ -138,34 +157,57 @@ class CandidateDuplicateScanService
             }
         }
 
-        foreach ($buckets['reordered'] as $ids) {
-            if (count($ids) >= 2 && count($ids) <= self::BUCKET_LIMIT) {
-                self::eachPair($ids, fn ($a, $b) => $link($a, $b, 'reordered'));
+        // Same words, or same letters: strong enough to match whatever the position or county.
+        foreach (['reordered', 'spacing'] as $type) {
+            foreach ($buckets[$type] as $ids) {
+                if (count($ids) >= 2 && count($ids) <= self::BUCKET_LIMIT) {
+                    self::eachPair($ids, fn ($a, $b) => $link($a, $b, $type));
+                }
             }
         }
 
         foreach ($buckets['similar'] as $ids) {
-            if (count($ids) < 2 || count($ids) > self::BUCKET_LIMIT) {
+            if (count($ids) < 2) {
                 continue;
             }
-            self::eachPair($ids, function ($a, $b) use ($people, $link) {
-                $x = $people[$a];
-                $y = $people[$b];
-                // "Ward Rep 1" and "Ward Rep 2" differ on purpose.
-                if ($x !== $y && preg_replace('/\D+/', '', $x) === preg_replace('/\D+/', '', $y)
-                    && levenshtein($x, $y) <= max(1, intdiv(min(strlen($x), strlen($y)), 6))) {
-                    $link($a, $b, 'similar');
+            // A common sound-alike name: compare within each county only.
+            $groups = count($ids) <= self::BUCKET_LIMIT
+                ? [$ids]
+                : array_values(collect($ids)->groupBy(fn ($id) => $people[$id]['county'])->map->all()->all());
+            foreach ($groups as $group) {
+                if (count($group) < 2 || count($group) > self::BUCKET_LIMIT) {
+                    continue;
                 }
-            });
+                self::eachPair($group, function ($a, $b) use ($people, $link, $agree) {
+                    $x = self::collapseDoubles($people[$a]['sorted']);
+                    $y = self::collapseDoubles($people[$b]['sorted']);
+                    // "Ward Rep 1" and "Ward Rep 2" differ on purpose.
+                    if ($people[$a]['sorted'] !== $people[$b]['sorted']
+                        && preg_replace('/\D+/', '', $x) === preg_replace('/\D+/', '', $y)
+                        && levenshtein($x, $y) <= max(1, intdiv(min(strlen($x), strlen($y)), 6))
+                        && $agree($a, $b)) {
+                        $link($a, $b, 'similar');
+                    }
+                });
+            }
         }
 
         foreach ($buckets['short'] as $key => $shortIds) {
             $longIds = array_values(array_unique($buckets['long'][$key] ?? []));
-            if ($longIds === [] || count($shortIds) * count($longIds) > self::BUCKET_LIMIT) {
+            if ($longIds === []) {
                 continue;
             }
+            $pairs = [];
             foreach ($shortIds as $a) {
                 foreach ($longIds as $b) {
+                    if ($a !== $b && $agree($a, $b)) {
+                        $pairs[] = [$a, $b];
+                    }
+                }
+            }
+            // A short, common name ("Mary Wanjiku") inside many longer ones proves nothing.
+            if (count($pairs) <= self::BUCKET_LIMIT) {
+                foreach ($pairs as [$a, $b]) {
                     $link($a, $b, 'subset');
                 }
             }
@@ -252,18 +294,37 @@ class CandidateDuplicateScanService
         }, $groups));
     }
 
-    /** @return array<int, string> every two-word combination, alphabetical */
-    private static function pairsOf(array $sorted): array
+    /**
+     * Every shorter form of a name with two or more words, words kept A-Z.
+     *
+     * @param  array<int, string>  $sorted
+     * @return array<int, string>
+     */
+    private static function shorterFormsOf(array $sorted): array
     {
-        $pairs = [];
         $n = count($sorted);
-        for ($i = 0; $i < $n; $i++) {
-            for ($j = $i + 1; $j < $n; $j++) {
-                $pairs[] = $sorted[$i].' '.$sorted[$j];
+        $forms = [];
+        // Each bit mask picks a subset of the words; skip the full name and single words.
+        for ($mask = 1; $mask < (1 << $n) - 1; $mask++) {
+            if (substr_count(decbin($mask), '1') < 2) {
+                continue;
             }
+            $words = [];
+            for ($i = 0; $i < $n; $i++) {
+                if ($mask & (1 << $i)) {
+                    $words[] = $sorted[$i];
+                }
+            }
+            $forms[] = implode(' ', $words);
         }
 
-        return array_unique($pairs);
+        return array_values(array_unique($forms));
+    }
+
+    /** "Ojaamong" and "Ojamong", "Mohammed" and "Mohamed": doubled letters count once. */
+    private static function collapseDoubles(string $value): string
+    {
+        return preg_replace('/(.)\1+/', '$1', $value) ?? $value;
     }
 
     private static function eachPair(array $ids, callable $fn): void

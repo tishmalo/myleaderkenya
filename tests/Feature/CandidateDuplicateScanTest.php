@@ -101,6 +101,47 @@ class CandidateDuplicateScanTest extends TestCase
         $this->assertSame(['similar'], $reasons['Wanjiro Mwangi']);
     }
 
+    public function test_the_scan_catches_order_spacing_shorter_and_spelling_differences(): void
+    {
+        $mp = Position::firstOrCreate(['name' => 'Member Of Parliament'], ['description' => 'MP']);
+
+        // 1. Other order (matched whatever the details say).
+        $this->candidate('Geoffrey Makokha Odanga', ['county' => 'Busia']);
+        $this->candidate('Geoffrey Odanga Makokha', ['county' => 'Kakamega']);
+        // 2. Different spacing.
+        $this->candidate('Abdirahman Hussein Weytan Mohamed', ['county' => 'Wajir']);
+        $this->candidate('Abdirahman Husseinweytan Mohamed', ['county' => '']);
+        // 3. Shorter version, one record with no county.
+        $this->candidate('Evanson Nthiga', ['county' => 'Embu']);
+        $this->candidate('Evanson Nthiga Muthuri', ['county' => '']);
+        // 4. Spelling, one record with no county.
+        $this->candidate('Sospeter Ojaamong', ['county' => 'Busia']);
+        $this->candidate('Sospeter Ojamong', ['county' => '']);
+
+        // Not the same people: their details disagree.
+        $this->candidate('Mercy Atieno', ['county' => 'Siaya']);
+        $this->candidate('Mercy Atieno Okoth', ['county' => 'Kisumu']);           // shorter, other county
+        $this->candidate('Daniel Kiprotich', ['county' => 'Nandi']);
+        $this->candidate('Daniel Kiprotic', ['county' => 'Nandi', 'position_id' => $mp->id]); // spelling, other seat
+
+        $scan = app(CandidateDuplicateScanService::class)->scan();
+
+        $this->assertSame([
+            ['Abdirahman Hussein Weytan Mohamed', 'Abdirahman Husseinweytan Mohamed'],
+            ['Evanson Nthiga', 'Evanson Nthiga Muthuri'],
+            ['Geoffrey Makokha Odanga', 'Geoffrey Odanga Makokha'],
+            ['Sospeter Ojaamong', 'Sospeter Ojamong'],
+        ], $this->groupNames());
+
+        $reasons = CandidateDuplicateScanGroup::query()->with('candidates')->get()
+            ->mapWithKeys(fn ($g) => [$g->candidates->pluck('name')->sort()->first() => $g->reasons]);
+        $this->assertSame(['reordered'], $reasons['Geoffrey Makokha Odanga']);
+        $this->assertSame(['spacing'], $reasons['Abdirahman Hussein Weytan Mohamed']);
+        $this->assertSame(['subset'], $reasons['Evanson Nthiga']);
+        $this->assertSame(['similar'], $reasons['Sospeter Ojaamong']);
+        $this->assertSame(4, $scan->group_count);
+    }
+
     public function test_a_phone_on_many_aspirants_is_treated_as_a_placeholder(): void
     {
         foreach (['Alpha One', 'Bravo Two', 'Charlie Three', 'Delta Four', 'Echo Five', 'Foxtrot Six', 'Golf Seven'] as $name) {

@@ -128,7 +128,7 @@
                         <li><i class="fas fa-check mr-2 text-emerald-500"></i>{{ $reasonLabel }}</li>
                     @endforeach
                 </ul>
-                <p class="mt-3 text-xs text-zinc-500">Exactly the same names are on the Same name tab. Nothing is changed by scanning: you decide what to merge, delete or keep.</p>
+                <p class="mt-3 text-xs text-zinc-500">Shorter versions and similar spellings are matched only when the two records' position and county do not disagree (a blank one is fine). Exactly the same names are on the Same name tab. Nothing is changed by scanning: you decide what to merge, delete or keep.</p>
             </div>
             <form method="POST" action="{{ route('candidate-duplicates.scan') }}" data-scan-form>
                 @csrf

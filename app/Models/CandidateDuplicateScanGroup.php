@@ -13,9 +13,10 @@ class CandidateDuplicateScanGroup extends Model
     public const REASONS = [
         'phone' => 'Same phone number',
         'email' => 'Same email address',
-        'reordered' => 'Same name in another order, or with a title or initial',
-        'subset' => 'One name is a shorter form of the other (same position and county)',
-        'similar' => 'Similar spelling (same position and county)',
+        'reordered' => 'Same names in another order, or with a title or initial',
+        'spacing' => 'Same name with different spacing',
+        'subset' => 'One name is a shorter version of the other',
+        'similar' => 'Similar spelling',
     ];
 
     protected $fillable = ['scan_id', 'reasons', 'score', 'dismissed_at'];
