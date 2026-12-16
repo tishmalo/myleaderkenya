@@ -10,7 +10,6 @@ return [
         [
             'label' => 'Voter',
             'children' => [
-                ['label' => 'Counties', 'route' => 'counties.public', 'active' => ['counties.public', 'county.show']],
                 ['label' => 'Live stats', 'route' => 'live-stats.public', 'active' => ['live-stats.public']],
                 ['label' => 'Download App', 'route' => 'download-app.public', 'active' => ['download-app.public']],
                 ['label' => 'Coordinators Guide', 'route' => 'coordinators-guide.public', 'active' => ['coordinators-guide.public']],
@@ -28,6 +27,11 @@ return [
                     'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                 ],
             ],
+        ],
+        [
+            'label' => 'Counties',
+            'route' => 'counties.public',
+            'active' => ['counties.public', 'county.show', 'aspirants.public.county'],
         ],
         [
             'label' => 'News',

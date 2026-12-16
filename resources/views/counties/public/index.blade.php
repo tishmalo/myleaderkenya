@@ -47,11 +47,12 @@
     .county-card { position: relative; min-height: 200px; border-radius: 18px; overflow: hidden; display: block; background: var(--lt-bg-141414, #141414); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1))); text-decoration: none; box-shadow: 0 24px 60px rgba(0,0,0,calc(0.35 * var(--lt-shadow, 1))); }
     .county-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
     .county-card:hover img { transform: scale(1.05); }
-    .county-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.55)); }
-    .county-card-placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; font-weight: 800; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + .14 * var(--lt-text-k, 1))); background: linear-gradient(135deg, rgba(187,0,0,.2), rgba(0,102,0,.2)); }
+    /* The name and count sit on the photo, so the shade stays dark and the text white in both themes. */
+    .county-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.82) 100%); }
+    .county-card-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 40px; font-size: 64px; font-weight: 800; color: rgba(255,255,255,.22); background: linear-gradient(135deg, #5c1010, #123d1f); }
     .county-card-label, .county-card-meta { position: absolute; left: 0; right: 0; z-index: 1; padding: 0 22px; }
-    .county-card-label { bottom: 44px; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; color: var(--lt-fg-ffffff, #fff); }
-    .county-card-meta { bottom: 20px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lt-fg-34d399, #34d399); }
+    .county-card-label { bottom: 44px; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; color: #fff !important; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .county-card-meta { bottom: 20px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7 !important; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
     .county-card:hover { border-color: rgba(0,168,107,.4); }
     .county-directory-empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--lt-fg-a1a1aa, #a1a1aa); }
     @media (max-width: 640px) { .county-directory-hero, .county-directory-shell { padding-left: 16px; padding-right: 16px; } }
