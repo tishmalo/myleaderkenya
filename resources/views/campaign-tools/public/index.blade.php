@@ -15,6 +15,8 @@ h1,h2,h3 { font-family:'Oswald', sans-serif; }
 .ct-hero h1 em { color:var(--green-bright); font-style:normal; }
 .ct-hero p { max-width:720px; margin:0 auto; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.62 * var(--lt-text-k, 1))); font-size:18px; line-height:1.7; }
     .ct-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    @media (max-width:1100px) { .ct-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:640px) { .ct-grid { grid-template-columns:1fr; } }
     .ct-rail-wrap { max-width: var(--site-max); margin:0 auto; padding:64px var(--site-pad) 90px; }
 .ct-card { position:relative; display:flex; flex-direction:column; min-height:360px; background:var(--lt-bg-151515, #151515); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1))); border-radius:18px; overflow:hidden; text-decoration:none; transition:border-color .25s, transform .25s, box-shadow .25s; }
 .ct-card:hover { border-color:rgba(0,168,107,0.35); transform:translateY(-4px); box-shadow:0 24px 60px rgba(0,0,0,calc(0.45 * var(--lt-shadow, 1))); }

@@ -20,13 +20,14 @@ h1,h2,h3 { font-family:'Oswald',sans-serif; }
 .ct-hero-card { position:relative; overflow:hidden; border-radius:20px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1))); background:var(--lt-bg-141414, #141414); box-shadow:0 38px 80px rgba(0,0,0,calc(0.45 * var(--lt-shadow, 1))); }
 .ct-hero-img { height:min(520px,52vw); min-height:340px; }
 .ct-hero-img img { width:100%; height:100%; object-fit:cover; display:block; }
-.ct-hero-no-img { height:360px; background:linear-gradient(135deg, rgba(187,0,0,0.2), rgba(0,102,0,0.16)); }
-.ct-hero-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(10,10,10,0.92), rgba(10,10,10,0.34), transparent); }
+.ct-hero-no-img { height:360px; background:linear-gradient(135deg, #5c1010, #123d1f); }
+/* The title sits on the picture: the shade stays dark and the text light in both themes, whatever the image. */
+.ct-hero-overlay { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.72) 38%, rgba(0,0,0,.25) 72%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,.45), rgba(0,0,0,0) 65%); }
 .ct-hero-content { position:absolute; left:0; right:0; bottom:0; padding:42px; }
-.ct-kicker { display:inline-flex; align-items:center; gap:8px; color:var(--green-bright); font-size:11px; font-weight:800; letter-spacing:2.3px; text-transform:uppercase; margin-bottom:16px; }
-.ct-kicker::before { content:''; width:28px; height:2px; background:var(--green-bright); }
-.ct-title { font-size:clamp(34px,5vw,64px); line-height:1; margin:0 0 18px; color:var(--lt-fg-ffffff, white); }
-.ct-excerpt { max-width:720px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.68 * var(--lt-text-k, 1))); line-height:1.7; font-size:18px; }
+.ct-kicker { display:inline-flex; align-items:center; gap:8px; color:#34d399 !important; text-shadow:0 1px 6px rgba(0,0,0,.6); font-size:11px; font-weight:800; letter-spacing:2.3px; text-transform:uppercase; margin-bottom:16px; }
+.ct-kicker::before { content:''; width:28px; height:2px; background:#34d399; }
+.ct-title { font-size:clamp(34px,5vw,64px); line-height:1; margin:0 0 18px; color:#fff !important; text-shadow:0 2px 16px rgba(0,0,0,.55); }
+.ct-excerpt { max-width:720px; color:rgba(255,255,255,.88) !important; text-shadow:0 1px 8px rgba(0,0,0,.6); line-height:1.7; font-size:18px; }
 .ct-content-wrap { max-width:900px; margin:0 auto; padding:56px 32px 96px; }
 .ct-content { background:var(--lt-bg-141414, #141414); border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1))); border-radius:18px; padding:36px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.72 * var(--lt-text-k, 1))); font-size:17px; line-height:1.85; }
 .ct-content p { margin:0 0 1.2em; }
