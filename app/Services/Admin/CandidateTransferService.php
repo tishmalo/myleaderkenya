@@ -168,12 +168,24 @@ class CandidateTransferService
             },
             'text' => $header === 'phone',
         ], self::TEMPLATE_COLUMNS));
+        // Example rows use this site's own position and party names, so they import as they are.
         $photo = resource_path(self::TEMPLATE_PHOTO);
-        $writer->addRow(self::TEMPLATE_SAMPLE_ROW, is_file($photo) ? [0 => $photo] : []);
+        $county = $positions->first(fn ($p) => ($n = CandidateService::importLocationNeeds((string) $p->name))['county'] && ! $n['constituency'])
+            ?? $positions->first();
+        $party = $parties->first();
+        $first = self::TEMPLATE_SAMPLE_ROW;
+        if ($county) {
+            $needs = CandidateService::importLocationNeeds((string) $county->name);
+            $first[6] = $county->name;
+            $first[8] = $needs['constituency'] ? 'Westlands' : '';
+            $first[9] = $needs['ward'] ? 'Parklands/Highridge' : '';
+        }
+        $first[5] = $party ? ($party->abbreviation ?: $party->name) : '';
+        $writer->addRow($first, is_file($photo) ? [0 => $photo] : []);
 
-        // A second example showing the location an MCA needs, using this site's own position name.
+        // A second example showing the location an MCA needs.
         $mca = $positions->first(fn ($p) => CandidateService::importLocationNeeds((string) $p->name)['ward']);
-        if ($mca) {
+        if ($mca && $mca->isNot($county)) {
             $writer->addRow([null, 'John Kamau', '', '0722000111', '', '', $mca->name, 'Nakuru', 'Gilgil', 'Elementaita', 'Example row: delete before importing', '']);
         }
 

@@ -435,6 +435,31 @@ class CandidateSpreadsheetTransferTest extends TestCase
         \Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_contains($request->url(), '192.168.1.10'));
     }
 
+    public function test_the_template_examples_use_this_sites_positions_and_errors_name_the_accepted_ones(): void
+    {
+        Storage::fake('public');
+        // A site whose only position is an MP, and no parties yet.
+        $this->position('Member Of Parliament');
+
+        $file = $this->actingAs($this->admin())->get(route('candidates.import.template'))->assertOk()->getFile()->getPathname();
+        $copy = $this->tempPath();
+        copy($file, $copy);
+
+        $book = $this->readWorkbook($copy);
+        $this->assertSame('Member Of Parliament', $book['rows'][2][6]);
+        $this->assertSame('Westlands', $book['rows'][2][8], 'an MP needs a constituency, so the example fills one');
+        $this->assertSame('', $book['rows'][2][5] ?? '', 'no party on this site, so the example leaves it blank');
+
+        $result = app(CandidateService::class)->importCandidatesFromFile($copy);
+        $this->assertSame(1, $result['imported'], implode('; ', $result['errors']));
+
+        $path = $this->tempPath('.csv');
+        file_put_contents($path, "name,position,county\nSomeone,Governor,Nairobi\nNobody,,Nairobi\n");
+        $result = app(CandidateService::class)->importCandidatesFromFile($path);
+        $this->assertSame('Row 2: unknown position "Governor". Use one of: Member Of Parliament (or add it under Positions).', $result['errors'][0]);
+        $this->assertSame('Row 3: the position is missing. Use one of: Member Of Parliament.', $result['errors'][1]);
+    }
+
     public function test_the_listing_filters_by_county_constituency_and_ward(): void
     {
         $mca = $this->position('MCA');

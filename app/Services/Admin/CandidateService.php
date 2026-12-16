@@ -950,7 +950,10 @@ class CandidateService
             }
 
             if ($positionName === '' || ! isset($positions[$positionName])) {
-                $errors[] = "Row {$rowNumber}: unknown or missing position \"{$positionLabel}\".";
+                $accepted = $positions->map(fn (Position $p) => $p->name)->sort()->take(12)->join(', ');
+                $errors[] = $positionLabel === ''
+                    ? "Row {$rowNumber}: the position is missing. Use one of: {$accepted}."
+                    : "Row {$rowNumber}: unknown position \"{$positionLabel}\". Use one of: {$accepted} (or add it under Positions).";
                 continue;
             }
 
@@ -960,7 +963,7 @@ class CandidateService
             if ($partyRaw !== '') {
                 $partyKey = Str::lower($partyRaw);
                 if (! isset($parties[$partyKey])) {
-                    $errors[] = "Row {$rowNumber}: unknown political party \"{$partyRaw}\".";
+                    $errors[] = "Row {$rowNumber}: unknown political party \"{$partyRaw}\". Use a name or abbreviation from the template's Parties sheet, or leave it blank.";
                     continue;
                 }
                 $partyId = $parties[$partyKey]->id;
