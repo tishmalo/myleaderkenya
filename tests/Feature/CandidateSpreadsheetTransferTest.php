@@ -295,9 +295,11 @@ class CandidateSpreadsheetTransferTest extends TestCase
         $this->assertStringContainsString('aspirants_import_template.xlsx', (string) $response->headers->get('content-disposition'));
 
         $book = $this->readWorkbook($response->getFile()->getPathname());
-        $this->assertSame(['name', 'nick_name', 'phone', 'email', 'political_party', 'position', 'county', 'constituency', 'ward', 'about'], $book['rows'][1]);
-        $this->assertSame('Jane Doe', $book['rows'][2][0]);
-        $this->assertSame('0712345678', $book['rows'][2][2]);
+        $this->assertSame(['photo', 'name', 'nick_name', 'phone', 'email', 'political_party', 'position', 'county', 'constituency', 'ward', 'about', 'photo_url'], $book['rows'][1]);
+        $this->assertSame('Jane Doe', $book['rows'][2][1]);
+        $this->assertSame('0712345678', $book['rows'][2][3]);
+        // The example row carries an example photo in its photo cell.
+        $this->assertSame(0, $book['images'][2][0]['column']);
     }
 
     public function test_the_template_carries_a_guide_and_the_accepted_positions_and_parties(): void
@@ -332,9 +334,105 @@ class CandidateSpreadsheetTransferTest extends TestCase
         // The example rows import cleanly: the importer reads the first sheet only.
         $copy = $this->tempPath();
         copy($file, $copy);
+        Storage::fake('public');
         $result = app(CandidateService::class)->importCandidatesFromFile($copy);
         $this->assertSame(2, $result['imported'], implode('; ', $result['errors']));
         $this->assertSame('Elementaita', Candidate::where('name', 'John Kamau')->value('ward'));
+        // The example picture became Jane Doe's profile photo.
+        $photo = Candidate::where('name', 'Jane Doe')->value('profile_picture');
+        $this->assertNotNull($photo);
+        Storage::disk('public')->assertExists($photo);
+    }
+
+    /**
+     * A workbook as Excel 365 saves it when a picture is placed in a cell
+     * (Insert > Picture > Place in Cell): the cell has vm="1" and the
+     * picture is reached through metadata.xml and xl/richData.
+     */
+    private function inCellPictureWorkbook(string $jpeg): string
+    {
+        $path = $this->tempPath();
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/></Types>');
+        $zip->addFromString('_rels/.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+        $zip->addFromString('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'.$rel.'"><sheets><sheet name="Aspirants" sheetId="1" r:id="rId1"/></sheets></workbook>');
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata" Target="metadata.xml"/></Relationships>');
+        $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+            .'<row r="1"><c r="A1" t="inlineStr"><is><t>photo</t></is></c><c r="B1" t="inlineStr"><is><t>name</t></is></c><c r="C1" t="inlineStr"><is><t>position</t></is></c><c r="D1" t="inlineStr"><is><t>county</t></is></c></row>'
+            .'<row r="2"><c r="A2" t="e" vm="1"><v>#VALUE!</v></c><c r="B2" t="inlineStr"><is><t>Cell Photo Person</t></is></c><c r="C2" t="inlineStr"><is><t>Governor</t></is></c><c r="D2" t="inlineStr"><is><t>Nairobi</t></is></c></row>'
+            .'</sheetData></worksheet>');
+        $zip->addFromString('xl/metadata.xml', '<?xml version="1.0"?><metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xlrd="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"><metadataTypes count="1"><metadataType name="XLRICHVALUE" minSupportedVersion="120000"/></metadataTypes><futureMetadata name="XLRICHVALUE" count="1"><bk><extLst><ext uri="{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}"><xlrd:rvb i="0"/></ext></extLst></bk></futureMetadata><valueMetadata count="1"><bk><rc t="1" v="0"/></bk></valueMetadata></metadata>');
+        $zip->addFromString('xl/richData/rdrichvaluestructure.xml', '<?xml version="1.0"?><rvStructures xmlns="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata" count="1"><s t="_localImage"><k n="_rvRel:LocalImageIdentifier" t="i"/><k n="CalcOrigin" t="i"/></s></rvStructures>');
+        $zip->addFromString('xl/richData/rdrichvalue.xml', '<?xml version="1.0"?><rvData xmlns="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata" count="1"><rv s="0"><v>0</v><v>5</v></rv></rvData>');
+        $zip->addFromString('xl/richData/richValueRel.xml', '<?xml version="1.0"?><richValueRels xmlns="http://schemas.microsoft.com/office/spreadsheetml/2022/richvaluerel" xmlns:r="'.$rel.'"><rel r:id="rId1"/></richValueRels>');
+        $zip->addFromString('xl/richData/_rels/richValueRel.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'.$rel.'/image" Target="../media/image1.jpeg"/></Relationships>');
+        $zip->addFile($jpeg, 'xl/media/image1.jpeg');
+        $zip->close();
+
+        return $path;
+    }
+
+    public function test_a_picture_placed_in_a_cell_becomes_the_profile_photo(): void
+    {
+        Storage::fake('public');
+        $this->position('Governor');
+        $jpeg = $this->jpeg();
+
+        $reader = SpreadsheetReader::open($this->inCellPictureWorkbook($jpeg));
+        $images = $reader->images();
+        $this->assertSame(0, $images[2][0]['column']);
+        $this->assertSame(file_get_contents($jpeg), $images[2][0]['bytes']);
+
+        $result = app(CandidateService::class)->importCandidatesFromFile($this->inCellPictureWorkbook($jpeg));
+        $this->assertSame(1, $result['imported'], implode('; ', $result['errors']));
+        $photo = Candidate::where('name', 'Cell Photo Person')->value('profile_picture');
+        $this->assertNotNull($photo);
+        $this->assertSame(file_get_contents($jpeg), Storage::disk('public')->get($photo));
+    }
+
+    public function test_a_photo_link_is_used_when_the_row_has_no_picture(): void
+    {
+        Storage::fake('public');
+        $this->position('Governor');
+        Storage::disk('public')->put('candidates/exported.jpg', file_get_contents($this->jpeg()));
+        \Illuminate\Support\Facades\Http::fake([
+            '93.184.216.34/good.jpg' => \Illuminate\Support\Facades\Http::response(file_get_contents($this->jpeg()), 200, ['Content-Type' => 'image/jpeg']),
+            '93.184.216.34/page.html' => \Illuminate\Support\Facades\Http::response('<html>not a picture</html>', 200, ['Content-Type' => 'text/html']),
+            '93.184.216.34/missing.jpg' => \Illuminate\Support\Facades\Http::response('', 404),
+        ]);
+        $own = rtrim((string) config('app.url'), '/').'/storage/candidates/exported.jpg';
+
+        $path = $this->tempPath('.csv');
+        file_put_contents($path, "name,position,county,photo_url\n"
+            ."Remote Photo,Governor,Nairobi,http://93.184.216.34/good.jpg\n"
+            ."Own Photo,Governor,Nairobi,{$own}\n"
+            ."Html Link,Governor,Nairobi,http://93.184.216.34/page.html\n"
+            ."Gone Link,Governor,Nairobi,http://93.184.216.34/missing.jpg\n"
+            ."Private Link,Governor,Nairobi,http://192.168.1.10/photo.jpg\n"
+            ."No Link,Governor,Nairobi,\n");
+
+        $result = app(CandidateService::class)->importCandidatesFromFile($path);
+
+        $this->assertSame(6, $result['imported']);
+        $this->assertSame([], $result['errors'], 'a photo that cannot be used never skips the row');
+        $this->assertCount(3, $result['notes']);
+        $this->assertStringContainsString('Row 4: the photo link is not an image', $result['notes'][0]);
+        $this->assertStringContainsString('Row 5: the photo link answered 404', $result['notes'][1]);
+        $this->assertStringContainsString('Row 6: the photo link does not point to a public website', $result['notes'][2]);
+
+        foreach (['Remote Photo', 'Own Photo'] as $name) {
+            $photo = Candidate::where('name', $name)->value('profile_picture');
+            $this->assertNotNull($photo, $name);
+            Storage::disk('public')->assertExists($photo);
+        }
+        // The own-site photo is copied, so deleting either aspirant keeps the other's photo.
+        $this->assertNotSame('candidates/exported.jpg', Candidate::where('name', 'Own Photo')->value('profile_picture'));
+        foreach (['Html Link', 'Gone Link', 'Private Link', 'No Link'] as $name) {
+            $this->assertNull(Candidate::where('name', $name)->value('profile_picture'), $name);
+        }
+        \Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_contains($request->url(), '192.168.1.10'));
     }
 
     public function test_the_listing_filters_by_county_constituency_and_ward(): void

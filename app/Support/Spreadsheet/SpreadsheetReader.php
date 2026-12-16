@@ -30,6 +30,8 @@ class SpreadsheetReader
 
     private ?string $sheetPath = null;
 
+    private string $workbookPath = 'xl/workbook.xml';
+
     /** @var array<int, string> */
     private array $sharedStrings = [];
 
@@ -81,6 +83,25 @@ class SpreadsheetReader
             return [];
         }
 
+        $images = $this->drawingImages();
+        foreach ($this->inCellImages() as $row => $pictures) {
+            foreach ($pictures as $picture) {
+                $images[$row][] = $picture;
+            }
+        }
+        ksort($images);
+
+        return $images;
+    }
+
+    /**
+     * Pictures floating over the sheet (Insert > Picture > Place over Cells),
+     * keyed by the row their top-left corner sits in.
+     *
+     * @return array<int, array<int, array{column:int, bytes:string, extension:string}>>
+     */
+    private function drawingImages(): array
+    {
         $drawingPath = $this->relatedPart($this->sheetPath, 'drawing');
         if (! $drawingPath) {
             return [];
@@ -118,6 +139,120 @@ class SpreadsheetReader
                 'column' => (int) $col->textContent,
                 'bytes' => $bytes,
                 'extension' => strtolower(pathinfo($target, PATHINFO_EXTENSION)),
+            ];
+        }
+
+        return $images;
+    }
+
+    /**
+     * Pictures placed inside a cell (Excel 365: Insert > Picture > Place in
+     * Cell). Such a cell carries vm="n"; metadata.xml turns n into a rich
+     * value, whose _rvRel:LocalImageIdentifier picks a picture through
+     * richData/richValueRel.xml.
+     *
+     * @return array<int, array<int, array{column:int, bytes:string, extension:string}>>
+     */
+    private function inCellImages(): array
+    {
+        $metadataPath = $this->relatedPart($this->workbookPath, 'sheetMetadata') ?? 'xl/metadata.xml';
+        $metadataXml = $this->zip->getFromName($metadataPath);
+        $richXml = $this->zip->getFromName('xl/richData/rdrichvalue.xml');
+        $relPath = 'xl/richData/richValueRel.xml';
+        $relXml = $this->zip->getFromName($relPath);
+        if ($metadataXml === false || $richXml === false || $relXml === false) {
+            return [];
+        }
+
+        // Cells holding a picture.
+        $cells = [];
+        $reader = new XMLReader;
+        $sheetXml = $this->zip->getFromName($this->sheetPath);
+        if ($sheetXml === false || ! $reader->XML($sheetXml, null, LIBXML_NONET | LIBXML_COMPACT)) {
+            return [];
+        }
+        unset($sheetXml);
+        while ($reader->read()) {
+            if ($reader->nodeType === XMLReader::ELEMENT && $reader->localName === 'c' && ($vm = $reader->getAttribute('vm')) !== null) {
+                if (preg_match('/^([A-Z]+)(\d+)$/i', (string) $reader->getAttribute('r'), $m)) {
+                    $cells[] = ['row' => (int) $m[2], 'column' => self::columnIndex($m[1]), 'vm' => (int) $vm];
+                }
+            }
+        }
+        $reader->close();
+        if ($cells === []) {
+            return [];
+        }
+
+        $xpath = fn (string $xml) => new DOMXPath($this->loadXml($xml));
+
+        // vm (1-based) -> rich value index.
+        $meta = $xpath($metadataXml);
+        $typeNames = [];
+        foreach ($meta->query("//*[local-name()='metadataTypes']/*[local-name()='metadataType']") as $type) {
+            $typeNames[] = $type->getAttribute('name');
+        }
+        $richIndexes = [];
+        foreach ($meta->query("//*[local-name()='futureMetadata'][@name='XLRICHVALUE']/*[local-name()='bk']") as $bk) {
+            $rvb = $meta->query(".//*[local-name()='rvb']", $bk)->item(0);
+            $richIndexes[] = $rvb instanceof DOMElement ? (int) $rvb->getAttribute('i') : null;
+        }
+        $valueToRich = [];
+        foreach ($meta->query("//*[local-name()='valueMetadata']/*[local-name()='bk']") as $i => $bk) {
+            $rc = $meta->query("*[local-name()='rc']", $bk)->item(0);
+            if ($rc instanceof DOMElement && ($typeNames[(int) $rc->getAttribute('t') - 1] ?? null) === 'XLRICHVALUE') {
+                $valueToRich[$i + 1] = $richIndexes[(int) $rc->getAttribute('v')] ?? null;
+            }
+        }
+
+        // Rich value -> picture number, by the position of the image key in its structure.
+        $keyPositions = [];
+        $structureXml = $this->zip->getFromName('xl/richData/rdrichvaluestructure.xml');
+        if ($structureXml !== false) {
+            $structures = $xpath($structureXml);
+            foreach ($structures->query("//*[local-name()='s']") as $i => $structure) {
+                foreach ($structures->query("*[local-name()='k']", $structure) as $k => $key) {
+                    if ($key->getAttribute('n') === '_rvRel:LocalImageIdentifier') {
+                        $keyPositions[$i] = $k;
+                    }
+                }
+            }
+        }
+        $rich = $xpath($richXml);
+        $richToPicture = [];
+        foreach ($rich->query("//*[local-name()='rv']") as $i => $rv) {
+            $values = $rich->query("*[local-name()='v']", $rv);
+            $position = $keyPositions[(int) $rv->getAttribute('s')] ?? 0;
+            $value = $values->item($position)?->textContent;
+            if ($value !== null && is_numeric($value)) {
+                $richToPicture[$i] = (int) $value;
+            }
+        }
+
+        // Picture number -> file in the workbook.
+        $targets = $this->relationshipTargets($relPath);
+        $pictureFiles = [];
+        $rels = $xpath($relXml);
+        foreach ($rels->query("//*[local-name()='rel']") as $i => $rel) {
+            $id = $rel->getAttributeNS(self::NS_REL, 'id') ?: $rel->getAttribute('r:id');
+            if (isset($targets[$id])) {
+                $pictureFiles[$i] = $targets[$id];
+            }
+        }
+
+        $images = [];
+        foreach ($cells as $cell) {
+            $richIndex = $valueToRich[$cell['vm']] ?? null;
+            $file = $richIndex === null ? null : ($pictureFiles[$richToPicture[$richIndex] ?? -1] ?? null);
+            $bytes = $file ? $this->zip->getFromName($file) : false;
+            if ($bytes === false || $bytes === '') {
+                continue;
+            }
+
+            $images[$cell['row']][] = [
+                'column' => $cell['column'],
+                'bytes' => $bytes,
+                'extension' => strtolower(pathinfo($file, PATHINFO_EXTENSION)),
             ];
         }
 
@@ -259,7 +394,7 @@ class SpreadsheetReader
         }
         $this->zip = $zip;
 
-        $workbookPath = $this->relatedPart('', 'officeDocument') ?? 'xl/workbook.xml';
+        $workbookPath = $this->workbookPath = $this->relatedPart('', 'officeDocument') ?? 'xl/workbook.xml';
         $workbookXml = $zip->getFromName($workbookPath);
         if ($workbookXml === false) {
             throw new RuntimeException('The uploaded file is not a valid Excel workbook.');

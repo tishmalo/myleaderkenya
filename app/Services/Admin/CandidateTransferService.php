@@ -19,14 +19,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class CandidateTransferService
 {
     private const TEMPLATE_COLUMNS = [
-        'name', 'nick_name', 'phone', 'email', 'political_party',
-        'position', 'county', 'constituency', 'ward', 'about',
+        'photo', 'name', 'nick_name', 'phone', 'email', 'political_party',
+        'position', 'county', 'constituency', 'ward', 'about', 'photo_url',
     ];
 
     private const TEMPLATE_SAMPLE_ROW = [
-        'Jane Doe', 'JD', '0712345678', 'jane@example.com', 'UDA',
-        'Governor', 'Nairobi', '', '', 'About text',
+        null, 'Jane Doe', 'JD', '0712345678', 'jane@example.com', 'UDA',
+        'Governor', 'Nairobi', '', '', 'About text', '',
     ];
+
+    /** The example portrait placed in the template's Photo column. */
+    private const TEMPLATE_PHOTO = 'images/import-template-photo.jpg';
 
     public function __construct(
         private CandidateTransferRunRepositoryInterface $runs
@@ -158,18 +161,23 @@ class CandidateTransferService
         $writer = new XlsxWriter($path, 'Aspirants');
         $writer->setColumns(array_map(fn (string $header) => [
             'header' => $header,
-            'width' => in_array($header, ['about', 'email', 'name', 'political_party'], true) ? 28 : 16,
+            'width' => match ($header) {
+                'photo' => 12,
+                'about', 'email', 'name', 'political_party', 'photo_url' => 28,
+                default => 16,
+            },
             'text' => $header === 'phone',
         ], self::TEMPLATE_COLUMNS));
-        $writer->addRow(self::TEMPLATE_SAMPLE_ROW);
+        $photo = resource_path(self::TEMPLATE_PHOTO);
+        $writer->addRow(self::TEMPLATE_SAMPLE_ROW, is_file($photo) ? [0 => $photo] : []);
 
         // A second example showing the location an MCA needs, using this site's own position name.
         $mca = $positions->first(fn ($p) => CandidateService::importLocationNeeds((string) $p->name)['ward']);
         if ($mca) {
-            $writer->addRow(['John Kamau', '', '0722000111', '', '', $mca->name, 'Nakuru', 'Gilgil', 'Elementaita', 'Example row: delete before importing']);
+            $writer->addRow([null, 'John Kamau', '', '0722000111', '', '', $mca->name, 'Nakuru', 'Gilgil', 'Elementaita', 'Example row: delete before importing', '']);
         }
 
-        $writer->addInfoSheet('Guide', [18, 14, 70, 22], [
+        $writer->addInfoSheet('Guide', [18, 14, 80, 30], [
             ['Column', 'Required?', 'What to enter', 'Example'],
             ['name', 'Yes', 'Full name as it should appear on the profile. A name already on the site is listed on the Duplicates page.', 'Jane Doe'],
             ['nick_name', 'No', 'Name supporters know them by.', 'JD'],
@@ -181,7 +189,8 @@ class CandidateTransferService
             ['constituency', 'Depends', 'Required for MP and MCA.', 'Westlands'],
             ['ward', 'Depends', 'Required for MCA.', 'Parklands/Highridge'],
             ['about', 'No', 'A short biography.', ''],
-            ['Photo', 'No', 'Insert a picture over a row of the Aspirants sheet (Excel: Insert > Picture). It becomes that aspirant\'s profile photo.', ''],
+            ['photo', 'No', 'The aspirant\'s profile photo. Click the photo cell of the row, then Insert > Picture > Place in Cell (or Place over Cells and drag it onto the row). JPG, PNG, GIF or WebP, up to 5 MB. Replace the example picture with the real one.', '(picture)'],
+            ['photo_url', 'No', 'Instead of a picture: a web link to the photo (https://...). Used only when the row has no picture. A link that does not open as an image is skipped and the aspirant is imported without a photo.', 'https://example.com/photo.jpg'],
             ['', '', '', ''],
             ['Before importing', '', 'Keep the header row as it is. Delete the example rows. One aspirant per row. Save as .xlsx (or .csv), up to 20 MB.', ''],
             ['After importing', '', 'Imported aspirants wait as "Not published" until you publish them. Rows with problems are skipped and listed in the Import / Export Jobs panel.', ''],

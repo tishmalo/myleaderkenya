@@ -879,7 +879,7 @@ class CandidateService
      * Import aspirants from an Excel (.xlsx) or CSV file. Pictures placed on
      * a row of an Excel file become that aspirant's profile picture.
      *
-     * @return array{imported:int, linked:int, duplicates:int, errors:array<int, string>}
+     * @return array{imported:int, linked:int, duplicates:int, errors:array<int, string>, notes:array<int, string>}
      */
     public function importCandidatesFromFile(string $path): array
     {
@@ -925,6 +925,7 @@ class CandidateService
         $linked = 0;
         $duplicates = 0;
         $errors = [];
+        $notes = [];
 
         for (; $rows->valid(); $rows->next()) {
             $rowNumber = $rows->key();
@@ -989,6 +990,15 @@ class CandidateService
             try {
                 $picture = $this->storeImportedPicture($images[$rowNumber] ?? [], $header);
 
+                // No picture on the row: a photo link, as typed or as our own export writes it.
+                $photoUrl = trim((string) (($row['photo_url'] ?? '') !== '' ? $row['photo_url'] : ($row['profile_picture_url'] ?? '')));
+                if (! $picture && $photoUrl !== '') {
+                    ['path' => $picture, 'problem' => $problem] = $this->importedPictureFromUrl($photoUrl);
+                    if ($problem) {
+                        $notes[] = "Row {$rowNumber}: {$problem} Imported without a photo.";
+                    }
+                }
+
                 $result = $this->createImportedCandidate(array_filter([
                     'profile_picture' => $picture,
                 ]) + [
@@ -1022,7 +1032,7 @@ class CandidateService
             }
         }
 
-        return compact('imported', 'linked', 'duplicates', 'errors');
+        return compact('imported', 'linked', 'duplicates', 'errors', 'notes');
     }
 
     /**
@@ -1086,28 +1096,114 @@ class CandidateService
         usort($pictures, fn ($a, $b) => (int) ! in_array($a['column'], $photoColumns, true) <=> (int) ! in_array($b['column'], $photoColumns, true));
 
         foreach ($pictures as $picture) {
-            if (strlen($picture['bytes']) > 5 * 1024 * 1024) {
-                continue;
-            }
-
-            $info = @getimagesizefromstring($picture['bytes']);
-            $extension = match ($info[2] ?? null) {
-                IMAGETYPE_JPEG => 'jpg',
-                IMAGETYPE_PNG => 'png',
-                IMAGETYPE_GIF => 'gif',
-                IMAGETYPE_WEBP => 'webp',
-                default => null,
-            };
-
-            if ($extension) {
-                $path = 'candidates/'.Str::uuid()->toString().'.'.$extension;
-                Storage::disk('public')->put($path, $picture['bytes']);
-
+            if ($path = $this->saveImportedPictureBytes($picture['bytes'])) {
                 return $path;
             }
         }
 
         return null;
+    }
+
+    private const IMPORT_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+    /** Store picture bytes as a new profile photo, if they are a real image. */
+    private function saveImportedPictureBytes(string $bytes): ?string
+    {
+        if ($bytes === '' || strlen($bytes) > self::IMPORT_PHOTO_MAX_BYTES) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($bytes);
+        $extension = match ($info[2] ?? null) {
+            IMAGETYPE_JPEG => 'jpg',
+            IMAGETYPE_PNG => 'png',
+            IMAGETYPE_GIF => 'gif',
+            IMAGETYPE_WEBP => 'webp',
+            default => null,
+        };
+
+        if (! $extension) {
+            return null;
+        }
+
+        $path = 'candidates/'.Str::uuid()->toString().'.'.$extension;
+        Storage::disk('public')->put($path, $bytes);
+
+        return $path;
+    }
+
+    /**
+     * A photo given as a link. A link to this site's own storage (as our
+     * export writes it) is copied directly; any other https/http link is
+     * downloaded, but only from a public address, without redirects, within
+     * 10 seconds and 5 MB, and only if it is an image.
+     *
+     * @return array{path: ?string, problem: ?string}
+     */
+    private function importedPictureFromUrl(string $url): array
+    {
+        $public = Storage::disk('public');
+        $parts = parse_url($url);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $path = (string) ($parts['path'] ?? '');
+        $ownHosts = array_filter([strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)), 'localhost', '127.0.0.1']);
+
+        // Our own file: "candidates/x.jpg" or ".../storage/candidates/x.jpg" on this site.
+        $local = null;
+        if ($host === '' && ! str_contains($url, '://')) {
+            $local = ltrim(Str::after($path, '/storage/'), '/');
+        } elseif (in_array($host, $ownHosts, true) && str_contains($path, '/storage/')) {
+            $local = ltrim(Str::after($path, '/storage/'), '/');
+        }
+        if ($local !== null) {
+            $local = rawurldecode($local);
+            if ($local !== '' && ! str_contains($local, '..') && $public->exists($local)) {
+                $copy = $this->saveImportedPictureBytes((string) $public->get($local));
+
+                return $copy ? ['path' => $copy, 'problem' => null] : ['path' => null, 'problem' => 'the photo file on this site is not an image.'];
+            }
+
+            return ['path' => null, 'problem' => 'the photo file on this site was not found.'];
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return ['path' => null, 'problem' => 'the photo link is not a web address.'];
+        }
+
+        // Only public addresses: never the server itself or the private network.
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+        if ($addresses === [] || collect($addresses)->contains(fn ($ip) => ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE))) {
+            return ['path' => null, 'problem' => 'the photo link does not point to a public website.'];
+        }
+        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders(['User-Agent' => 'MyLeaderKenya-Import/1.0', 'Accept' => 'image/*'])
+                ->withOptions([
+                    'allow_redirects' => false,
+                    // Connect to the address checked above, not a second lookup.
+                    'curl' => [CURLOPT_RESOLVE => [$host.':'.$port.':'.$addresses[0]]],
+                    'on_headers' => function ($response) {
+                        if ((int) $response->getHeaderLine('Content-Length') > self::IMPORT_PHOTO_MAX_BYTES) {
+                            throw new \RuntimeException('too large');
+                        }
+                    },
+                ])
+                ->get($url);
+        } catch (\Throwable) {
+            return ['path' => null, 'problem' => 'the photo link could not be downloaded.'];
+        }
+
+        if (! $response->successful()) {
+            return ['path' => null, 'problem' => 'the photo link answered '.$response->status().'.'];
+        }
+
+        $saved = $this->saveImportedPictureBytes($response->body());
+
+        return $saved ? ['path' => $saved, 'problem' => null] : ['path' => null, 'problem' => 'the photo link is not an image up to 5 MB.'];
     }
 
     /**

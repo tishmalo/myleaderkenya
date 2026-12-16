@@ -588,7 +588,7 @@
             <div>
                 <h2 class="text-xl font-semibold text-white">Import Candidates</h2>
                 <p class="mt-1 text-sm text-zinc-400">
-                    Upload an <strong>Excel (.xlsx)</strong> file; CSV still works. A picture placed on a row becomes that aspirant's profile photo.
+                    Upload an <strong>Excel (.xlsx)</strong> file; CSV still works. A picture in a row's photo cell (Insert &gt; Picture &gt; Place in Cell, or placed over the row) becomes that aspirant's profile photo; a <code>photo_url</code> link works too.
                 </p>
             </div>
             <button type="button"
