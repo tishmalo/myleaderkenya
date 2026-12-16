@@ -24,8 +24,10 @@
                     @else
                         <div class="county-card-placeholder">{{ substr($county->name, 0, 1) }}</div>
                     @endif
-                    <span class="county-card-label">{{ $county->name }}</span>
-                    <span class="county-card-meta">{{ $county->approved_aspirant_count }} aspirant{{ $county->approved_aspirant_count !== 1 ? 's' : '' }}</span>
+                    <span class="county-card-caption">
+                        <span class="county-card-label">{{ $county->name }}</span>
+                        <span class="county-card-meta">{{ $county->approved_aspirant_count }} aspirant{{ $county->approved_aspirant_count !== 1 ? 's' : '' }}</span>
+                    </span>
                 </a>
             @empty
                 <div class="county-directory-empty">
@@ -50,9 +52,10 @@
     /* The name and count sit on the photo, so the shade stays dark and the text white in both themes. */
     .county-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.45) 62%, rgba(0,0,0,.82) 100%); }
     .county-card-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 40px; font-size: 64px; font-weight: 800; color: rgba(255,255,255,.22); background: linear-gradient(135deg, #5c1010, #123d1f); }
-    .county-card-label, .county-card-meta { position: absolute; left: 0; right: 0; z-index: 1; padding: 0 22px; }
-    .county-card-label { bottom: 44px; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; color: #fff !important; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-    .county-card-meta { bottom: 20px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7 !important; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+    /* A solid dark panel behind the name, so it reads on any photo, light or dark, in both themes. */
+    .county-card-caption { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 11px; border-radius: 12px; background: rgba(10,10,10,.82); border: 1px solid rgba(255,255,255,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .county-card-label { display: block; font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; line-height: 1.15; color: #fff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .county-card-meta { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7 !important; }
     .county-card:hover { border-color: rgba(0,168,107,.4); }
     .county-directory-empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--lt-fg-a1a1aa, #a1a1aa); }
     @media (max-width: 640px) { .county-directory-hero, .county-directory-shell { padding-left: 16px; padding-right: 16px; } }

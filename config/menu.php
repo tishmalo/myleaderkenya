@@ -16,6 +16,11 @@ return [
             ],
         ],
         [
+            'label' => 'Counties',
+            'route' => 'counties.public',
+            'active' => ['counties.public', 'county.show', 'aspirants.public.county'],
+        ],
+        [
             'label' => 'Aspirants',
             'route' => 'aspirants.public',
             'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
@@ -27,11 +32,6 @@ return [
                     'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                 ],
             ],
-        ],
-        [
-            'label' => 'Counties',
-            'route' => 'counties.public',
-            'active' => ['counties.public', 'county.show', 'aspirants.public.county'],
         ],
         [
             'label' => 'News',
