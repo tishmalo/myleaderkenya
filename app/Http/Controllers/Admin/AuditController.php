@@ -44,6 +44,7 @@ class AuditController extends Controller {
     {
         return array_filter([
             'actor' => $filters['contributor_actor'] ?? null,
+            'user_id' => $filters['contributor_id'] ?? null,
             'date_from' => $filters['contributor_from'] ?? null,
             'date_to' => $filters['contributor_to'] ?? null,
         ]);

@@ -5,6 +5,7 @@ namespace App\Services\Audit;
 use App\Contracts\Repositories\Audit\AuditRepositoryInterface;
 use App\Services\Admin\CandidateService;
 use App\Support\Spreadsheet\XlsxWriter;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -18,7 +19,7 @@ class ContributorExportService
     public function __construct(private AuditRepositoryInterface $audits) {}
 
     /**
-     * @param  array{actor?:string, date_from?:string, date_to?:string}  $filters
+     * @param  array{actor?:string, user_id?:int|string, date_from?:string, date_to?:string}  $filters
      */
     public function download(array $filters = []): BinaryFileResponse
     {
@@ -66,7 +67,11 @@ class ContributorExportService
         ));
         $writer->close();
 
+        // One contributor's file is named after them.
+        $only = count($totals) === 1 && (! empty($filters['user_id']) || ! empty($filters['actor']))
+            ? Str::slug(reset($totals)[0], '_') : '';
         $name = 'aspirant_contributors'
+            .($only !== '' ? '_'.$only : '')
             .(! empty($filters['date_from']) ? '_from_'.$filters['date_from'] : '')
             .(! empty($filters['date_to']) ? '_to_'.$filters['date_to'] : '')
             .'.xlsx';

@@ -89,6 +89,7 @@ class AuditRepository implements AuditRepositoryInterface
             ->where('audits.event', 'created')
             ->where('audits.auditable_type', $candidateMorph)
             ->whereNotNull('audits.user_id')
+            ->when($filters['user_id'] ?? null, fn ($q, $value) => $q->where('audits.user_id', (int) $value))
             ->when($filters['actor'] ?? null, fn ($q, $value) => $q->where('users.name', 'like', '%'.$value.'%'))
             ->when($filters['date_from'] ?? null, fn ($q, $value) => $q->whereDate('audits.created_at', '>=', $value))
             ->when($filters['date_to'] ?? null, fn ($q, $value) => $q->whereDate('audits.created_at', '<=', $value))

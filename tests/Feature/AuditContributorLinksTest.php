@@ -241,12 +241,13 @@ class AuditContributorLinksTest extends TestCase
         $gone->delete();
 
         $page = $this->actingAs($admin)->get(route('audits.index', ['contributor_actor' => 'Alice']))->assertOk();
-        $page->assertSee(route('audits.contributors.export', ['contributor_actor' => 'Alice']), false);
+        $page->assertSee('formaction="'.route('audits.contributors.export').'"', false);
+        $page->assertSee(route('audits.contributors.export', ['contributor_id' => $alice->id]), false);
 
         $response = $this->actingAs($admin)
             ->get(route('audits.contributors.export', ['contributor_actor' => 'Alice']))
             ->assertOk();
-        $this->assertStringContainsString('aspirant_contributors.xlsx', (string) $response->headers->get('content-disposition'));
+        $this->assertStringContainsString('aspirant_contributors_alice_actor.xlsx', (string) $response->headers->get('content-disposition'));
 
         $rows = iterator_to_array(\App\Support\Spreadsheet\SpreadsheetReader::open($response->getFile()->getPathname())->rows());
         $this->assertSame(['Contributor', 'Aspirant', 'Has contacts', 'Phone numbers', 'Emails', 'Position', 'Jurisdiction'], $rows[1]);
@@ -263,6 +264,18 @@ class AuditContributorLinksTest extends TestCase
         $zip->open($response->getFile()->getPathname());
         $this->assertStringContainsString('name="Contributors"', $zip->getFromName('xl/workbook.xml'));
         $zip->close();
+
+        // Two contributors whose names both match "Ali": the row's Download picks exactly one.
+        $alison = $this->actor('Alison Other', 'alison-other');
+        $this->candidate('Alison aspirant', $alison);
+        $both = $this->actingAs($admin)->get(route('audits.contributors.export', ['contributor_actor' => 'Ali']))->assertOk();
+        $this->assertCount(4, iterator_to_array(\App\Support\Spreadsheet\SpreadsheetReader::open($both->getFile()->getPathname())->rows()));
+
+        $one = $this->actingAs($admin)->get(route('audits.contributors.export', ['contributor_id' => $alison->id]))->assertOk();
+        $this->assertStringContainsString('aspirant_contributors_alison_other.xlsx', (string) $one->headers->get('content-disposition'));
+        $oneRows = iterator_to_array(\App\Support\Spreadsheet\SpreadsheetReader::open($one->getFile()->getPathname())->rows());
+        $this->assertCount(2, $oneRows);
+        $this->assertSame(['Alison Other', 'Alison aspirant'], array_slice($oneRows[2], 0, 2));
 
         // Regular users cannot download it.
         $this->actingAs($bob)->get(route('audits.contributors.export'))->assertStatus(302);
