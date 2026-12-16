@@ -302,6 +302,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware(['admin', 'superadmin'])->group(function () {
             Route::get('/admin/audits', [AuditController::class, 'index'])->name('audits.index');
+            Route::get('/admin/audits/contributors/export', [AuditController::class, 'exportContributors'])->name('audits.contributors.export');
             Route::get('/admin/audits/{audit}', [AuditController::class, 'show'])->name('audits.show');
             Route::get('/admin/political-parties/export', [PoliticalPartyController::class, 'export'])
                         ->middleware('permission:parties.view')

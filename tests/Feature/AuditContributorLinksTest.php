@@ -220,6 +220,54 @@ class AuditContributorLinksTest extends TestCase
         $this->assertStringNotContainsString('Alice Actor', $namedTable);
     }
 
+    public function test_the_contributor_card_exports_each_contributor_with_the_aspirants_they_added(): void
+    {
+        $admin = $this->superAdmin();
+        $alice = $this->actor('Alice Actor', 'alice-actor');
+        $bob = $this->actor('Bob Actor', 'bob-actor');
+
+        $this->actingAs($alice);
+        $mca = Position::firstOrCreate(['name' => 'MCA'], ['description' => 'MCA']);
+        Candidate::create([
+            'name' => 'Zawadi Ward Rep', 'position_id' => $mca->id, 'country' => 'Kenya',
+            'county' => 'Nairobi', 'constituency' => 'Westlands', 'ward' => 'Parklands/Highridge',
+            'phone' => '0712345678', 'phone_1' => '0712345678', 'email_1' => 'zawadi@example.com',
+            'approval_status' => 'approved',
+        ]);
+        $governor = $this->candidate('Amani Governor', $alice);
+        $governor->forceFill(['constituency' => 'Ignored', 'ward' => 'Ignored'])->saveQuietly();
+        $gone = $this->candidate('Deleted Aspirant', $alice);
+        $this->candidate('Bob aspirant', $bob);
+        $gone->delete();
+
+        $page = $this->actingAs($admin)->get(route('audits.index', ['contributor_actor' => 'Alice']))->assertOk();
+        $page->assertSee(route('audits.contributors.export', ['contributor_actor' => 'Alice']), false);
+
+        $response = $this->actingAs($admin)
+            ->get(route('audits.contributors.export', ['contributor_actor' => 'Alice']))
+            ->assertOk();
+        $this->assertStringContainsString('aspirant_contributors.xlsx', (string) $response->headers->get('content-disposition'));
+
+        $rows = iterator_to_array(\App\Support\Spreadsheet\SpreadsheetReader::open($response->getFile()->getPathname())->rows());
+        $this->assertSame(['Contributor', 'Aspirant', 'Has contacts', 'Phone numbers', 'Emails', 'Position', 'Jurisdiction'], $rows[1]);
+        $this->assertCount(3, $rows, 'Alice\'s two live aspirants; deleted ones and Bob\'s are left out');
+
+        // Sorted by aspirant name within the contributor.
+        $this->assertSame(['Alice Actor', 'Amani Governor', 'No', '', '', 'Governor', 'Nairobi County'], array_replace(array_fill(0, 7, ''), $rows[2]));
+        $this->assertSame(
+            ['Alice Actor', 'Zawadi Ward Rep', 'Yes', '0712345678', 'zawadi@example.com', 'MCA', 'Parklands/Highridge Ward, Westlands Constituency, Nairobi County'],
+            array_replace(array_fill(0, 7, ''), $rows[3])
+        );
+
+        $zip = new \ZipArchive;
+        $zip->open($response->getFile()->getPathname());
+        $this->assertStringContainsString('name="Contributors"', $zip->getFromName('xl/workbook.xml'));
+        $zip->close();
+
+        // Regular users cannot download it.
+        $this->actingAs($bob)->get(route('audits.contributors.export'))->assertStatus(302);
+    }
+
     private function contributorTable(string $html): string
     {
         $start = strpos($html, 'candidate-contributors-title');

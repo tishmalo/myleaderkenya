@@ -13,7 +13,16 @@
 
 <section class="mt-10" aria-labelledby="candidate-contributors-title">
     <div class="mb-4">
-        <h2 id="candidate-contributors-title" class="text-2xl font-bold text-white">Aspirant contributors</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="candidate-contributors-title" class="text-2xl font-bold text-white">Aspirant contributors</h2>
+            <a href="{{ route('audits.contributors.export', array_filter(request()->only(['contributor_actor', 'contributor_from', 'contributor_to']))) }}"
+               data-contributor-export
+               title="Each contributor with the aspirants they added: name, contacts, position and jurisdiction"
+               class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-600/60 px-4 py-2.5 text-sm font-semibold text-emerald-400 hover:bg-emerald-600/10">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L9 11.6V3a1 1 0 0 1 1-1ZM4 15a1 1 0 0 1 1 1v1h10v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
+                Export to Excel
+            </a>
+        </div>
         <p class="mt-1 text-sm text-zinc-400">Distinct candidates recorded by “Candidate created”. Only candidates that still exist are eligible for payment.</p>
         @if(! empty($contributorFilters['date_from']) || ! empty($contributorFilters['date_to']))
             <p class="mt-2 text-sm text-emerald-400">
