@@ -31,7 +31,12 @@ h1,h2,h3 { font-family:'Oswald', sans-serif; }
 .ct-card-actions { margin-top:auto; padding-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
 .ct-card-link,.ct-card-request { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:8px; padding:11px 13px; font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; text-decoration:none; cursor:pointer; }
 .ct-card-link { color:var(--lt-fg-ff6666, #ff6666); background:transparent; padding-left:0; }
-.ct-card-request { color:#fff; background:#006600; }
+.ct-card-request { position:relative; z-index:2; color:#fff; background:#006600; }
+/* The whole card opens the tool: the Learn More link stretches over it; Request Feature stays on top. */
+.ct-card { cursor:pointer; }
+.ct-card-link::after { content:''; position:absolute; inset:0; z-index:1; border-radius:inherit; }
+.ct-card-link:focus-visible { outline:none; }
+.ct-card:has(.ct-card-link:focus-visible) { outline:2px solid var(--green-bright); outline-offset:3px; }
 .ct-request-modal { position:fixed; inset:0; z-index:10020; display:none; align-items:center; justify-content:center; padding:20px; }
 .ct-request-modal.is-open { display:flex; }
 .ct-request-backdrop { position:absolute; inset:0; background:rgba(var(--lt-paper, 0,0,0),.72); }

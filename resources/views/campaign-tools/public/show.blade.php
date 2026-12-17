@@ -65,7 +65,7 @@ body.ct-modal-open { overflow:hidden; }
 </div>
 @endif
 
-<div class="ct-back" @if($showcase ?? null) style="max-width:1240px" @endif>
+<div class="ct-back" @if($showcase ?? null) style="max-width:1840px;padding-left:28px;padding-right:28px" @endif>
     <a href="{{ route('campaign-tools.public') }}"><i class="fas fa-arrow-left"></i> All Campaign Tools</a>
 </div>
 

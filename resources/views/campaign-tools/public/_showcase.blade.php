@@ -22,11 +22,13 @@
 
 <style>
 .sc { --sc-gold:#d4af37; --sc-line:rgba(var(--lt-ink, 255,255,255),calc(.09 * var(--lt-line, 1))); --sc-card:var(--lt-bg-121212, #121212); --sc-muted:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .62 * var(--lt-text-k, 1))); }
-.sc-wrap { max-width:1240px; margin:0 auto; padding:0 32px; }
+.sc-wrap { max-width:1840px; margin:0 auto; padding:0 28px; }
 
 /* Banners: text over pictures stays light on a fixed dark shade in both themes. */
-.sc-hero { margin-top:28px; }
-.sc-slider { position:relative; overflow:hidden; border-radius:24px; height:min(600px,62vw); min-height:420px; background:linear-gradient(135deg,#3b0a0a,#0d2e18); box-shadow:0 40px 90px rgba(0,0,0,calc(.45 * var(--lt-shadow, 1))); isolation:isolate; }
+/* Top: the banners on the left, what we build beside them on the right. */
+.sc-top { display:grid; grid-template-columns:minmax(0,2.35fr) minmax(340px,1fr); gap:24px; margin-top:24px; align-items:stretch; }
+.sc-hero { min-width:0; display:flex; }
+.sc-slider { position:relative; overflow:hidden; flex:1; border-radius:24px; min-height:600px; background:linear-gradient(135deg,#3b0a0a,#0d2e18); box-shadow:0 40px 90px rgba(0,0,0,calc(.45 * var(--lt-shadow, 1))); isolation:isolate; }
 .sc-slide { position:absolute; inset:0; opacity:0; visibility:hidden; transition:opacity .9s ease, visibility 0s linear .9s; }
 .sc-slide.is-active { opacity:1; visibility:visible; transition:opacity .9s ease; z-index:1; }
 .sc-slide img { width:100%; height:100%; object-fit:cover; object-position:top center; transform:scale(1.06); transition:transform 7s ease-out; }
@@ -59,12 +61,13 @@
 .sc-arrow:hover { background:rgba(0,0,0,.6); }
 
 /* Pitch */
-.sc-intro { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr); gap:28px; margin-top:56px; align-items:start; }
+.sc-intro { display:flex; flex-direction:column; gap:22px; border:1px solid var(--sc-line); border-radius:24px; background:var(--sc-card); padding:30px; }
 .sc-kicker { color:var(--lt-fg-34d399, #34d399); font-size:11px; font-weight:800; letter-spacing:.26em; text-transform:uppercase; }
-.sc-intro h2 { margin:10px 0 18px; font-size:clamp(28px,3.4vw,42px); line-height:1.08; }
+.sc-intro h2 { margin:10px 0 14px; font-size:clamp(26px,2.2vw,34px); line-height:1.1; }
+.sc-intro .sc-copy { font-size:15px; line-height:1.75; }
 .sc-copy { color:var(--sc-muted); font-size:17px; line-height:1.85; }
 .sc-copy p { margin:0 0 1.1em; }
-.sc-pitch-card { position:sticky; top:96px; border:1px solid var(--sc-line); border-radius:20px; background:var(--sc-card); padding:26px; }
+.sc-pitch-card { margin-top:auto; border-top:1px solid var(--sc-line); padding-top:22px; }
 .sc-figures { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
 .sc-figure { border-radius:14px; background:rgba(var(--lt-ink, 255,255,255),calc(.04 * var(--lt-tint, 1))); padding:14px; }
 .sc-figure strong { display:block; font:700 30px/1 'Oswald',sans-serif; color:var(--lt-fg-ffffff, #fff); }
@@ -75,7 +78,7 @@
 .sc-pitch-card .sc-btn { width:100%; }
 
 /* Portfolio */
-.sc-portfolio { margin-top:72px; padding-bottom:110px; }
+.sc-portfolio { margin-top:64px; padding-bottom:110px; }
 .sc-portfolio-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:18px; }
 .sc-portfolio-head h2 { margin:10px 0 0; font-size:clamp(30px,3.8vw,48px); line-height:1; }
 .sc-filters { position:sticky; top:0; z-index:20; display:flex; gap:8px; overflow-x:auto; margin:26px -6px 0; padding:12px 6px; background:linear-gradient(var(--lt-bg-0a0a0a, #0a0a0a) 75%, transparent); scrollbar-width:none; }
@@ -87,7 +90,8 @@
 .sc-section-head h3 { margin:0; font-size:26px; }
 .sc-section-head span { color:var(--sc-muted); font-size:13px; }
 .sc-section-head::after { content:''; flex:1; height:1px; background:var(--sc-line); }
-.sc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.sc-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; }
+@media (max-width:1500px) { .sc-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 .sc-card { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--sc-line); border-radius:18px; background:var(--sc-card); transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .sc-card:hover { transform:translateY(-4px); border-color:rgba(212,175,55,.5); box-shadow:0 26px 60px rgba(0,0,0,calc(.4 * var(--lt-shadow, 1))); }
 .sc-frame { position:relative; display:block; width:100%; border:0; padding:0; background:none; text-align:left; cursor:pointer; }
@@ -111,7 +115,10 @@
 .sc-empty { margin-top:28px; border:1px dashed var(--sc-line); border-radius:18px; padding:42px; text-align:center; color:var(--sc-muted); }
 
 /* Viewer: a website takes the whole page; minimise keeps it open in the dock. */
-.sc-viewer { position:fixed; inset:0; z-index:10040; display:flex; flex-direction:column; background:#0b0b0c; color:#fff; }
+.sc-viewer { position:fixed; inset:0; z-index:10040; display:flex; padding:clamp(14px,4.5vh,56px) clamp(14px,5vw,90px); background:rgba(0,0,0,.55); backdrop-filter:blur(3px); color:#fff; animation:sc-fade .2s ease; }
+.sc-window { display:flex; flex:1; min-width:0; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.14); border-radius:18px; background:#0b0b0c; box-shadow:0 40px 120px rgba(0,0,0,.6); animation:sc-pop .22s ease; }
+@keyframes sc-fade { from { opacity:0; } }
+@keyframes sc-pop { from { opacity:0; transform:translateY(14px) scale(.985); } }
 .sc-viewer[hidden] { display:none; }
 .sc-bar { display:flex; align-items:center; gap:10px; min-height:58px; padding:8px 12px; border-bottom:1px solid rgba(255,255,255,.1); background:#141416; }
 .sc-bar-dots { display:flex; gap:6px; padding:0 6px; }
@@ -150,16 +157,20 @@
 .sc-chip-close:hover { color:#fff !important; }
 body.sc-viewing { overflow:hidden; }
 
-@media (max-width:1100px) { .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .sc-intro { grid-template-columns:1fr; } .sc-pitch-card { position:static; } }
+@media (max-width:1320px) { .sc-top { grid-template-columns:1fr; } .sc-slider { min-height:540px; } }
+@media (max-width:1100px) { .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:768px) {
     .sc-wrap { padding:0 16px; }
     .sc-slider { border-radius:18px; min-height:480px; }
+    .sc-intro { padding:22px; border-radius:18px; }
     .sc-slide-body { padding:28px 22px 66px; }
     .sc-slide p { font-size:16px; }
     .sc-dots { left:22px; right:110px; }
     .sc-arrows { right:16px; }
     .sc-arrow { width:38px; height:38px; }
     .sc-grid { grid-template-columns:1fr; }
+    .sc-viewer { padding:10px; }
+    .sc-window { border-radius:14px; }
     .sc-bar { flex-wrap:wrap; }
     .sc-bar-dots { display:none; }
     .sc-address { order:-1; flex-basis:100%; }
@@ -171,7 +182,8 @@ body.sc-viewing { overflow:hidden; }
 </style>
 
 <div class="sc" data-showcase>
-    <section class="sc-hero sc-wrap" aria-roledescription="carousel" aria-label="Our work">
+    <div class="sc-top sc-wrap">
+    <section class="sc-hero" aria-roledescription="carousel" aria-label="Our work">
         <div class="sc-slider" data-sc-slider style="--sc-interval:6500ms">
             <div class="sc-slide is-active" data-sc-slide>
                 @if($heroImage)<img src="{{ $heroImage }}" alt="{{ $campaignTool->title }}">@endif
@@ -212,7 +224,7 @@ body.sc-viewing { overflow:hidden; }
         </div>
     </section>
 
-    <section class="sc-intro sc-wrap">
+    <section class="sc-intro">
         <div>
             <div class="sc-kicker">What we build</div>
             <h2>Campaign websites that win attention and votes</h2>
@@ -232,6 +244,7 @@ body.sc-viewing { overflow:hidden; }
             <button type="button" class="sc-btn gold" data-feature-request-open="campaign-tool-request-{{ $campaignTool->id }}"><i class="fas fa-paper-plane"></i> Request your website</button>
         </aside>
     </section>
+    </div>
 
     <section id="portfolio" class="sc-portfolio sc-wrap" aria-labelledby="scPortfolioTitle">
         <div class="sc-portfolio-head">
@@ -290,6 +303,7 @@ body.sc-viewing { overflow:hidden; }
 
 @if($sites->isNotEmpty())
 <div class="sc-viewer" data-sc-viewer role="dialog" aria-modal="true" aria-label="Website preview" hidden>
+    <div class="sc-window">
     <div class="sc-bar">
         <div class="sc-bar-dots" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="sc-address"><i class="fas fa-lock"></i><strong data-sc-title></strong><span data-sc-host></span></div>
@@ -307,7 +321,8 @@ body.sc-viewing { overflow:hidden; }
                 <div @if($site['image']) style="background-image:url('{{ $site['image'] }}')" @endif></div>
                 <span>{{ $site['title'] }}</span>
             </button>
-        @endforeach
+ @endforeach
+    </div>
     </div>
 </div>
 <div class="sc-dock" data-sc-dock hidden aria-label="Open websites">
@@ -439,6 +454,7 @@ body.sc-viewing { overflow:hidden; }
         if (trigger) { event.preventDefault(); open(trigger.dataset.scOpen); }
     });
     viewer.querySelector('[data-sc-minimise]').addEventListener('click', minimise);
+    viewer.addEventListener('click', (event) => { if (event.target === viewer) minimise(); });
     viewer.querySelector('[data-sc-close]').addEventListener('click', () => active && closeSite(active));
     trayToggle.addEventListener('click', () => {
         tray.hidden = !tray.hidden;
