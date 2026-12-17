@@ -170,7 +170,7 @@
 
 
     <!-- HERO -->
-<section class="hero theme-dark">
+<section class="hero">
     <div id="hero-slider">
         <div class="hero-slide active" style="background-image: url('{{ asset('images/ml1.jpg') }}')"></div>
         <div class="hero-slide" data-bg="{{ asset('images/ml2.jpg') }}"></div>

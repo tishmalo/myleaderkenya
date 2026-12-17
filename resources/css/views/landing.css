@@ -425,6 +425,22 @@
     .latest-blog-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--green-bright); font-weight: 700; font-size: 13px; }
     .latest-blog-more:hover { color: var(--kenya-white); }
 
+    /* Light theme: the hero follows the site theme like every other section.
+       Its tokens flip on their own; these are the colours it sets directly.
+       A stronger paper wash keeps the dark text readable over the photos. */
+    html[data-theme="light"] .hero-overlay { background: rgba(var(--lt-paper), 0.82); }
+    html[data-theme="light"] .hero-bg-vignette { background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 40%, rgba(236,230,216,0.6) 100%); }
+    html[data-theme="light"] .hero-bg-texture { background-image: repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(29,27,23,0.02) 40px, rgba(29,27,23,0.02) 41px); }
+    html[data-theme="light"] .hero-orb-1,
+    html[data-theme="light"] .hero-orb-2,
+    html[data-theme="light"] .hero-orb-3,
+    html[data-theme="light"] .hero-orb-4 { opacity: 0.5; }
+    html[data-theme="light"] .hero-card { background: rgba(253,252,248,0.94); box-shadow: 0 24px 60px rgba(29,27,23,0.12); }
+    html[data-theme="light"] .hero-card-banner::before { background: linear-gradient(135deg, rgba(187,0,0,0.05) 0%, rgba(0,102,0,0.05) 100%); }
+    html[data-theme="light"] .btn-hero-primary { box-shadow: 0 10px 28px rgba(187,0,0,0.25); }
+    html[data-theme="light"] .btn-hero-secondary { color: #007a4d; border-color: rgba(0,122,77,0.55); }
+    html[data-theme="light"] .slider-dot.active { background: #1d1b17; }
+
     /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        SECTION STRIPE
     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
