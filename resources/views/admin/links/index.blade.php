@@ -21,6 +21,11 @@
 
     <form method="GET" action="{{ route('links.index') }}" class="mb-6 flex flex-wrap items-end gap-3" data-links-filters>
         <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitter name
+            <input type="search" name="submitter_name" value="{{ $activeSubmitterName }}" maxlength="100" placeholder="Type part of a name"
+                   class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-sm text-white min-w-[14rem]">
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
             Submitted by
             <select name="submitted_by" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-sm text-white min-w-[14rem]">
                 <option value="">Everyone</option>
@@ -39,7 +44,7 @@
             </select>
         </label>
         <button class="bg-zinc-700 hover:bg-zinc-600 px-6 py-3 rounded-2xl text-sm font-medium">Filter</button>
-        @if($activeStatus || $activeSubmitter)
+        @if($activeStatus || $activeSubmitter || $activeSubmitterName)
             <a href="{{ route('links.index') }}" class="bg-zinc-800 hover:bg-zinc-700 px-5 py-3 rounded-2xl text-sm font-medium">Reset</a>
         @endif
         <a href="{{ route('links.export', $filters) }}" class="ml-auto bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export>
@@ -133,7 +138,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">{{ ($activeStatus || $activeSubmitter) ? 'No links match these filters.' : 'No links have been submitted yet.' }}</td></tr>
+                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">{{ ($activeStatus || $activeSubmitter || $activeSubmitterName) ? 'No links match these filters.' : 'No links have been submitted yet.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

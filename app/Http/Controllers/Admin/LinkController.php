@@ -27,6 +27,7 @@ class LinkController extends Controller
             'submitters' => $this->links->submitters(),
             'activeStatus' => $filters['status'] ?? null,
             'activeSubmitter' => $filters['submitted_by'] ?? null,
+            'activeSubmitterName' => $filters['submitter_name'] ?? null,
             'filters' => $filters,
         ]);
     }
@@ -92,6 +93,11 @@ class LinkController extends Controller
         $submitter = $request->query('submitted_by');
         if (is_scalar($submitter) && ctype_digit((string) $submitter) && (int) $submitter > 0) {
             $filters['submitted_by'] = (int) $submitter;
+        }
+
+        $name = $request->query('submitter_name');
+        if (is_string($name) && ($name = trim(mb_substr($name, 0, 100))) !== '') {
+            $filters['submitter_name'] = $name;
         }
 
         return $filters;

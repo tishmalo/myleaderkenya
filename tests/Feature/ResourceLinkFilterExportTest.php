@@ -65,6 +65,35 @@ class ResourceLinkFilterExportTest extends TestCase
             ->assertDontSee('Otieno Rejected Page');
     }
 
+    public function test_the_list_filters_by_part_of_the_submitter_name(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('links.index', ['submitter_name' => 'otie']))
+            ->assertOk()
+            ->assertSee('value="otie"', false)
+            ->assertSee('Otieno Rejected Page')
+            ->assertDontSee('Jane Approved Group')
+            ->assertDontSee('Jane Pending Page');
+
+        $this->actingAs($this->admin)
+            ->get(route('links.index', ['submitter_name' => 'nobody here']))
+            ->assertOk()
+            ->assertSee('No links match these filters.');
+
+        $this->actingAs($this->admin)
+            ->get(route('links.index', ['submitter_name' => '%']))
+            ->assertOk()
+            ->assertSee('No links match these filters.');
+
+        $csv = $this->actingAs($this->admin)
+            ->get(route('links.export', ['submitter_name' => 'JANE', 'status' => 'pending']))
+            ->streamedContent();
+
+        $this->assertStringContainsString('Jane Pending Page', $csv);
+        $this->assertStringNotContainsString('Jane Approved Group', $csv);
+        $this->assertStringNotContainsString('Otieno', $csv);
+    }
+
     public function test_not_approved_shows_pending_and_rejected_links(): void
     {
         $this->actingAs($this->admin)

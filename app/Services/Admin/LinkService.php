@@ -33,8 +33,9 @@ class LinkService
     }
 
     /**
-     * Filters: status (pending, approved, rejected or not_approved) and
-     * submitted_by (the submitting user's id).
+     * Filters: status (pending, approved, rejected or not_approved),
+     * submitted_by (the submitting user's id) and submitter_name (part of
+     * the submitting user's name).
      */
     private function filtered(array $filters): Builder
     {
@@ -46,6 +47,10 @@ class LinkService
                     : $query->where('approval_status', $status);
             })
             ->when($filters['submitted_by'] ?? null, fn (Builder $query, $userId) => $query->where('user_id', (int) $userId))
+            ->when($filters['submitter_name'] ?? null, fn (Builder $query, $name) => $query->whereHas(
+                'creator',
+                fn (Builder $user) => $user->where('name', 'like', '%'.addcslashes($name, '%_\\').'%')
+            ))
             ->orderByRaw("CASE approval_status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
             ->latest()
             ->orderByDesc('id');
