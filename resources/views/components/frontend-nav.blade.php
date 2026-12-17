@@ -508,21 +508,33 @@
    toggle below 1220px, so between 1221px and ~1320px the flex row overflowed
    the viewport and added a horizontal scrollbar. Tighten the horizontal
    rhythm in that band instead of collapsing the nav too early. */
-@media (max-width: 1400px) {
+@media (max-width: 1600px) {
     .frontend-nav-inner { padding: 16px 20px; gap: 16px; }
     .frontend-nav-actions { gap: 8px; }
     .frontend-nav-actions .btn-ghost,
     .frontend-nav-actions .btn-primary { padding: 9px 14px; }
 }
 
-/* With Counties in the top row, laptop widths need the links a little closer
-   together so Submit Aspirant stays on screen; below 1220px the row no longer
-   fits at all, so the mobile toggle takes over there. */
-@media (max-width: 1400px) {
+/* With Counties and Contributions in the top row, laptop and small desktop
+   widths need the links a little closer together so Submit Aspirant stays on
+   screen; below 1220px the row no longer fits at all, so the mobile toggle
+   takes over there. */
+@media (max-width: 1600px) {
     .frontend-nav-menu { gap: 0; }
     .frontend-nav-link,
     .frontend-nav-trigger { padding: 12px 7px; gap: 5px; letter-spacing: .5px; font-size: 11.5px; }
     .frontend-nav-inner { gap: 12px; }
+}
+
+/* Ten top-level links only just fit on 1221-1320px screens: closer still. */
+@media (max-width: 1320px) {
+    .frontend-nav-inner { padding: 14px 14px; gap: 8px; }
+    .frontend-nav-brand-name { font-size: 18px; letter-spacing: .5px; }
+    .frontend-nav-link,
+    .frontend-nav-trigger { padding: 10px 5px; gap: 3px; letter-spacing: .2px; font-size: 11px; }
+    .frontend-nav-actions { gap: 6px; }
+    .frontend-nav-actions .btn-ghost,
+    .frontend-nav-actions .btn-primary { padding: 8px 10px; }
 }
 
 @media (max-width: 1220px) {

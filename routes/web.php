@@ -72,6 +72,7 @@ use App\Http\Controllers\Web\AspirantRegistrationController;
 use App\Http\Controllers\Web\AspirantSmsBalanceRequestController;
 use App\Http\Controllers\Web\AspirantSupportController;
 use App\Http\Controllers\Web\AspirantContributionController;
+use App\Http\Controllers\Web\CampaignFundsController;
 use App\Http\Controllers\Web\AccountPasswordController;
 use App\Http\Controllers\Web\ForcedPasswordChangeController;
 use App\Http\Controllers\Web\AspirantTokenController;
@@ -146,6 +147,7 @@ Route::middleware('throttle:web')->group(function () {
         Route::get('/videos/{video}', [PublicVideoController::class, 'show'])->name('videos.public.show');
     });
 
+    Route::get('/campaign-contributions', [CampaignFundsController::class, 'index'])->middleware('throttle:public-data')->name('campaign-funds.public');
     Route::get('/polls', [WebPollController::class, 'index'])->middleware('throttle:public-data')->name('polls.public');
     // A poll's stable, shareable URL. The homepage sections are the same
     // polls, but this page carries per-poll SEO metadata for social sharing.

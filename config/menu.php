@@ -54,6 +54,11 @@ return [
             'active' => ['polls.public', 'poll.show'],
         ],
         [
+            'label' => 'Contributions',
+            'route' => 'campaign-funds.public',
+            'active' => ['campaign-funds.public'],
+        ],
+        [
             'label' => 'Services',
             'route' => 'campaign-tools.public',
             'active' => ['campaign-tools.public', 'campaign-tools.show'],
