@@ -343,7 +343,7 @@ class CandidateService
             unset($data['linked_candidate_id']);
         }
 
-        $socialFields = ['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url', 'linkedin_url', 'palscity_url'];
+        $socialFields = ['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url', 'linkedin_url', 'palscity_url', 'website_url'];
 
         foreach ($socialFields as $field) {
             if (! Schema::hasColumn('candidates', $field)) {

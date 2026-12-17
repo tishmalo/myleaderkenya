@@ -80,6 +80,7 @@ use App\Http\Controllers\Web\BotVerifyController;
 use App\Http\Controllers\Web\CampaignToolPaymentController;
 use App\Http\Controllers\Web\CandidateCampaignPriorityController;
 use App\Http\Controllers\Web\CandidateClaimController;
+use App\Http\Controllers\Web\CandidateWebsiteController;
 use App\Http\Controllers\Web\CandidateClaimRequestController;
 use App\Http\Controllers\Web\CoordinatorsGuideController as PublicCoordinatorsGuideController;
 use App\Http\Controllers\Web\DonorToolboxController;
@@ -232,6 +233,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/my-account/aspirants/select', [MyAccountController::class, 'select'])->middleware('throttle:20,1')->name('my-account.aspirants.select');
         Route::get('/my-account/toolbox', [DonorToolboxController::class, 'index'])->name('account.toolbox.index');
         Route::get('/my-account/contributions', [AspirantContributionController::class, 'mine'])->name('account.contributions.index');
+        Route::patch('/aspirants/{candidate}/website', [CandidateWebsiteController::class, 'update'])->middleware('throttle:20,1')->name('aspirants.website.update');
         Route::get('/my-account/contributions/{candidate}', [AspirantContributionController::class, 'mineFor'])->middleware('cache.headers:no_store;private')->name('account.contributions.show');
         Route::post('/my-account/toolbox/purchase', [DonorToolboxController::class, 'purchase'])->middleware('throttle:6,10')->name('account.toolbox.purchase');
         Route::post('/my-account/toolbox/adoptions/{campaignToolRequest}/pay', [DonorToolboxController::class, 'pay'])->middleware('throttle:10,1')->name('account.toolbox.adoptions.pay');

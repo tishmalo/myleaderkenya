@@ -17,6 +17,7 @@ class ReviewCampaignWebsiteRequest extends FormRequest
         return [
             'status' => ['required', Rule::in(['new', 'in_progress', 'completed', 'cancelled'])],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
+            'live_url' => ['nullable', 'url:http,https', 'max:500'],
         ];
     }
 }

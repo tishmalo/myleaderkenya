@@ -25,7 +25,7 @@ class CandidateDuplicateService
         'nick_name', 'phone', 'email', 'phone_1', 'phone_2', 'email_1', 'email_2',
         'position_id', 'political_party_id', 'bloc_id', 'about', 'country', 'county', 'constituency', 'ward',
         'profile_picture', 'cover_photo', 'campaign_poster', 'campaign_video', 'campaign_video_url', 'campaign_song_url', 'campaign_skiza_audio',
-        'facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url', 'linkedin_url', 'palscity_url',
+        'facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url', 'linkedin_url', 'palscity_url', 'website_url',
     ];
 
     /** Files that belong to whichever record ends up holding the path. */

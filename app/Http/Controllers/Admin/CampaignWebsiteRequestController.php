@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReviewCampaignWebsiteRequest;
 use App\Models\CampaignWebsiteRequest;
+use App\Services\Web\CandidateWebsiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -20,12 +21,15 @@ class CampaignWebsiteRequestController extends Controller
         return view('campaign-websites.requests.index', compact('requests'));
     }
 
-    public function update(ReviewCampaignWebsiteRequest $request, CampaignWebsiteRequest $campaignWebsiteRequest): RedirectResponse
+    public function update(ReviewCampaignWebsiteRequest $request, CampaignWebsiteRequest $campaignWebsiteRequest, CandidateWebsiteService $websites): RedirectResponse
     {
         $campaignWebsiteRequest->update($request->validated());
+        $published = $websites->publishBuiltSite($campaignWebsiteRequest->load('candidate'));
 
         return redirect()->route('campaign-website-requests.index')
-            ->with('success', 'Website request updated.');
+            ->with('success', $published
+                ? 'Website request updated. The live website now shows on '.$campaignWebsiteRequest->candidate->name."'s profile."
+                : 'Website request updated.');
     }
 }
 

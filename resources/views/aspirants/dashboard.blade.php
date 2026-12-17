@@ -450,6 +450,7 @@ body { background:var(--lt-bg-080808, #080808); color:var(--lt-fg-f5f5f0, #f5f5f
                                 <h3><i class="fas fa-share-nodes"></i> Social Media</h3>
                                 <div class="asp-social-grid">
                                     @foreach([
+                                        'website_url' => ['Campaign Website', 'fas fa-display', 'https://janedoe.co.ke'],
                                         'facebook_url' => ['Facebook', 'fa-brands fa-facebook-f', 'https://facebook.com/profile'],
                                         'x_url' => ['X', 'fa-brands fa-x-twitter', 'https://x.com/handle'],
                                         'instagram_url' => ['Instagram', 'fa-brands fa-instagram', 'https://instagram.com/handle'],

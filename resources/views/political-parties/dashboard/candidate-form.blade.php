@@ -57,6 +57,7 @@
         'youtube_url' => 'YouTube',
         'linkedin_url' => 'LinkedIn',
         'palscity_url' => 'Palscity',
+        'website_url' => 'Campaign Website',
         'whatsapp_group_url' => 'WhatsApp Group',
         'campaign_video_url' => 'Campaign Video (YouTube)',
         'campaign_song_url' => 'Campaign Song (YouTube)',

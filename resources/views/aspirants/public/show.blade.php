@@ -401,6 +401,8 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                 </section>
                 @endif
 
+                @include('aspirants.public._campaign-website')
+
                 @if($socialLinks->isNotEmpty())
                 <section class="profile-card">
                     <div class="profile-card-head"><span class="bar"></span><div class="profile-card-title">Social Media</div></div>
@@ -647,4 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 @endif
 
+@if($websiteSite ?? null)
+    @include('components.website-viewer', ['sites' => [$websiteSite]])
+@endif
 @endsection

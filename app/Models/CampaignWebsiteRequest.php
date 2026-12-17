@@ -21,6 +21,7 @@ class CampaignWebsiteRequest extends Model implements AuditableContract
         'reference_url',
         'notes',
         'status',
+        'live_url',
         'admin_notes',
     ];
 

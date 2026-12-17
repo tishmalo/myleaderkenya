@@ -34,6 +34,7 @@ class CandidateUpdateRequest extends FormRequest
             'tiktok_url' => 'nullable|url|max:255',
             'linkedin_url' => 'nullable|url|max:255',
             'palscity_url' => 'nullable|url|max:255',
+            'website_url' => 'nullable|url:http,https|max:500',
             'youtube_url' => 'nullable|url|max:255',
             'whatsapp_group_url' => 'nullable|url|max:255',
             'country' => 'nullable|string',

@@ -1,6 +1,7 @@
 @php
     $candidate = $candidate ?? null;
     $socialLinks = [
+        'website_url' => ['label' => 'Campaign Website', 'icon' => 'fas fa-display', 'placeholder' => 'https://janedoe.co.ke'],
         'facebook_url' => ['label' => 'Facebook', 'icon' => 'fa-brands fa-facebook-f', 'placeholder' => 'https://facebook.com/profile'],
         'x_url' => ['label' => 'X', 'icon' => 'fa-brands fa-x-twitter', 'placeholder' => 'https://x.com/handle'],
         'instagram_url' => ['label' => 'Instagram', 'icon' => 'fa-brands fa-instagram', 'placeholder' => 'https://instagram.com/handle'],

@@ -68,7 +68,7 @@ class CandidateSeoService
                 'image' => $image,
             ]);
 
-        $sameAs = collect(['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'linkedin_url', 'palscity_url'])
+        $sameAs = collect(['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'linkedin_url', 'palscity_url', 'website_url'])
             ->map(fn (string $field) => $candidate->{$field})
             ->filter(fn ($link) => is_string($link) && preg_match('#^https?://#i', $link))
             ->values()

@@ -32,6 +32,7 @@ use App\Support\AspirantUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use App\Services\Web\AspirantFundingService;
+use App\Services\Web\CandidateWebsiteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -406,7 +407,7 @@ class CandidateController extends Controller
             ?->name;
     }
 
-    public function publicShow(Request $request, Candidate $candidate, AspirantFundingService $funding): RedirectResponse|View
+    public function publicShow(Request $request, Candidate $candidate, AspirantFundingService $funding, CandidateWebsiteService $websites): RedirectResponse|View
     {
         abort_unless($this->candidateService->isPubliclyVisible($candidate), 404);
 
@@ -425,6 +426,9 @@ class CandidateController extends Controller
             'candidateCounty' => $this->publicCountyService->countyFor($candidate),
             'fundingSummary' => $candidate->slug ? $funding->profileSummary($candidate) : null,
             'electionWording' => $this->candidateSeo->profileWording($candidate),
+            'websiteSite' => $websiteSite = $websites->viewerSite($candidate),
+            'canManageWebsite' => $websites->canManage($request->user(), $candidate),
+            'webDesignService' => $websiteSite ? null : $websites->webDesignService(),
         ]);
     }
 
