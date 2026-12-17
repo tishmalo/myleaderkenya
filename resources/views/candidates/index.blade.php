@@ -540,6 +540,13 @@
                     <span class="text-xs font-semibold uppercase {{ ['complete' => 'text-emerald-400', 'failed' => 'text-red-400', 'cancelled' => 'text-zinc-400'][$run->status] ?? 'text-amber-300' }}"
                           data-transfer-status>{{ $run->status === 'cancelled' ? 'stopped' : $run->status }}</span>
                     <span class="text-xs text-zinc-500">{{ $run->created_at->diffForHumans() }}</span>
+                    <span class="text-xs text-zinc-400" data-transfer-requester>
+                        {{ $run->type === 'import' ? 'Uploaded by' : 'Requested by' }}
+                        <span class="font-semibold text-zinc-200">{{ $run->requester?->name ?? ($run->requested_by ? 'Deleted user' : 'Unknown') }}</span>
+                        @if($run->type === 'import' && $run->source_name)
+                            &middot; <span class="text-zinc-500 break-all">{{ $run->source_name }}</span>
+                        @endif
+                    </span>
                     @if($run->type === 'export')
                         <span class="text-xs text-zinc-500">{{ $run->include_images ? 'with photos' : 'without photos' }}</span>
                     @endif

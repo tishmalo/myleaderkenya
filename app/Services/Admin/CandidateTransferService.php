@@ -46,6 +46,7 @@ class CandidateTransferService
             'type' => 'import',
             'status' => 'pending',
             'source_path' => $file->store('imports'),
+            'source_name' => mb_substr(basename((string) $file->getClientOriginalName()), 0, 255) ?: null,
             'requested_by' => $requestedBy,
         ]);
 
