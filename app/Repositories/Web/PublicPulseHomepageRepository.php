@@ -6,9 +6,9 @@ use App\Contracts\Repositories\Web\PublicPulseHomepageRepositoryInterface;
 use App\Models\Candidate;
 use App\Models\PublicPulseHomepageCandidate;
 use App\Models\PublicPulseJob;
+use App\Support\SchemaCheck;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class PublicPulseHomepageRepository implements PublicPulseHomepageRepositoryInterface
 {
@@ -16,7 +16,7 @@ class PublicPulseHomepageRepository implements PublicPulseHomepageRepositoryInte
     {
         return Candidate::query()
             ->with(['position:id,name'])
-            ->when(Schema::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
+            ->when(SchemaCheck::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
             ->whereHas('position', fn ($query) => $query
                 ->whereRaw('LOWER(name) LIKE ?', ['%president%'])
                 ->orWhereRaw('LOWER(name) LIKE ?', ['%presidential%']))

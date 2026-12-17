@@ -8,8 +8,8 @@ use App\Models\Candidate;
 use App\Models\PublicApprovalScore;
 use App\Services\PublicPulse\PublicPulseHomepageService;
 use App\Support\HomepageCache;
+use App\Support\SchemaCheck;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -110,7 +110,7 @@ class PublicApprovalService
     {
         return Candidate::query()
             ->with(['position'])
-            ->when(Schema::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
+            ->when(SchemaCheck::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
             ->whereHas('position', function ($positionQuery): void {
                 $positionQuery->whereRaw('LOWER(name) LIKE ?', ['%president%'])
                     ->orWhereRaw('LOWER(name) LIKE ?', ['%presidential%']);

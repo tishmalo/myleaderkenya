@@ -9,6 +9,7 @@ use App\Models\NewsArticle;
 use App\Models\LiveStatFigure;
 use App\Models\Station;
 use App\Models\User;
+use App\Support\SchemaCheck;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,10 +23,11 @@ class LandingRepository implements LandingRepositoryInterface
     public function getLandingStats(): array
     {
         // Check which columns actually exist before querying
-        $hasDob             = Schema::hasColumn('users', 'dob');
-        $hasCounty          = Schema::hasColumn('users', 'county');
-        $hasGender          = Schema::hasColumn('users', 'gender');
-        $hasFeatured        = Schema::hasColumn('candidates', 'featured');
+        $hasDob             = SchemaCheck::hasColumn('users', 'dob');
+        $hasCounty          = SchemaCheck::hasColumn('users', 'county');
+        $hasGender          = SchemaCheck::hasColumn('users', 'gender');
+        $hasFeatured        = SchemaCheck::hasColumn('candidates', 'featured');
+        $hasApproval        = SchemaCheck::hasColumn('candidates', 'approval_status');
         $generatedFigures   = $this->activeGeneratedFigures();
 
         $voterStats = [
@@ -68,12 +70,12 @@ class LandingRepository implements LandingRepositoryInterface
                 ->latest()
                 ->take(3)
                 ->get(),
-            'homepageAspirantGroups' => $this->homepageAspirantGroups($hasFeatured),
-            'latestHomepageAspirants' => $this->latestHomepageAspirants(),
+            'homepageAspirantGroups' => $this->homepageAspirantGroups($hasFeatured, $hasApproval),
+            'latestHomepageAspirants' => $this->latestHomepageAspirants($hasApproval),
         ];
     }
 
-    private function homepageAspirantGroups(bool $hasFeatured): array
+    private function homepageAspirantGroups(bool $hasFeatured, bool $hasApproval): array
     {
         $groups = [
             ['label' => 'Presidential', 'position' => 'presidential', 'aliases' => ['presidential', 'president'], 'county_scoped' => false],
@@ -84,10 +86,10 @@ class LandingRepository implements LandingRepositoryInterface
             ['label' => 'MCA', 'position' => 'mca', 'aliases' => ['mca', 'member of county assembly'], 'county_scoped' => true],
         ];
 
-        return collect($groups)->map(function (array $group) use ($hasFeatured) {
+        return collect($groups)->map(function (array $group) use ($hasFeatured, $hasApproval) {
             $query = Candidate::query()
                 ->with(['position', 'politicalParty'])
-                ->when(Schema::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
+                ->when($hasApproval, fn ($query) => $query->where('approval_status', 'approved'))
                 ->whereHas('position', function ($positionQuery) use ($group) {
                     $positionQuery->where(function ($query) use ($group) {
                         foreach ($group['aliases'] as $alias) {
@@ -108,11 +110,11 @@ class LandingRepository implements LandingRepositoryInterface
             return $group;
         })->all();
     }
-    private function latestHomepageAspirants()
+    private function latestHomepageAspirants(bool $hasApproval)
     {
         return Candidate::query()
             ->with(['position', 'politicalParty'])
-            ->when(Schema::hasColumn('candidates', 'approval_status'), fn ($query) => $query->where('approval_status', 'approved'))
+            ->when($hasApproval, fn ($query) => $query->where('approval_status', 'approved'))
             ->latest('created_at')
             ->take(30)
             ->get()
@@ -130,15 +132,15 @@ class LandingRepository implements LandingRepositoryInterface
 
     private function confirmedVotersCount(): int
     {
-        if (Schema::hasColumn('users', 'is_voter')) {
+        if (SchemaCheck::hasColumn('users', 'is_voter')) {
             return User::where('is_voter', true)->count();
         }
 
-        if (Schema::hasColumn('users', 'is_registered')) {
+        if (SchemaCheck::hasColumn('users', 'is_registered')) {
             return User::where('is_registered', true)->count();
         }
 
-        if (Schema::hasColumn('users', 'voter_registered')) {
+        if (SchemaCheck::hasColumn('users', 'voter_registered')) {
             return User::where('voter_registered', true)->count();
         }
 
