@@ -89,6 +89,7 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
 .profile-name { font-size:46px; line-height:1; font-weight:700; color:white; text-shadow:0 12px 30px rgba(0,0,0,calc(.55 * var(--lt-shadow, 1))); }
 .verified-dot { width:28px; height:28px; border-radius:50%; background:var(--green-bright); color:white; display:grid; place-items:center; font-size:13px; }
 .profile-subtitle { margin-top:10px; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .68 * var(--lt-text-k, 1))); font-size:17px; }
+.profile-election-line { margin-top:6px; color:var(--lt-fg-34d399, #34d399); font-size:13px; font-weight:700; letter-spacing:.02em; }
 .profile-subtitle strong { color:var(--green-bright); font-weight:700; }
 .profile-chips { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; }
 .profile-chip { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border-radius:10px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.1 * var(--lt-line, 1))); background:rgba(var(--lt-ink, 255,255,255),calc(.045 * var(--lt-tint, 1))); color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .72 * var(--lt-text-k, 1))); font-size:13px; }
@@ -318,6 +319,9 @@ h1,h2,h3,h4 { font-family:'Oswald', sans-serif; }
                     {{ $positionLabel ?? 'Aspirant' }}@if($candidate->county), {{ $candidate->county }}@endif
                     @if($partyLabel)<span>&nbsp;&bull;&nbsp;</span><strong>{{ $partyLabel }}</strong>@endif
                 </div>
+                @if(! empty($electionWording['tagline']))
+                    <p class="profile-election-line" data-election-line>{{ $electionWording['tagline'] }}</p>
+                @endif
                 <div class="profile-chips">
                     @if($candidate->county)<span class="profile-chip"><i class="fas fa-map-marker-alt"></i>{{ $candidate->county }}</span>@endif
                     @if($candidate->constituency)<span class="profile-chip"><i class="fas fa-flag"></i>{{ $candidate->constituency }}</span>@endif

@@ -175,11 +175,36 @@
         </div>
     </form>
 
+    @php
+        $canBulkApprove = auth()->user()?->canAccess('aspirants.approve') ?? false;
+    @endphp
+    @if($canBulkApprove)
+        {{-- The row checkboxes join this form through their form attribute, since each row already holds its own forms. --}}
+        <form id="bulkApproveForm" method="POST" action="{{ route('candidates.approval.bulk') }}" data-bulk-approve
+              class="mb-4 hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-700/60 bg-emerald-950/40 px-5 py-3">
+            @csrf @method('PATCH')
+            <p class="text-sm text-emerald-200"><strong data-bulk-count>0</strong> <span data-bulk-noun>aspirants</span> selected</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" data-bulk-clear class="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800">Clear</button>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                    <i class="fas fa-check-double"></i> Approve selected
+                </button>
+            </div>
+        </form>
+    @endif
+
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
         <div class="w-full max-w-full overflow-x-auto">
         <table class="min-w-[1320px] w-full">
             <thead class="bg-zinc-950 sticky top-0">
                 <tr class="border-b border-zinc-800">
+                    @if($canBulkApprove)
+                        <th class="w-10 pl-6 py-4 text-left">
+                            <input type="checkbox" data-bulk-all title="Select every aspirant on this page that is not approved"
+                                   aria-label="Select every aspirant on this page that is not approved"
+                                   class="h-4 w-4 rounded border-zinc-600 bg-zinc-800 accent-emerald-500">
+                        </th>
+                    @endif
                     <th class="px-6 py-4 text-left">Candidate</th>
                     <th class="px-6 py-4 text-left">Position</th>
                     <th class="px-6 py-4 text-left">Political Party</th>
@@ -194,6 +219,15 @@
             <tbody class="divide-y divide-zinc-800">
                 @forelse($candidates as $candidate)
                 <tr class="hover:bg-zinc-800/70 transition-colors">
+                    @if($canBulkApprove)
+                        <td class="w-10 pl-6 py-4">
+                            @if(($candidate->approval_status ?? 'approved') !== 'approved')
+                                <input type="checkbox" name="candidates[]" value="{{ $candidate->id }}" form="bulkApproveForm" data-bulk-item
+                                       aria-label="Select {{ $candidate->name }}"
+                                       class="h-4 w-4 rounded border-zinc-600 bg-zinc-800 accent-emerald-500">
+                            @endif
+                        </td>
+                    @endif
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
                             @if($candidate->profile_picture)
@@ -348,7 +382,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="px-6 py-16 text-center text-zinc-500">
+                    <td colspan="{{ $canBulkApprove ? 10 : 9 }}" class="px-6 py-16 text-center text-zinc-500">
                         No candidates found.
                     </td>
                 </tr>
@@ -702,6 +736,41 @@ document.querySelectorAll('[data-featured-toggle]').forEach(function (toggle) {
             });
     });
 });
+
+(function () {
+    const form = document.querySelector('[data-bulk-approve]');
+    if (!form) return;
+    const items = Array.from(document.querySelectorAll('[data-bulk-item]'));
+    const all = document.querySelector('[data-bulk-all]');
+    const sync = function () {
+        const picked = items.filter((box) => box.checked).length;
+        form.querySelector('[data-bulk-count]').textContent = picked;
+        form.querySelector('[data-bulk-noun]').textContent = picked === 1 ? 'aspirant' : 'aspirants';
+        form.classList.toggle('hidden', picked === 0);
+        form.classList.toggle('flex', picked > 0);
+        if (all) {
+            all.checked = items.length > 0 && picked === items.length;
+            all.indeterminate = picked > 0 && picked < items.length;
+        }
+    };
+    if (all) {
+        all.disabled = items.length === 0;
+        all.addEventListener('change', function () {
+            items.forEach((box) => { box.checked = all.checked; });
+            sync();
+        });
+    }
+    items.forEach((box) => box.addEventListener('change', sync));
+    form.querySelector('[data-bulk-clear]').addEventListener('click', function () {
+        items.forEach((box) => { box.checked = false; });
+        sync();
+    });
+    form.addEventListener('submit', function (event) {
+        const picked = items.filter((box) => box.checked).length;
+        if (!confirm('Approve ' + picked + ' selected ' + (picked === 1 ? 'aspirant' : 'aspirants') + '?')) event.preventDefault();
+    });
+    sync();
+})();
 
 document.querySelectorAll('[data-approval-select]').forEach(function (select) {
     select.addEventListener('change', function () {

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\CandidateSearchRequest;
 use App\Http\Requests\Admin\CandidateStoreRequest;
 use App\Http\Requests\Admin\CandidateUpdateRequest;
 use App\Http\Requests\Admin\ImportCandidatesRequest;
+use App\Http\Requests\Admin\BulkApproveCandidatesRequest;
 use App\Http\Requests\Admin\UpdateCandidateApprovalRequest;
 use App\Http\Requests\Admin\UpdateCandidateFeaturedRequest;
 use App\Http\Requests\Admin\StoreCandidateAccountRequest;
@@ -178,6 +179,15 @@ class CandidateController extends Controller
         $this->candidateService->updateApprovalStatus($candidate, $status);
 
         return back()->with('success', 'Aspirant '.$status.' successfully.');
+    }
+
+    public function bulkApprove(BulkApproveCandidatesRequest $request): RedirectResponse
+    {
+        $approved = $this->candidateService->approveMany($request->validated('candidates'));
+
+        return back()->with('success', $approved === 0
+            ? 'The selected aspirants were already approved.'
+            : $approved.' '.($approved === 1 ? 'aspirant' : 'aspirants').' approved.');
     }
 
     public function sendClaimLink(Candidate $candidate): RedirectResponse
@@ -414,6 +424,7 @@ class CandidateController extends Controller
             'candidateLinks' => $this->userLinkService->forCandidate($candidate),
             'candidateCounty' => $this->publicCountyService->countyFor($candidate),
             'fundingSummary' => $candidate->slug ? $funding->profileSummary($candidate) : null,
+            'electionWording' => $this->candidateSeo->profileWording($candidate),
         ]);
     }
 

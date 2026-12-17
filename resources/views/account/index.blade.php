@@ -3,8 +3,24 @@
 @section('title', 'My Account - My Leader Kenya')
 
 @push('styles')
+@include('account.partials.account-styles')
 <style>
-.account-shell{min-height:100vh;background:var(--lt-bg-09090b, #09090b);color:var(--lt-fg-ffffff, #fff);padding:18px}.account-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1440px;margin:0 auto}.account-sidebar{position:sticky;top:18px;display:flex;max-height:calc(100vh - 36px);min-height:calc(100vh - 36px);flex-direction:column;border:1px solid var(--lt-bd-27272a, #27272a);border-radius:18px;background:var(--lt-bg-111113, #111113);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,calc(.25 * var(--lt-shadow, 1)))}.account-sidebar-brand{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--lt-bd-27272a, #27272a);padding:4px 4px 18px;color:var(--lt-fg-ffffff, #fff);text-decoration:none}.account-sidebar-logo{display:grid;width:43px;height:43px;place-items:center;border-radius:13px;background:rgba(16,185,129,.14);color:var(--lt-fg-34d399, #34d399);font-size:21px}.account-sidebar-brand small,.account-sidebar-brand strong{display:block}.account-sidebar-brand small{color:var(--lt-fg-71717a, #71717a);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.account-sidebar-brand strong{margin-top:3px;font:700 21px 'Oswald',sans-serif}.account-sidebar-nav{display:grid;gap:7px;margin-top:18px}.account-sidebar-link,.account-sidebar-logout{display:flex;min-height:45px;align-items:center;gap:12px;border:1px solid transparent;border-radius:11px;padding:0 13px;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:13px;font-weight:800;text-decoration:none}.account-sidebar-link i,.account-sidebar-logout i{width:18px;text-align:center}.account-sidebar-link:hover,.account-sidebar-link.is-active{border-color:var(--lt-bd-3f3f46, #3f3f46);background:var(--lt-bg-202023, #202023);color:var(--lt-fg-ffffff, #fff)}.account-sidebar-link.is-active i{color:var(--lt-fg-34d399, #34d399)}.account-sidebar-link.is-primary{margin:8px 0;background:#059669;color:#fff}.account-sidebar-link.is-primary:hover{border-color:#10b981;background:#047857}.account-sidebar-footer{margin-top:auto;border-top:1px solid var(--lt-bd-27272a, #27272a);padding-top:16px}.account-sidebar-logout{width:100%;background:rgba(220,38,38,.08);color:var(--lt-fg-fca5a5, #fca5a5);cursor:pointer}.account-sidebar-logout:hover{border-color:rgba(239,68,68,.25);background:rgba(220,38,38,.14)}.account-content{min-width:0;border:1px solid var(--lt-bd-202024, #202024);border-radius:18px;background:var(--lt-bg-0d0d0f, #0d0d0f);padding:clamp(22px,4vw,46px)}.account-kicker{color:var(--lt-fg-34d399, #34d399);font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}.account-title{margin:8px 0 0;font:700 clamp(30px,4vw,46px)/1.1 'Oswald',sans-serif}.account-subtitle{margin-top:9px;color:var(--lt-fg-a1a1aa, #a1a1aa)}.account-alert{margin-top:20px;border:1px solid;padding:13px 15px;border-radius:12px}.account-alert.success{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.1);color:var(--lt-fg-a7f3d0, #a7f3d0)}.account-alert.error{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--lt-fg-fecaca, #fecaca)}.account-section{scroll-margin-top:20px;margin-top:38px}.account-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}.account-section h2{font:700 23px 'Oswald',sans-serif}.account-count{border-radius:999px;background:var(--lt-bg-202023, #202023);padding:5px 10px;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:11px;font-weight:800}.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.account-card,.account-empty{border:1px solid var(--lt-bd-29292d, #29292d);border-radius:15px;background:var(--lt-bg-17171a, #17171a);padding:18px}.account-card h3{font-size:17px;font-weight:800}.account-meta{margin-top:5px;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:13px}.account-dashboard-button{display:inline-flex;margin-top:16px;border-radius:10px;background:#b91c1c;padding:10px 14px;color:#fff;font-size:12px;font-weight:900}.account-empty{color:var(--lt-fg-71717a, #71717a)}.account-claims{overflow:hidden;border:1px solid var(--lt-bd-29292d, #29292d);border-radius:15px;background:var(--lt-bg-17171a, #17171a)}.account-claim{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--lt-bd-29292d, #29292d);padding:17px}.account-claim:last-child{border-bottom:0}.account-status{border-radius:999px;padding:5px 10px;font-size:10px;font-weight:900;text-transform:uppercase}.account-status.approved{background:var(--lt-bg-052e27, #052e27);color:var(--lt-fg-6ee7b7, #6ee7b7)}.account-status.rejected{background:var(--lt-bg-450a0a, #450a0a);color:var(--lt-fg-fca5a5, #fca5a5)}.account-status.pending{background:var(--lt-bg-451a03, #451a03);color:var(--lt-fg-fcd34d, #fcd34d)}@media(max-width:860px){.account-shell{padding:10px}.account-layout{grid-template-columns:1fr}.account-sidebar{position:static;min-height:auto;max-height:none}.account-sidebar-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.account-sidebar-footer{margin-top:16px}.account-content{padding:24px}.account-grid{grid-template-columns:1fr}}@media(max-width:520px){.account-sidebar-nav{grid-template-columns:1fr}.account-content{padding:20px}.account-claim{align-items:flex-start;flex-direction:column}}
+.account-manage{display:flex;align-items:center;gap:16px;margin-top:26px;border:1px solid rgba(16,185,129,.35);border-radius:16px;background:linear-gradient(120deg,rgba(16,185,129,.12),rgba(185,28,28,.08));padding:18px 20px}
+.account-manage-icon{display:grid;width:48px;height:48px;flex:0 0 auto;place-items:center;border-radius:14px;background:rgba(16,185,129,.16);color:var(--lt-fg-34d399, #34d399);font-size:20px}
+.account-manage-copy{flex:1;min-width:0}
+.account-manage-copy h2{font:700 21px 'Oswald',sans-serif}
+.account-manage-copy p{margin-top:3px;color:var(--lt-fg-a1a1aa, #a1a1aa);font-size:14px}
+.account-manage-actions{display:flex;flex-wrap:wrap;gap:8px}
+.account-manage-button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--lt-bd-3f3f46, #3f3f46);border-radius:10px;padding:10px 14px;color:var(--lt-fg-ffffff, #fff);font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}
+.account-manage-button:hover{background:var(--lt-bg-202023, #202023)}
+.account-manage-button.primary{border-color:#059669;background:#059669;color:#fff}
+.account-manage-button.primary:hover{background:#047857}
+.account-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}
+.account-quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;border:1px solid var(--lt-bd-29292d, #29292d);border-radius:14px;background:var(--lt-bg-17171a, #17171a);padding:12px 8px;color:var(--lt-fg-ffffff, #fff);font-size:12px;font-weight:800;text-align:center;text-decoration:none}
+.account-quick a:hover{border-color:var(--lt-bd-3f3f46, #3f3f46);background:var(--lt-bg-202023, #202023)}
+.account-quick i{color:var(--lt-fg-34d399, #34d399);font-size:18px}
+@media(max-width:1200px){.account-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.account-manage{flex-direction:column;align-items:flex-start}.account-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 @endpush
 
@@ -25,6 +41,27 @@
 
             @if(session('success'))<div class="account-alert success">{{ session('success') }}</div>@endif
             @if($errors->any())<div class="account-alert error">{{ $errors->first() }}</div>@endif
+
+            <section class="account-manage" data-manage-aspirant aria-labelledby="manageAspirantTitle">
+                <div class="account-manage-icon"><i class="fas fa-user-tie"></i></div>
+                <div class="account-manage-copy">
+                    <h2 id="manageAspirantTitle">Do you manage an aspirant?</h2>
+                    <p>Get aspirant dashboards by claiming or adding an aspirant.</p>
+                </div>
+                <div class="account-manage-actions">
+                    <a href="{{ route('aspirants.register') }}" class="account-manage-button primary"><i class="fas fa-user-plus"></i> Add aspirant</a>
+                    <a href="{{ route('aspirants.public') }}" class="account-manage-button"><i class="fas fa-users"></i> Browse &amp; claim aspirants</a>
+                </div>
+            </section>
+
+            <nav class="account-quick" aria-label="Quick links" data-quick-links>
+                <a href="{{ route('aspirants.register') }}"><i class="fas fa-user-plus"></i><span>Add aspirant</span></a>
+                <a href="{{ route('aspirants.public') }}"><i class="fas fa-users"></i><span>Browse aspirants</span></a>
+                <a href="{{ route('account.contributions.index') }}"><i class="fas fa-hand-holding-heart"></i><span>My contributions</span></a>
+                <a href="{{ route('account.links.create') }}"><i class="fas fa-link"></i><span>Add link/page</span></a>
+                <a href="{{ route('account.news.create') }}"><i class="fas fa-pen-to-square"></i><span>Submit news</span></a>
+                <a href="{{ route('account.events.create') }}"><i class="fas fa-calendar-plus"></i><span>Submit event</span></a>
+            </nav>
 
             <section class="account-section" id="dashboards">
                 <div class="account-section-head"><h2>Available dashboards</h2><span class="account-count">{{ $candidates->count() }}</span></div>

@@ -174,12 +174,21 @@ class AspirantFundingRepository implements AspirantFundingRepositoryInterface
     public function contributionsForUser(int $userId, int $limit = 100): Collection
     {
         return AspirantContribution::query()
-            ->with('candidate:id,name,slug')
+            ->with(['candidate:id,name,slug,position_id,county,constituency,ward,country,profile_picture', 'candidate.position:id,name'])
             ->withSum('allocations as spent_amount', 'amount')
             ->where('user_id', $userId)
             ->latest('id')
             ->limit($limit)
             ->get();
+    }
+
+    public function userHasPaidContribution(int $userId, int $candidateId): bool
+    {
+        return AspirantContribution::query()
+            ->where('user_id', $userId)
+            ->where('candidate_id', $candidateId)
+            ->paid()
+            ->exists();
     }
 
     public function recentSupporters(int $candidateId, int $limit = 8): Collection

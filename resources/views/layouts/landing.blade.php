@@ -18,7 +18,7 @@
     @endphp
     <title>{{ $pageTitle ?? ($seo->getTitle() !== 'My Leader Kenya | 2027 Kenya Elections' ? $seo->getTitle() : trim($__env->yieldContent('title', 'My Leader Kenya - Niko Kadi, Kenya Election Campaign Software Tools, Aspirants'))) }}</title>
     <meta name="description" content="{{ $seo->getDescription() !== 'My Leader Kenya – Non-partisan platform for Kenya 2027 aspirants, candidates, voter registration (Niko Kadi), news, polls and campaign tools.' ? $seo->getDescription() : trim($__env->yieldContent('meta_description', 'Find 2027 Kenya Aspirants, Niko Kadi Voters, Campaign Software Tools for Elections Candidates Databases')) }}">
-    <meta name="keywords" content="Kenya elections, 2027 Kenya elections, Niko Kadi, Kenya aspirants, campaign software, election tools, voter registration, Kenya politics, election candidates database">
+    <meta name="keywords" content="{{ $seo->getKeywords() ?? 'Kenya elections, 2027 Kenya elections, Niko Kadi, Kenya aspirants, campaign software, election tools, voter registration, Kenya politics, election candidates database' }}">
     <meta name="author" content="My Leader Kenya">
     <meta name="robots" content="index, follow">
 

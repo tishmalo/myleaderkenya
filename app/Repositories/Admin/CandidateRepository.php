@@ -236,6 +236,14 @@ class CandidateRepository implements CandidateRepositoryInterface
         return Candidate::create($data);
     }
 
+    public function unapprovedAmong(array $ids): Collection
+    {
+        return Candidate::query()
+            ->whereIn('id', $ids)
+            ->where(fn ($query) => $query->whereNull('approval_status')->orWhere('approval_status', '!=', 'approved'))
+            ->get();
+    }
+
     public function update(Candidate $candidate, array $data): bool
     {
         return $candidate->update($data);

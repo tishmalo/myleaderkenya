@@ -584,10 +584,62 @@ class AspirantFundingService
     public function contributionsForUser(User $user): array
     {
         $contributions = $this->funding->contributionsForUser($user->id);
+        $paid = $contributions->where('status', 'paid')->filter(fn (AspirantContribution $c) => $c->candidate !== null);
 
         return [
             'contributions' => $contributions,
-            'totalGiven' => round((float) $contributions->where('status', 'paid')->sum('amount'), 2),
+            'totalGiven' => round((float) $paid->sum('amount'), 2),
+            'aspirants' => $paid->groupBy('candidate_id')
+                ->map(function (Collection $mine) {
+                    $candidate = $mine->first()->candidate;
+                    $totals = $this->funding->candidateTotals($candidate->id);
+
+                    return [
+                        'candidate' => $candidate,
+                        'given' => round((float) $mine->sum('amount'), 2),
+                        'count' => $mine->count(),
+                        'lastAt' => $mine->max('paid_at'),
+                        'raised' => $totals['raised'],
+                        'spent' => $totals['paid_out'],
+                        'supporters' => $totals['contributions'],
+                    ];
+                })
+                ->sortByDesc('lastAt')
+                ->values(),
+        ];
+    }
+
+    /**
+     * Contributing to an aspirant attaches the contributor to them: they can
+     * follow every contribution the aspirant receives and every payment made
+     * from the money, laid out like the aspirant's own history.
+     */
+    public function contributorTrackerData(User $user, Candidate $candidate): ?array
+    {
+        if (! $this->funding->userHasPaidContribution($user->id, $candidate->id)) {
+            return null;
+        }
+
+        $mine = $this->funding->contributionsForUser($user->id)
+            ->where('candidate_id', $candidate->id)
+            ->values();
+        $withdrawals = $this->funding->paidWithdrawalsForCandidate($candidate->id, 500);
+
+        return [
+            'candidate' => $candidate,
+            'account' => $this->accountFor($candidate),
+            'totals' => $this->funding->candidateTotals($candidate->id),
+            'mine' => $mine,
+            'myGiven' => round((float) $mine->where('status', 'paid')->sum('amount'), 2),
+            'supporterMonths' => $this->supporterTimeline($this->funding->recentSupporters($candidate->id, 500)),
+            'usageMonths' => $this->usageTimeline($withdrawals),
+            'byCategory' => $withdrawals->groupBy('usage_category')
+                ->map(fn ($group, $key) => [
+                    'label' => config('funding.usage_categories.'.$key, ucfirst((string) $key)),
+                    'amount' => round((float) $group->sum('amount'), 2),
+                ])
+                ->sortByDesc('amount')
+                ->values(),
         ];
     }
 

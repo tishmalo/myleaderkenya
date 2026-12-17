@@ -78,4 +78,12 @@ class AspirantContributionController extends Controller
     {
         return view('account.contributions.index', $this->funding->contributionsForUser($request->user()));
     }
+
+    /** Everything an aspirant the user contributed to raised and spent. */
+    public function mineFor(Request $request, Candidate $candidate): View
+    {
+        $data = $this->funding->contributorTrackerData($request->user(), $candidate->loadMissing(['position', 'politicalParty'])) ?? abort(404);
+
+        return view('account.contributions.show', $data);
+    }
 }

@@ -1,7 +1,5 @@
 @extends('layouts.landing')
 
-@section('title', 'Counties - My Leader Kenya')
-@section('meta_description', 'Browse all Kenyan counties and meet the aspirants running in each one.')
 
 @section('content')
 @include('components.aspirant-card-styles')
@@ -11,8 +9,8 @@
 
     <header class="county-directory-hero">
         <p class="county-directory-kicker">Voter</p>
-        <h1 class="county-directory-title">Counties</h1>
-        <p class="county-directory-sub">Pick a county to see everyone running there, from Governor to MCA.</p>
+        <h1 class="county-directory-title">{{ $heading }}</h1>
+        <p class="county-directory-sub">Pick a county to see everyone running there in the 2027 General Elections, from Governor to MCA.</p>
     </header>
 
     <main class="county-directory-shell">

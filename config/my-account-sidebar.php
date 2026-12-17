@@ -15,6 +15,12 @@ return [
             'active' => ['my-account'],
         ],
         [
+            'label' => 'My Contributions',
+            'icon' => 'fas fa-hand-holding-heart',
+            'route' => 'account.contributions.index',
+            'active' => ['account.contributions.*'],
+        ],
+        [
             'label' => 'My Profile',
             'icon' => 'fas fa-id-card',
             'route' => 'account.profile.edit',
@@ -49,12 +55,6 @@ return [
             'icon' => 'fas fa-toolbox',
             'route' => 'account.toolbox.index',
             'active' => ['account.toolbox.*'],
-        ],
-        [
-            'label' => 'My Contributions',
-            'icon' => 'fas fa-hand-holding-heart',
-            'route' => 'account.contributions.index',
-            'active' => ['account.contributions.*'],
         ],
         [
             'label' => 'Submit News',

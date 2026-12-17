@@ -1,7 +1,5 @@
 @extends('layouts.landing')
 
-@section('title', $county->name.' Aspirants, Pages & Links - My Leader Kenya')
-@section('meta_description', 'Aspirants, official pages and community links for '.$county->name.', Kenya.')
 @section('og_image', $county->image ? Storage::url($county->image) : asset('images/myleader.png'))
 
 @section('content')
@@ -23,8 +21,8 @@
     $countySchema = [
         '@context' => 'https://schema.org',
         '@type' => 'CollectionPage',
-        'name' => 'Aspirants in '.$county->name,
-        'description' => 'Aspirants, official pages and community links for '.$county->name.', Kenya.',
+        'name' => $heading,
+        'description' => 'Aspirants for the 2027 General Elections in '.$county->countyLabel().', Kenya: Governor, Senator, Women Rep, MP and MCA candidates.',
         'url' => route('county.show', $county),
         'isPartOf' => ['@type' => 'WebSite', 'name' => 'My Leader Kenya'],
         'mainEntity' => [
@@ -42,7 +40,7 @@
         <section class="county-hero">
             <div class="county-hero-text">
                 <p class="county-hero-kicker">County</p>
-                <h1 class="county-hero-name">{{ $county->name }}</h1>
+                <h1 class="county-hero-name">{{ $county->countyLabel() }} <span class="county-hero-name-rest">2027 General Elections Aspirants</span></h1>
                 @if($county->capital)
                     <p class="county-hero-sub">Capital: {{ $county->capital }}</p>
                 @endif
@@ -110,6 +108,7 @@
     .county-hero { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: center; border: 1px solid var(--lt-bd-26262a, #26262a); border-radius: 20px; background: var(--lt-bg-111113, #111113); padding: clamp(22px, 4vw, 40px); margin-top: 22px; }
     .county-hero-kicker { margin: 0; color: var(--lt-fg-34d399, #34d399); font-size: 11px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
     .county-hero-name { margin: 8px 0 0; font-size: clamp(30px, 5vw, 46px); font-weight: 800; }
+    .county-hero-name-rest { display: block; margin-top: 4px; font-size: clamp(18px, 2.4vw, 26px); font-weight: 700; color: var(--lt-fg-d4d4d8, #d4d4d8); }
     .county-hero-sub { margin: 6px 0 0; color: var(--lt-fg-a1a1aa, #a1a1aa); font-size: 14px; }
     .county-hero-stats { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
     .county-hero-stat span, .county-hero-stat strong { display: block; }

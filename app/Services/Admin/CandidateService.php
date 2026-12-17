@@ -268,6 +268,23 @@ class CandidateService
         ]);
     }
 
+    /**
+     * Approve every selected aspirant that is not approved yet, one at a time
+     * so each change is audited like a single approval.
+     *
+     * @return int how many aspirants were approved
+     */
+    public function approveMany(array $ids): int
+    {
+        $candidates = $this->candidateRepository->unapprovedAmong(array_map('intval', $ids));
+
+        foreach ($candidates as $candidate) {
+            $this->candidateRepository->update($candidate, ['approval_status' => 'approved']);
+        }
+
+        return $candidates->count();
+    }
+
     public function setFeatured(Candidate $candidate, bool $featured): bool
     {
         return $this->candidateRepository->update($candidate, ['featured' => $featured]);

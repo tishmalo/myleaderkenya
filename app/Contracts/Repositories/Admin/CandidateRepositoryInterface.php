@@ -23,6 +23,9 @@ interface CandidateRepositoryInterface
 
     public function find(int $id): ?Candidate;
 
+    /** The aspirants among $ids that are not approved yet. */
+    public function unapprovedAmong(array $ids): Collection;
+
     public function findPotentialDuplicate(array $data): ?Candidate;
 
     public function create(array $data): Candidate;

@@ -231,6 +231,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/my-account/aspirants/select', [MyAccountController::class, 'select'])->middleware('throttle:20,1')->name('my-account.aspirants.select');
         Route::get('/my-account/toolbox', [DonorToolboxController::class, 'index'])->name('account.toolbox.index');
         Route::get('/my-account/contributions', [AspirantContributionController::class, 'mine'])->name('account.contributions.index');
+        Route::get('/my-account/contributions/{candidate}', [AspirantContributionController::class, 'mineFor'])->middleware('cache.headers:no_store;private')->name('account.contributions.show');
         Route::post('/my-account/toolbox/purchase', [DonorToolboxController::class, 'purchase'])->middleware('throttle:6,10')->name('account.toolbox.purchase');
         Route::post('/my-account/toolbox/adoptions/{campaignToolRequest}/pay', [DonorToolboxController::class, 'pay'])->middleware('throttle:10,1')->name('account.toolbox.adoptions.pay');
         Route::post('/my-account/toolbox/tools/{campaignToolRequest}/redeem', [CampaignToolPaymentController::class, 'redeem'])->middleware('throttle:10,1')->name('account.toolbox.tools.redeem');
@@ -409,6 +410,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/candidates/{candidate}/campaign-priorities/{candidateCampaignPriority}', [CandidateCampaignPriorityReviewController::class, 'update'])->middleware(['permission:aspirants.approve', 'throttle:30,1'])->name('candidate-campaign-priorities.review');
             Route::get('/candidates/search', [CandidateController::class, 'search'])->middleware('permission:aspirants.view')->name('candidates.search');
             Route::patch('/candidates/{candidate}/featured', [CandidateController::class, 'toggleFeatured'])->middleware('permission:aspirants.update')->name('candidates.featured');
+            Route::patch('/candidates/approval/bulk', [CandidateController::class, 'bulkApprove'])->middleware('permission:aspirants.approve')->name('candidates.approval.bulk');
             Route::patch('/candidates/{candidate}/approval', [CandidateController::class, 'updateApproval'])->middleware('permission:aspirants.approve')->name('candidates.approval');
             Route::post('/candidates/{candidate}/claim-link', [CandidateController::class, 'sendClaimLink'])->middleware(['permission:aspirants.update', 'throttle:30,1'])->name('candidates.claim-link');
             Route::post('/candidates/{candidate}/account', [CandidateController::class, 'storeAccount'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.account.store');

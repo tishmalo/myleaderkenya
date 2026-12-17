@@ -45,6 +45,7 @@ interface AspirantFundingRepositoryInterface
     public function paginateContributions(array $filters, int $perPage = 30): LengthAwarePaginator;
     public function contributionsForCandidate(int $candidateId, int $perPage = 8): LengthAwarePaginator;
     public function contributionsForUser(int $userId, int $limit = 100): Collection;
+    public function userHasPaidContribution(int $userId, int $candidateId): bool;
     public function recentSupporters(int $candidateId, int $limit = 8): Collection;
     public function candidateTotals(int $candidateId): array;
     public function platformTotals(): array;

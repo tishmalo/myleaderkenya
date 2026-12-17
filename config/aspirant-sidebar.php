@@ -15,6 +15,12 @@ return [
             'section' => 'analytics',
         ],
         [
+            'label' => 'Support & Contributions',
+            'icon' => 'fas fa-hand-holding-heart',
+            'route' => 'aspirant.support.index',
+            'active' => ['aspirant.support.*'],
+        ],
+        [
             'label' => 'Campaign Tools',
             'icon' => 'fas fa-toolbox',
             'route' => 'aspirant.dashboard',
@@ -120,12 +126,6 @@ return [
             'icon' => 'fas fa-coins',
             'route' => 'aspirant.tokens.index',
             'active' => ['aspirant.tokens.*'],
-        ],
-        [
-            'label' => 'Support & Contributions',
-            'icon' => 'fas fa-hand-holding-heart',
-            'route' => 'aspirant.support.index',
-            'active' => ['aspirant.support.*'],
         ],
         [
             'label' => 'Change Password',

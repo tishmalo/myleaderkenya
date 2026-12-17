@@ -302,7 +302,7 @@ body { background:var(--lt-bg-080808, #080808); color:var(--lt-fg-f5f5f0, #f5f5f
 <div class="asp-cta-banner">
     <h3>Start consolidating your votes</h3>
     <p>Quickly Boost your campaign Now</p>
-    <a href="{{ route('aspirant.tokens.index') }}">Click here to pick a package</a>
+    <a href="{{ route('aspirant.support.index') }}" data-funding-cta>Click here for funding</a>
 </div>
             </section>
 
