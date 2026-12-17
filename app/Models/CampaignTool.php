@@ -65,6 +65,12 @@ class CampaignTool extends Model implements AuditableContract
         return $this->hasMany(CampaignToolPortfolioItem::class)->ordered();
     }
 
+    /** The portfolio's sections, in page order, picked from when adding a website. */
+    public function portfolioSections(): HasMany
+    {
+        return $this->hasMany(CampaignToolPortfolioSection::class)->ordered();
+    }
+
     public function featureRequests(): HasMany
     {
         return $this->hasMany(CampaignToolRequest::class);

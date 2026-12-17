@@ -81,10 +81,10 @@ class CampaignToolShowcaseTest extends TestCase
         $oldImage = $item->preview_image;
 
         $this->actingAs($admin)->put(route('campaign-tools.portfolio.update', [$tool, $item]), [
-            'section' => 'MP campaigns', 'title' => 'Jane for MP', 'website_url' => 'https://jane.example', 'remove_image' => '1',
+            'section' => 'MP & MCA campaigns', 'title' => 'Jane for MP', 'website_url' => 'https://jane.example', 'remove_image' => '1',
         ])->assertSessionHasNoErrors();
         $item->refresh();
-        $this->assertSame('MP campaigns', $item->section);
+        $this->assertSame('MP & MCA campaigns', $item->section);
         $this->assertFalse($item->is_active);
         $this->assertNull($item->preview_image);
         Storage::disk('public')->assertMissing($oldImage);
@@ -106,5 +106,62 @@ class CampaignToolShowcaseTest extends TestCase
 
         $admin = User::factory()->create(['role' => 'admin', 'role_id' => Role::idFor(Role::SUPERADMIN)]);
         $this->actingAs($admin)->delete(route('campaign-tools.portfolio.destroy', [$other, $item]))->assertNotFound();
+    }
+
+    public function test_the_admin_defines_the_sections_websites_are_picked_from(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'role_id' => Role::idFor(Role::SUPERADMIN)]);
+        $tool = $this->showcase();
+
+        // The showcase starts with common sections, offered as a list on the website form.
+        $this->assertSame(['Presidential campaigns', 'Governor campaigns', 'MP & MCA campaigns', 'Party websites'], $tool->portfolioSections()->pluck('name')->all());
+        $this->actingAs($admin)->get(route('campaign-tools.edit', $tool))->assertOk()
+            ->assertSee('data-portfolio-sections', false)
+            ->assertSee('<option value="Governor campaigns"', false)
+            ->assertDontSee('list="portfolio-sections"', false);
+
+        // A website can only go under a defined section.
+        $this->actingAs($admin)->post(route('campaign-tools.portfolio.store', $tool), [
+            'section' => 'Women aspirants', 'title' => 'Amina', 'website_url' => 'https://amina.example', 'is_active' => '1',
+        ])->assertSessionHasErrors('section', null, 'portfolio');
+
+        $this->actingAs($admin)->post(route('campaign-tools.portfolio-sections.store', $tool), ['name' => '  Women aspirants '])
+            ->assertRedirect(route('campaign-tools.edit', $tool).'#portfolio-sections');
+        $this->actingAs($admin)->post(route('campaign-tools.portfolio-sections.store', $tool), ['name' => 'Women aspirants'])
+            ->assertSessionHasErrors('name', null, 'portfolioSections');
+        $this->assertSame(1, $tool->portfolioSections()->where('name', 'Women aspirants')->count());
+
+        $this->actingAs($admin)->post(route('campaign-tools.portfolio.store', $tool), [
+            'section' => 'Women aspirants', 'title' => 'Amina', 'website_url' => 'https://amina.example', 'is_active' => '1',
+        ])->assertSessionHasNoErrors();
+
+        // Renaming moves the websites; a section with websites cannot be removed.
+        $section = $tool->portfolioSections()->where('name', 'Women aspirants')->first();
+        $this->actingAs($admin)->put(route('campaign-tools.portfolio-sections.update', [$tool, $section]), ['name' => 'Women leaders', 'sort_order' => 0]);
+        $this->assertSame('Women leaders', CampaignToolPortfolioItem::where('title', 'Amina')->value('section'));
+
+        $this->actingAs($admin)->delete(route('campaign-tools.portfolio-sections.destroy', [$tool, $section]))->assertSessionHas('error');
+        $this->assertModelExists($section);
+
+        $empty = $tool->portfolioSections()->where('name', 'Party websites')->first();
+        $this->actingAs($admin)->delete(route('campaign-tools.portfolio-sections.destroy', [$tool, $empty]))->assertSessionHas('success');
+        $this->assertModelMissing($empty);
+
+        // Another tool's section is not reachable through this tool, and others cannot change sections.
+        $other = CampaignTool::create(['title' => 'Bulk SMS', 'slug' => 'bulk-sms', 'content' => 'SMS', 'status' => 'published']);
+        $this->actingAs($admin)->delete(route('campaign-tools.portfolio-sections.destroy', [$other, $section]))->assertNotFound();
+        $this->actingAs(User::factory()->create())->post(route('campaign-tools.portfolio-sections.store', $tool), ['name' => 'Sneaky']);
+        $this->assertDatabaseMissing('campaign_tool_portfolio_sections', ['name' => 'Sneaky']);
+    }
+
+    public function test_the_page_shows_sections_in_the_admin_order(): void
+    {
+        $tool = $this->showcase();
+        $tool->portfolioItems()->create(['section' => 'Governor campaigns', 'title' => 'Jane', 'website_url' => 'https://jane.example', 'is_active' => true, 'sort_order' => 1]);
+        $tool->portfolioItems()->create(['section' => 'Party websites', 'title' => 'Mbele', 'website_url' => 'https://mbele.example', 'is_active' => true, 'sort_order' => 2]);
+        $tool->portfolioSections()->where('name', 'Party websites')->update(['sort_order' => 0]);
+
+        $html = $this->get(route('campaign-tools.show', $tool->slug))->assertOk()->getContent();
+        $this->assertLessThan(strpos($html, 'data-sc-section="governor-campaigns"'), strpos($html, 'data-sc-section="party-websites"'));
     }
 }

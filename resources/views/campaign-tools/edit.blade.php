@@ -27,7 +27,7 @@
     </div>
 
     @if($campaignTool->is_showcase)
-        @include('campaign-tools._portfolio-admin', ['campaignTool' => $campaignTool])
+        @include('campaign-tools._portfolio-admin', ['campaignTool' => $campaignTool, 'portfolioSections' => $portfolioSections])
     @endif
 
     @unless(str_contains(strtolower($campaignTool->slug.' '.$campaignTool->title), 'bulk-sms'))

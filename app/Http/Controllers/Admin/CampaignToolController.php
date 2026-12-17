@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Admin\CampaignToolPortfolioService;
 use App\Http\Requests\Admin\CampaignToolStoreRequest;
 use App\Http\Requests\Admin\CampaignToolUpdateRequest;
 use App\Http\Requests\Web\StoreCampaignToolFeatureRequest;
@@ -47,11 +48,12 @@ class CampaignToolController extends Controller
             ->with('success', 'Campaign tool created successfully!');
     }
 
-    public function edit(CampaignTool $campaignTool)
+    public function edit(CampaignTool $campaignTool, CampaignToolPortfolioService $portfolio)
     {
         $campaignTool = $this->campaignToolService->getToolForEdit($campaignTool);
+        $portfolioSections = $campaignTool->is_showcase ? $portfolio->sectionsFor($campaignTool) : collect();
 
-        return view('campaign-tools.edit', compact('campaignTool'));
+        return view('campaign-tools.edit', compact('campaignTool', 'portfolioSections'));
     }
 
     public function update(CampaignToolUpdateRequest $request, CampaignTool $campaignTool)

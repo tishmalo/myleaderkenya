@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CampaignPriorityCategoryController;
 use App\Http\Controllers\Admin\CampaignToolController;
 use App\Http\Controllers\Admin\CampaignToolPackageController;
 use App\Http\Controllers\Admin\CampaignToolPortfolioController;
+use App\Http\Controllers\Admin\CampaignToolPortfolioSectionController;
 use App\Http\Controllers\Admin\CampaignToolRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteSampleController;
@@ -533,6 +534,9 @@ Route::middleware('auth')->group(function () {
                 ->parameters(['campaign-tools' => 'campaignTool'])
                 ->names('campaign-tools')
                 ->except(['show'])->middleware('permission:aspirants.view');
+            Route::post('/admin/campaign-tools/{campaignTool}/portfolio-sections', [CampaignToolPortfolioSectionController::class, 'store'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.store');
+            Route::put('/admin/campaign-tools/{campaignTool}/portfolio-sections/{section}', [CampaignToolPortfolioSectionController::class, 'update'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.update');
+            Route::delete('/admin/campaign-tools/{campaignTool}/portfolio-sections/{section}', [CampaignToolPortfolioSectionController::class, 'destroy'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.destroy');
             Route::post('/admin/campaign-tools/{campaignTool}/portfolio', [CampaignToolPortfolioController::class, 'store'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.store');
             Route::put('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'update'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.update');
             Route::delete('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'destroy'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.destroy');
