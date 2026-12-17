@@ -514,6 +514,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/admin/events/{event}/approval', [AdminEventController::class, 'updateApproval'])->middleware(['permission:events.approve', 'throttle:30,1'])->name('events.approval');
 
             Route::get('/admin/links', [LinkController::class, 'index'])->middleware('permission:links.view')->name('links.index');
+            Route::get('/admin/links/export', [LinkController::class, 'export'])->middleware(['permission:links.view', 'throttle:10,1'])->name('links.export');
             Route::get('/admin/links/create', [LinkController::class, 'create'])->middleware('permission:links.create')->name('links.create');
             Route::post('/admin/links', [LinkController::class, 'store'])->middleware(['permission:links.create', 'throttle:3,10'])->name('links.store');
             Route::get('/admin/links/{resourceLink}/edit', [LinkController::class, 'edit'])->middleware('permission:links.update')->name('links.edit');

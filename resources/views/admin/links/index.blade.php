@@ -19,17 +19,32 @@
         </a>
     </div>
 
-    <form method="GET" action="{{ route('links.index') }}" class="mb-6 flex flex-wrap gap-3">
-        <select name="status" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-white">
-            <option value="">All statuses</option>
-            @foreach($statuses as $value => $label)
-                <option value="{{ $value }}" {{ $activeStatus === $value ? 'selected' : '' }}>{{ $label }}</option>
-            @endforeach
-        </select>
+    <form method="GET" action="{{ route('links.index') }}" class="mb-6 flex flex-wrap items-end gap-3" data-links-filters>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitted by
+            <select name="submitted_by" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-sm text-white min-w-[14rem]">
+                <option value="">Everyone</option>
+                @foreach($submitters as $submitter)
+                    <option value="{{ $submitter->id }}" {{ (string) $activeSubmitter === (string) $submitter->id ? 'selected' : '' }}>{{ $submitter->name }} ({{ $submitter->links_count }})</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Approval
+            <select name="status" class="bg-zinc-800 border border-zinc-700 rounded-2xl pl-5 pr-10 py-3 text-sm text-white min-w-[12rem]" title="Not approved covers pending and rejected links">
+                <option value="">All statuses</option>
+                @foreach($statuses as $value => $label)
+                    <option value="{{ $value }}" {{ $activeStatus === $value ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
         <button class="bg-zinc-700 hover:bg-zinc-600 px-6 py-3 rounded-2xl text-sm font-medium">Filter</button>
-        @if($activeStatus)
+        @if($activeStatus || $activeSubmitter)
             <a href="{{ route('links.index') }}" class="bg-zinc-800 hover:bg-zinc-700 px-5 py-3 rounded-2xl text-sm font-medium">Reset</a>
         @endif
+        <a href="{{ route('links.export', $filters) }}" class="ml-auto bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export>
+            <i class="fas fa-file-csv"></i> Download {{ $links->total() }} {{ \Illuminate\Support\Str::plural('link', $links->total()) }} (CSV)
+        </a>
     </form>
 
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
@@ -118,7 +133,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">No links have been submitted yet.</td></tr>
+                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">{{ ($activeStatus || $activeSubmitter) ? 'No links match these filters.' : 'No links have been submitted yet.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -11,6 +11,7 @@ use App\Services\Web\UserLinkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LinkController extends Controller
 {
@@ -18,13 +19,95 @@ class LinkController extends Controller
 
     public function index(Request $request): View
     {
-        $filters = $request->only(['status']);
+        $filters = $this->filters($request);
 
         return view('admin.links.index', [
             'links' => $this->links->paginate($filters),
             'statuses' => $this->links->statuses(),
+            'submitters' => $this->links->submitters(),
             'activeStatus' => $filters['status'] ?? null,
+            'activeSubmitter' => $filters['submitted_by'] ?? null,
+            'filters' => $filters,
         ]);
+    }
+
+    /**
+     * Downloads every link matching the list's filters as a CSV file that
+     * opens in Excel.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $rows = $this->links->exportRows($this->filters($request));
+
+        $filename = 'pages-and-links-'.now()->format('Y-m-d-His').'.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel reads UTF-8
+
+            fputcsv($out, [
+                'Title', 'Platform', 'URL', 'Scope', 'Aspirant', 'Party', 'County',
+                'Constituency', 'Ward', 'Followers', 'Comment', 'Submitted by',
+                'Submitted at', 'Approval', 'Reviewed by', 'Reviewed at',
+            ]);
+
+            foreach ($rows as $link) {
+                fputcsv($out, array_map([$this, 'csvCell'], [
+                    $link->display_title,
+                    $link->platform_label,
+                    $link->url,
+                    $link->isNational() ? 'National' : 'Local',
+                    $link->candidate?->name,
+                    $link->politicalParty?->name,
+                    $link->county?->name,
+                    $link->constituency?->name,
+                    $link->ward?->name,
+                    $link->followers,
+                    $link->comment,
+                    $link->creator?->name ?? 'Deleted user',
+                    $link->created_at?->format('Y-m-d H:i'),
+                    ucfirst((string) $link->approval_status),
+                    $link->reviewer?->name,
+                    $link->reviewed_at?->format('Y-m-d H:i'),
+                ]));
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * The list's filters, with unknown values dropped rather than rejected
+     * so a stale or edited URL still shows the list.
+     */
+    private function filters(Request $request): array
+    {
+        $filters = [];
+
+        $status = $request->query('status');
+        if (is_string($status) && $this->links->statuses()->has($status)) {
+            $filters['status'] = $status;
+        }
+
+        $submitter = $request->query('submitted_by');
+        if (is_scalar($submitter) && ctype_digit((string) $submitter) && (int) $submitter > 0) {
+            $filters['submitted_by'] = (int) $submitter;
+        }
+
+        return $filters;
+    }
+
+    /**
+     * Submitted text could start with = + - or @, which a spreadsheet would
+     * run as a formula; a leading apostrophe keeps it as plain text.
+     */
+    private function csvCell(mixed $value): mixed
+    {
+        if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     public function create(Request $request): View

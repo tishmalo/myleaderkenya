@@ -232,7 +232,7 @@ class ResourceLinkFeatureTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('links.index', ['status' => 'pending']))
             ->assertOk()
-            ->assertSee('No links have been submitted yet.');
+            ->assertSee('No links match these filters.');
     }
 
     public function test_admin_can_delete_a_link(): void
