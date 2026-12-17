@@ -14,26 +14,40 @@ return new class extends Migration
 {
     public const SLUG = 'campaign-websites-web-design';
 
+    private const INDEX = 'ctpi_tool_active_sort_index';
+
     public function up(): void
     {
-        Schema::table('campaign_tools', function (Blueprint $table) {
-            $table->boolean('is_showcase')->default(false)->after('status');
-        });
+        // Each step checks first, so a run that stopped part way (MySQL once
+        // refused the index name as too long) can simply be run again.
+        if (! Schema::hasColumn('campaign_tools', 'is_showcase')) {
+            Schema::table('campaign_tools', function (Blueprint $table) {
+                $table->boolean('is_showcase')->default(false)->after('status');
+            });
+        }
 
-        Schema::create('campaign_tool_portfolio_items', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('campaign_tool_id')->constrained()->cascadeOnDelete();
-            $table->string('section', 80);
-            $table->string('title', 150);
-            $table->string('website_url', 500);
-            $table->string('description', 500)->nullable();
-            $table->string('preview_image')->nullable();
-            $table->boolean('in_banner')->default(false);
-            $table->boolean('is_active')->default(true);
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->timestamps();
-            $table->index(['campaign_tool_id', 'is_active', 'sort_order']);
-        });
+        if (! Schema::hasTable('campaign_tool_portfolio_items')) {
+            Schema::create('campaign_tool_portfolio_items', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('campaign_tool_id')->constrained()->cascadeOnDelete();
+                $table->string('section', 80);
+                $table->string('title', 150);
+                $table->string('website_url', 500);
+                $table->string('description', 500)->nullable();
+                $table->string('preview_image')->nullable();
+                $table->boolean('in_banner')->default(false);
+                $table->boolean('is_active')->default(true);
+                $table->unsignedInteger('sort_order')->default(0);
+                $table->timestamps();
+            });
+        }
+
+        // MySQL allows index names of up to 64 characters; Laravel's default here is longer.
+        if (! Schema::hasIndex('campaign_tool_portfolio_items', self::INDEX)) {
+            Schema::table('campaign_tool_portfolio_items', function (Blueprint $table) {
+                $table->index(['campaign_tool_id', 'is_active', 'sort_order'], self::INDEX);
+            });
+        }
 
         if (! DB::table('campaign_tools')->where('slug', self::SLUG)->exists()) {
             DB::table('campaign_tools')->insert([
@@ -57,8 +71,10 @@ return new class extends Migration
     {
         DB::table('campaign_tools')->where('slug', self::SLUG)->delete();
         Schema::dropIfExists('campaign_tool_portfolio_items');
-        Schema::table('campaign_tools', function (Blueprint $table) {
-            $table->dropColumn('is_showcase');
-        });
+        if (Schema::hasColumn('campaign_tools', 'is_showcase')) {
+            Schema::table('campaign_tools', function (Blueprint $table) {
+                $table->dropColumn('is_showcase');
+            });
+        }
     }
 };
