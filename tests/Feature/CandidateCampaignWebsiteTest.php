@@ -48,29 +48,49 @@ class CandidateCampaignWebsiteTest extends TestCase
             ->assertDontSee('data-website-add', false);
     }
 
-    public function test_visitors_see_an_offer_when_there_is_no_website(): void
-    {
-        $candidate = $this->candidate();
-
-        $this->get(route('aspirants.show', $candidate))->assertOk()
-            ->assertSee('data-website-cta', false)
-            ->assertSee(route('campaign-tools.show', 'campaign-websites-web-design'), false)
-            ->assertDontSee('data-website-add', false)
-            ->assertDontSee('data-sc-viewer', false);
-    }
-
-    public function test_the_aspirant_adds_changes_and_removes_their_website_from_the_profile(): void
+    public function test_the_public_profile_has_no_website_section_or_offer_without_a_website(): void
     {
         $owner = $this->member();
         $candidate = $this->candidate(['user_id' => $owner->id]);
 
-        $this->actingAs($owner)->get(route('aspirants.show', $candidate))->assertOk()->assertSee('data-website-add', false);
+        // Not for visitors, and not for the aspirant either: they manage it on the dashboard.
+        foreach ([null, $owner] as $viewer) {
+            ($viewer ? $this->actingAs($viewer) : $this)->get(route('aspirants.show', $candidate))->assertOk()
+                ->assertDontSee('data-campaign-website', false)
+                ->assertDontSee('Get a campaign website')
+                ->assertDontSee('data-sc-viewer', false);
+        }
+    }
+
+    public function test_the_aspirant_gets_a_website_offer_and_manages_the_link_on_the_dashboard(): void
+    {
+        $owner = $this->member();
+        $owner->forceFill(['is_aspirant' => true, 'is_voter' => false])->save();
+        $candidate = $this->candidate(['user_id' => $owner->id]);
+
+        $this->actingAs($owner)->get(route('aspirant.dashboard'))->assertOk()
+            ->assertSee('data-website-cta', false)
+            ->assertSee('data-campaign-website-manage', false)
+            ->assertSee('Get a campaign website')
+            ->assertSee(route('campaign-tools.show', 'campaign-websites-web-design'), false)
+            ->assertSee(route('aspirants.website.update', $candidate), false);
 
         $this->actingAs($owner)->patch(route('aspirants.website.update', $candidate), ['website_url' => 'janedoe'])
             ->assertSessionHasErrors('website_url');
 
         $this->actingAs($owner)->patch(route('aspirants.website.update', $candidate), ['website_url' => 'https://janedoe.co.ke'])
-            ->assertRedirect(route('aspirants.show', $candidate).'#campaign-website');
+            ->assertRedirect(route('aspirant.dashboard').'#profile');
+        $this->assertSame('https://janedoe.co.ke', $candidate->refresh()->website_url);
+
+        // With a website: no offer, the link to change or remove, and it shows on the profile.
+        $this->actingAs($owner)->get(route('aspirant.dashboard'))->assertOk()
+            ->assertDontSee('data-website-cta', false)
+            ->assertSee('janedoe.co.ke')
+            ->assertSee('Remove');
+        $this->get(route('aspirants.show', $candidate))->assertSee('data-campaign-website', false);
+
+        // Saving social links leaves the website alone.
+        $this->actingAs($owner)->patch(route('aspirant.social-links.update'), ['facebook_url' => 'https://facebook.com/jane']);
         $this->assertSame('https://janedoe.co.ke', $candidate->refresh()->website_url);
 
         $this->actingAs($owner)->patch(route('aspirants.website.update', $candidate), ['website_url' => '']);

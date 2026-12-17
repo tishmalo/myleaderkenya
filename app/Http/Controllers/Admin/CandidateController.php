@@ -426,9 +426,7 @@ class CandidateController extends Controller
             'candidateCounty' => $this->publicCountyService->countyFor($candidate),
             'fundingSummary' => $candidate->slug ? $funding->profileSummary($candidate) : null,
             'electionWording' => $this->candidateSeo->profileWording($candidate),
-            'websiteSite' => $websiteSite = $websites->viewerSite($candidate),
-            'canManageWebsite' => $websites->canManage($request->user(), $candidate),
-            'webDesignService' => $websiteSite ? null : $websites->webDesignService(),
+            'websiteSite' => $websites->viewerSite($candidate),
         ]);
     }
 

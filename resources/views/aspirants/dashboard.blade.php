@@ -193,6 +193,17 @@ body { background:var(--lt-bg-080808, #080808); color:var(--lt-fg-f5f5f0, #f5f5f
 .asp-cta-banner a:hover {
     background: #b80000;
 }
+.asp-site-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.1 * var(--lt-line, 1))); border-radius:8px; background:var(--lt-bg-0b0b0b, #0b0b0b); padding:12px 14px; }
+.asp-site-row .asp-site-host { flex:1 1 200px; min-width:0; overflow:hidden; color:var(--lt-fg-ffffff, white); font-weight:900; text-overflow:ellipsis; white-space:nowrap; }
+.asp-site-row .asp-site-host i { color:#00A86B; margin-right:8px; }
+.asp-site-form { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.asp-site-form input { flex:1 1 240px; border:1px solid rgba(var(--lt-ink, 255,255,255),calc(.1 * var(--lt-line, 1))); border-radius:8px; background:var(--lt-bg-0b0b0b, #0b0b0b); color:var(--lt-fg-ffffff, white); padding:11px 12px; font:inherit; }
+.asp-site-get { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; border:1px dashed rgba(212,175,55,.45); border-radius:8px; padding:14px; }
+.asp-site-get p { margin:0; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .72 * var(--lt-text-k, 1))); line-height:1.5; }
+.asp-btn.gold { background:#d4af37; border-color:#d4af37; color:#111 !important; }
+.asp-site-cta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; border:1px solid rgba(212,175,55,.45); border-radius:8px; background:var(--lt-bg-0a0a0a, #0a0a0a); padding:18px 20px; }
+.asp-site-cta h3 { margin:0 0 4px; color:var(--lt-fg-ffffff, white); font-family:'Oswald',sans-serif; font-size:22px; }
+.asp-site-cta p { margin:0; color:rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + .66 * var(--lt-text-k, 1))); }
 .asp-priority-submit { margin-top:16px; min-height:44px; border:0; border-radius:8px; padding:0 20px; background:#006600; color:white; font-weight:900; cursor:pointer; }@media (max-width:1100px) { .asp-layout { grid-template-columns:1fr; } .asp-sidebar { position:static; max-height:none; } .asp-sidebar-nav { display:flex; overflow-x:auto; padding-bottom:4px; } .asp-sidebar-link { flex:0 0 auto; } .asp-sidebar-footer { margin-top:12px; } .asp-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .asp-profile-grid { grid-template-columns:1fr; } }
 @media (max-width:760px) { .asp-priority-grid { grid-template-columns:1fr; } .asp-layout { padding:22px 16px 64px; } .asp-top { flex-direction:column; } .asp-actions { justify-content:flex-start; } .asp-kpis { grid-template-columns:1fr; } .asp-tool-row { grid-template-columns:44px 1fr; } .asp-tool-summary { grid-column:2; } .asp-tool-action,.asp-tool-request { grid-column:2; justify-self:start; } .asp-meta-row { grid-template-columns:1fr; gap:5px; } .asp-activity-row { grid-template-columns:36px 1fr; } .asp-activity-time { grid-column:2; } .asp-team-row { grid-template-columns:1fr; } .asp-social-grid { grid-template-columns:1fr; } }
 </style>
@@ -304,6 +315,18 @@ body { background:var(--lt-bg-080808, #080808); color:var(--lt-fg-f5f5f0, #f5f5f
     <p>Quickly Boost your campaign Now</p>
     <a href="{{ route('aspirant.support.index') }}" data-funding-cta>Click here for funding</a>
 </div>
+                @if($candidate && ! $campaignWebsite && $webDesignService)
+                    <div class="asp-site-cta" data-website-cta>
+                        <div>
+                            <h3><i class="fas fa-display" style="color:#d4af37"></i> Get a campaign website</h3>
+                            <p>Voters, supporters and the media look you up online. We design, build and host campaign websites, and it shows on your public profile.</p>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <a class="asp-btn gold" href="{{ route('campaign-tools.show', $webDesignService->slug) }}"><i class="fas fa-display"></i> Get a campaign website</a>
+                            <a class="asp-btn ghost" href="#profile" data-dashboard-section-link="profile">I already have one</a>
+                        </div>
+                    </div>
+                @endif
             </section>
 
             <section id="campaign-tools" class="asp-section" data-dashboard-section="campaign-tools" hidden>
@@ -444,13 +467,41 @@ body { background:var(--lt-bg-080808, #080808); color:var(--lt-fg-f5f5f0, #f5f5f
                                 <p class="asp-profile-note" style="margin-top:14px;">Your profile needs admin attention before it can appear publicly.</p>
                             @endif
 
+                            <div class="asp-social-form" id="campaign-website" data-campaign-website-manage>
+                                <h3><i class="fas fa-display"></i> Campaign Website</h3>
+                                @if($campaignWebsite)
+                                    <div class="asp-site-row">
+                                        <span class="asp-site-host"><i class="fas fa-lock"></i>{{ $campaignWebsite['host'] }}</span>
+                                        <a class="asp-btn ghost" href="{{ route('aspirants.show', $candidate) }}#campaign-website" target="_blank" rel="noopener"><i class="fas fa-eye"></i> See it on your profile</a>
+                                        <a class="asp-btn ghost" href="{{ $campaignWebsite['url'] }}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Open</a>
+                                    </div>
+                                    <p class="asp-empty" style="margin-top:10px">Visitors to your public profile can open it in a window on the page or in a new tab.</p>
+                                @else
+                                    <p class="asp-empty">Have a campaign website? Add the link and it shows on your public profile, where voters can open it right on the page.</p>
+                                @endif
+                                <form method="POST" action="{{ route('aspirants.website.update', $candidate) }}" class="asp-site-form" data-website-form>
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="url" name="website_url" value="{{ old('website_url', $candidate->website_url) }}" @unless($campaignWebsite) required @endunless placeholder="https://janedoe.co.ke" aria-label="Campaign website link">
+                                    <button type="submit" class="asp-btn primary"><i class="fas fa-save"></i> {{ $campaignWebsite ? 'Save' : 'Add website' }}</button>
+                                    @if($campaignWebsite)
+                                        <button type="submit" name="website_url" value="" class="asp-btn danger" onclick="return confirm('Remove the campaign website from your profile?')"><i class="fas fa-trash"></i> Remove</button>
+                                    @endif
+                                </form>
+                                @error('website_url')<p class="asp-empty" style="margin-top:8px">{{ $message }}</p>@enderror
+                                @if(! $campaignWebsite && $webDesignService)
+                                    <div class="asp-site-get">
+                                        <p><strong>No website yet?</strong> We design, build and host campaign websites for aspirants.</p>
+                                        <a class="asp-btn gold" href="{{ route('campaign-tools.show', $webDesignService->slug) }}"><i class="fas fa-display"></i> Get a campaign website</a>
+                                    </div>
+                                @endif
+                            </div>
                             <form method="POST" action="{{ route('aspirant.social-links.update') }}" class="asp-social-form">
                                 @csrf
                                 @method('PATCH')
                                 <h3><i class="fas fa-share-nodes"></i> Social Media</h3>
                                 <div class="asp-social-grid">
                                     @foreach([
-                                        'website_url' => ['Campaign Website', 'fas fa-display', 'https://janedoe.co.ke'],
                                         'facebook_url' => ['Facebook', 'fa-brands fa-facebook-f', 'https://facebook.com/profile'],
                                         'x_url' => ['X', 'fa-brands fa-x-twitter', 'https://x.com/handle'],
                                         'instagram_url' => ['Instagram', 'fa-brands fa-instagram', 'https://instagram.com/handle'],

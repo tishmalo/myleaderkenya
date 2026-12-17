@@ -13,6 +13,7 @@ use App\Services\Admin\CandidateService;
 use App\Services\Web\AspirantTeamService;
 use App\Services\Web\AspirantTokenService;
 use App\Services\Web\AspirantWorkspaceService;
+use App\Services\Web\CandidateWebsiteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,8 @@ class AspirantDashboardController extends Controller
         private AspirantWorkspaceService $workspaceService,
         private AspirantTokenService $tokenService,
         private CandidateService $candidateService,
-        private AspirantTeamService $teamService
+        private AspirantTeamService $teamService,
+        private CandidateWebsiteService $websiteService
     ) {}
 
     public function __invoke(Request $request): View
@@ -67,6 +69,9 @@ class AspirantDashboardController extends Controller
             'tokenWallet' => $tokenWallet,
             'isPrimaryAspirant' => $isPrimaryAspirant,
             'teamMembers' => $isPrimaryAspirant ? $this->teamService->teamForOwner($user, $candidate) : collect(),
+            // The campaign website is managed here, not on the public profile.
+            'campaignWebsite' => $candidate ? $this->websiteService->viewerSite($candidate) : null,
+            'webDesignService' => $this->websiteService->webDesignService(),
         ]);
     }
 

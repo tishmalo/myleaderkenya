@@ -17,7 +17,7 @@ class CandidateWebsiteController extends Controller
         abort_unless($this->websites->canManage($request->user(), $candidate), 403);
         $this->websites->update($candidate, $request->validated('website_url'));
 
-        return redirect()->to(route('aspirants.show', $candidate).'#campaign-website')
+        return redirect()->to(route('aspirant.dashboard').'#profile')
             ->with('success', filled($request->validated('website_url')) ? 'Campaign website saved.' : 'Campaign website removed.');
     }
 }
