@@ -78,6 +78,23 @@ return [
         'timeout' => (int) env('PUBLIC_PULSE_X_TIMEOUT', 60),
     ],
 
+    // OneKitty kitty that collects aspirant contributions.
+    // auth_code: the delegate API key used for /kitty/api/contribute/.
+    // callback_token: optional; when set, the callback URL registered with
+    // OneKitty must carry ?token=<value>.
+    // redirect_url: optional; sent as redirect_url on card/checkout payments
+    // (OneKitty ignores it for M-Pesa STK). OneKitty sends the payer's browser
+    // there after paying, with ?ref=<our reference>&token=<tracking token>
+    // added. Left empty, the payer returns to their contribution's tracking page.
+    'onekitty' => [
+        'base_url' => env('ONEKITTY_BASE_URL', 'https://apisalticon.onekitty.co.ke'),
+        'kitty_id' => env('ONEKITTY_KITTY_ID'),
+        'auth_code' => env('ONEKITTY_AUTH_CODE'),
+        'callback_token' => env('ONEKITTY_CALLBACK_TOKEN'),
+        'redirect_url' => env('ONEKITTY_REDIRECT_URL'),
+        'timeout' => (int) env('ONEKITTY_TIMEOUT', 30),
+    ],
+
     'ipay' => [
         'vendor_id' => env('IPAY_VENDOR_ID'),
         'security_key' => env('IPAY_SECURITY_KEY'),

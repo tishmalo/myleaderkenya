@@ -11,6 +11,7 @@ class CandidateTransferRunRepository implements CandidateTransferRunRepositoryIn
     public function recent(int $limit = 10): Collection
     {
         return CandidateTransferRun::query()
+            ->with('requester:id,name')
             ->latest()
             ->limit($limit)
             ->get();

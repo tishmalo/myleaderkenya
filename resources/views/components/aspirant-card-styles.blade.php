@@ -3,22 +3,26 @@
      (e.g. county pages) so cards look identical everywhere. --}}
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap');
-:root { --kenya-red:#BB0000; --kenya-black:#111111; --kenya-white:#F5F5F0; --green-bright:#00A86B; --kenya-green:#006600; }
+:root { --kenya-red:#BB0000; --kenya-black:var(--lt-pg-111111, #111111); --kenya-white:var(--lt-fg-f5f5f0, #F5F5F0); --green-bright:#00A86B; --kenya-green:#006600; }
 body { font-family:'Barlow',sans-serif; }
 h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
 .asp-card {
-    background: #141414;
-    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--lt-bg-141414, #141414);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 20px;
     overflow: hidden;
     position: relative;
     transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
     display: flex; flex-direction: column;
 }
+/* The whole card links to the profile. */
+a.asp-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; }
+a.asp-card:focus-visible { outline: 2px solid #00A86B; outline-offset: 3px; }
+
 .asp-card:hover {
     border-color: rgba(0,168,107,0.35);
     transform: translateY(-4px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,168,107,0.15);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.5 * var(--lt-shadow, 1))), 0 0 0 1px rgba(0,168,107,0.15);
 }
 
 /* Photo area */
@@ -41,7 +45,7 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
 .asp-card-photo-placeholder .initials {
     font-family: 'Oswald', sans-serif;
     font-size: 52px; font-weight: 700;
-    color: rgba(255,255,255,0.12);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.12 * var(--lt-text-k, 1)));
     line-height: 1;
 }
 
@@ -55,21 +59,21 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
 /* Position badge on photo */
 .asp-card-position-badge {
     position: absolute; top: 14px; left: 14px;
-    background: rgba(0,0,0,0.65);
+    background: rgba(var(--lt-paper, 0,0,0),0.65);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
     padding: 5px 12px;
     font-size: 11px; font-weight: 700;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(245,245,240,0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 
 /* County flag tag on photo */
 .asp-card-county-tag {
     position: absolute; bottom: 14px; right: 14px;
     display: flex; align-items: center; gap: 6px;
-    background: rgba(0,0,0,0.6);
+    background: rgba(var(--lt-paper, 0,0,0),0.6);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(0,168,107,0.25);
     border-radius: 6px;
@@ -94,13 +98,19 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
     color: var(--green-bright); font-size: 12px; font-weight: 700;
 }
 .asp-card-party i { font-size: 10px; opacity: .8; }
+.asp-card-views {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 8px;
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1))); font-size: 12px;
+}
+.asp-card-views i { font-size: 10px; }
 .asp-card-nick {
     font-size: 13px; color: rgba(0,168,107,0.8);
     font-style: italic; margin-bottom: 10px;
 }
 .asp-card-location {
     display: flex; align-items: center; gap: 6px;
-    font-size: 12px; color: rgba(245,245,240,0.35);
+    font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1)));
     margin-bottom: 12px;
 }
 .asp-card-location i { font-size: 10px; }
@@ -115,8 +125,8 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
 .asp-card-action {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.03 * var(--lt-tint, 1)));
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 10px;
     text-decoration: none;
     transition: background 0.2s, border-color 0.2s;
@@ -130,7 +140,7 @@ h1,h2,h3,h4 { font-family:'Oswald',sans-serif; }
     font-family: 'Oswald', sans-serif;
     font-size: 13px; font-weight: 600;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(245,245,240,0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 .asp-card-action:hover .asp-card-action-text { color: var(--green-bright); }
 .asp-card-action-arrow {

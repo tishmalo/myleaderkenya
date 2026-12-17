@@ -19,18 +19,114 @@
         </a>
     </div>
 
-    <form method="GET" action="{{ route('links.index') }}" class="mb-6 flex flex-wrap gap-3">
-        <select name="status" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-white">
-            <option value="">All statuses</option>
-            @foreach($statuses as $value => $label)
-                <option value="{{ $value }}" {{ $activeStatus === $value ? 'selected' : '' }}>{{ $label }}</option>
-            @endforeach
-        </select>
+    <form method="GET" action="{{ route('links.index') }}" class="mb-6 flex flex-wrap items-end gap-3" data-links-filters>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitter name
+            <input type="search" name="submitter_name" value="{{ $activeSubmitterName }}" maxlength="100" placeholder="Type part of a name"
+                   class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-sm text-white min-w-[14rem]">
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitted by
+            <select name="submitted_by" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-3 text-sm text-white min-w-[14rem]">
+                <option value="">Everyone</option>
+                @foreach($submitters as $submitter)
+                    <option value="{{ $submitter->id }}" {{ (string) $activeSubmitter === (string) $submitter->id ? 'selected' : '' }}>{{ $submitter->name }} ({{ $submitter->links_count }})</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Approval
+            <select name="status" class="bg-zinc-800 border border-zinc-700 rounded-2xl pl-5 pr-10 py-3 text-sm text-white min-w-[12rem]" title="Not approved covers pending and rejected links">
+                <option value="">All statuses</option>
+                @foreach($statuses as $value => $label)
+                    <option value="{{ $value }}" {{ $activeStatus === $value ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitted from
+            <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" max="{{ now()->format('Y-m-d') }}"
+                   class="bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-sm text-white">
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-zinc-400">
+            Submitted to
+            <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" max="{{ now()->format('Y-m-d') }}"
+                   class="bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-sm text-white">
+        </label>
         <button class="bg-zinc-700 hover:bg-zinc-600 px-6 py-3 rounded-2xl text-sm font-medium">Filter</button>
-        @if($activeStatus)
+        @if($filters !== [])
             <a href="{{ route('links.index') }}" class="bg-zinc-800 hover:bg-zinc-700 px-5 py-3 rounded-2xl text-sm font-medium">Reset</a>
         @endif
     </form>
+
+    @php
+        $periodLabel = match (true) {
+            isset($filters['date_from'], $filters['date_to']) => \Carbon\Carbon::parse($filters['date_from'])->format('M j, Y').' to '.\Carbon\Carbon::parse($filters['date_to'])->format('M j, Y'),
+            isset($filters['date_from']) => 'Since '.\Carbon\Carbon::parse($filters['date_from'])->format('M j, Y'),
+            isset($filters['date_to']) => 'Up to '.\Carbon\Carbon::parse($filters['date_to'])->format('M j, Y'),
+            default => 'All time',
+        };
+        $summaryShown = 10;
+    @endphp
+
+    <section class="mb-6 bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden" data-links-summary>
+        <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-zinc-800">
+            <div>
+                <h2 class="text-lg font-semibold text-white flex items-center gap-2"><i class="fas fa-user-group text-emerald-500"></i> Links by submitter</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">
+                    {{ $periodLabel }} &middot; {{ number_format($summary->count()) }} {{ \Illuminate\Support\Str::plural('submitter', $summary->count()) }}
+                    &middot; {{ number_format($summary->sum('total')) }} {{ \Illuminate\Support\Str::plural('link', $summary->sum('total')) }}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('links.export-submitters', $filters) }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export-submitters>
+                    <i class="fas fa-file-excel"></i> Download submitter counts (Excel)
+                </a>
+                <a href="{{ route('links.export', $filters) }}" class="bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export>
+                    <i class="fas fa-file-excel"></i> Download {{ number_format($links->total()) }} {{ \Illuminate\Support\Str::plural('link', $links->total()) }} (Excel)
+                </a>
+            </div>
+        </div>
+        @if($summary->isEmpty())
+            <p class="px-6 py-6 text-sm text-zinc-500">No links were submitted for these filters.</p>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-zinc-950 text-zinc-400">
+                        <tr>
+                            <th class="px-6 py-3 text-left font-medium">Submitted by</th>
+                            <th class="px-4 py-3 text-right font-medium">Links submitted</th>
+                            <th class="px-4 py-3 text-right font-medium">Approved</th>
+                            <th class="px-4 py-3 text-right font-medium">Pending</th>
+                            <th class="px-4 py-3 text-right font-medium">Rejected</th>
+                            <th class="px-6 py-3 text-left font-medium">Last submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800 text-zinc-300">
+                        @foreach($summary->take($summaryShown) as $row)
+                            <tr class="hover:bg-zinc-800/70">
+                                <td class="px-6 py-3">
+                                    @if($row->user_id)
+                                        <a href="{{ route('links.index', array_merge(\Illuminate\Support\Arr::except($filters, ['submitter_name']), ['submitted_by' => $row->user_id])) }}" class="text-white hover:underline" title="Show only this person's links">{{ $row->name }}</a>
+                                    @else
+                                        <span class="text-zinc-500">{{ $row->name }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-right font-semibold text-white tabular-nums">{{ number_format($row->total) }}</td>
+                                <td class="px-4 py-3 text-right tabular-nums">{{ number_format($row->approved) }}</td>
+                                <td class="px-4 py-3 text-right tabular-nums">{{ number_format($row->pending) }}</td>
+                                <td class="px-4 py-3 text-right tabular-nums">{{ number_format($row->rejected) }}</td>
+                                <td class="px-6 py-3 text-zinc-500">{{ $row->last_at?->format('M j, Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @if($summary->count() > $summaryShown)
+                <p class="px-6 py-3 text-xs text-zinc-500 border-t border-zinc-800">Showing the top {{ $summaryShown }} of {{ number_format($summary->count()) }} submitters. The download has all of them.</p>
+            @endif
+        @endif
+    </section>
 
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden">
         <table class="w-full">
@@ -118,7 +214,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">No links have been submitted yet.</td></tr>
+                    <tr><td colspan="5" class="text-center py-16 text-zinc-500">{{ $filters !== [] ? 'No links match these filters.' : 'No links have been submitted yet.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>

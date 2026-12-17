@@ -20,14 +20,27 @@ class CandidateFilterRequest extends FormRequest
             'approval_status' => ['nullable', 'string', 'max:50'],
             'account_claim' => ['nullable', 'string', 'max:50'],
             'import_filter' => ['nullable', 'string', 'max:50'],
+            'county' => ['nullable', 'string', 'max:120'],
+            'constituency' => ['nullable', 'string', 'max:120'],
+            'ward' => ['nullable', 'string', 'max:120'],
+            'duplicates' => ['nullable', 'in:only'],
+            'include_images' => ['nullable', 'boolean'],
         ];
     }
 
     /**
-     * The filters shared by the listing table and the CSV export.
+     * Export only: whether each row carries the aspirant's photo. Defaults to yes.
+     */
+    public function includeImages(): bool
+    {
+        return $this->boolean('include_images', true);
+    }
+
+    /**
+     * The filters shared by the listing table and the Excel export.
      */
     public function filters(): array
     {
-        return $this->validated();
+        return collect($this->validated())->except('include_images')->all();
     }
 }

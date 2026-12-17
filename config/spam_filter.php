@@ -134,7 +134,7 @@ return [
     'ip_challenge' => [
         'override_ttl_hours' => 24,
         // Paths that must not be intercepted (the challenge handler + static assets).
-        'excluded_paths' => ['bot-verify', 'up', 'build', 'storage', 'fonts'],
+        'excluded_paths' => ['bot-verify', 'up', 'build', 'storage', 'fonts', 'webhooks'],
     ],
 
     // How long flagged requests/samples are kept before the daily purge removes them.

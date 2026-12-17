@@ -44,6 +44,22 @@ class County extends Model implements AuditableContract
         });
     }
 
+    /**
+     * "Nairobi County": the name with "County" added once, for headings.
+     */
+    public function countyLabel(): string
+    {
+        $name = trim((string) $this->name);
+
+        return preg_match('/\bcounty$/i', $name) ? $name : $name.' County';
+    }
+
+    /** The county page heading and browser title, worded for search. */
+    public function electionHeading(): string
+    {
+        return $this->countyLabel().' 2027 General Elections Aspirants';
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

@@ -8,25 +8,33 @@ use App\Http\Requests\Admin\CandidateSearchRequest;
 use App\Http\Requests\Admin\CandidateStoreRequest;
 use App\Http\Requests\Admin\CandidateUpdateRequest;
 use App\Http\Requests\Admin\ImportCandidatesRequest;
+use App\Http\Requests\Admin\BulkApproveCandidatesRequest;
 use App\Http\Requests\Admin\UpdateCandidateApprovalRequest;
 use App\Http\Requests\Admin\UpdateCandidateFeaturedRequest;
+use App\Http\Requests\Admin\StoreCandidateAccountRequest;
 use App\Http\Requests\Admin\UpdateCandidatePasswordRequest;
 use App\Http\Requests\Web\PublicAspirantFilterRequest;
 use App\Models\Candidate;
 use App\Models\CandidateTransferRun;
 use App\Models\Constituency;
 use App\Models\County;
+use App\Models\Ward;
 use App\Services\Admin\CandidateAccountPasswordService;
 use App\Services\Admin\CandidateClaimLinkService;
+use App\Services\Admin\CandidateDuplicateService;
 use App\Services\Admin\CandidateService;
 use App\Services\Admin\CandidateTransferService;
 use App\Services\Web\CandidateSeoService;
 use App\Services\Web\PublicCountyService;
 use App\Services\Web\UserLinkService;
 use App\Services\Web\ViewTracker;
+use App\Support\AspirantUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use App\Services\Web\AspirantFundingService;
+use App\Services\Web\CandidateWebsiteService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -44,13 +52,19 @@ class CandidateController extends Controller
         private PublicCountyService $publicCountyService,
         private ViewTracker $viewTracker,
         private CandidateAccountPasswordService $accountPasswordService,
+        private CandidateDuplicateService $duplicates,
     ) {}
 
     public function index(CandidateFilterRequest $request): View
     {
+        $candidates = $this->candidateService->getPaginatedCandidates(15, $request->filters());
+
         return view('candidates.index', [
             ...$this->candidateService->getFormData(),
-            'candidates' => $this->candidateService->getPaginatedCandidates(15, $request->filters()),
+            'candidates' => $candidates,
+            'duplicateKeys' => array_flip($this->duplicates->duplicateKeysAmong($candidates->items())),
+            'duplicateGroupCount' => $this->duplicates->groupCount(),
+            'locationOptions' => $this->candidateService->locationFilterOptions($request->filters()),
             'transferRuns' => $this->candidateTransferService->recentRuns(),
         ]);
     }
@@ -69,8 +83,8 @@ class CandidateController extends Controller
 
     public function store(CandidateStoreRequest $request): RedirectResponse
     {
-        $this->candidateService->createCandidate(
-            $this->candidateService->withPermittedSupportContacts($request->validated(), null, $request->user()),
+        $candidate = $this->candidateService->createCandidate(
+            $this->candidateService->withPermittedSupportContacts($request->candidateData(), null, $request->user()),
             $request->file('profile_picture'),
             $request->file('cover_photo'),
             $request->file('campaign_poster'),
@@ -78,8 +92,55 @@ class CandidateController extends Controller
             $request->file('campaign_skiza_audio')
         );
 
-        return redirect()->route('candidates.index')
-            ->with('success', 'Aspirant added successfully.');
+        if (! $request->wantsAccount()) {
+            return redirect()->route('candidates.index')
+                ->with('success', 'Aspirant added successfully.');
+        }
+
+        try {
+            $account = $this->accountPasswordService->createAccount(
+                $candidate,
+                (string) $request->validated('account_email'),
+                $request->validated('account_password'),
+            );
+        } catch (ValidationException $exception) {
+            return redirect(route('candidates.edit', $candidate).'#account')
+                ->withErrors($exception->errors())
+                ->with('warning', 'Aspirant added, but the login account was not created.');
+        }
+
+        return $this->accountCreatedRedirect($candidate, $account, 'Aspirant added with a login account.');
+    }
+
+    public function storeAccount(StoreCandidateAccountRequest $request, Candidate $candidate): RedirectResponse
+    {
+        try {
+            $account = $this->accountPasswordService->createAccount(
+                $candidate,
+                (string) $request->validated('account_email'),
+                $request->validated('account_password'),
+            );
+        } catch (ValidationException $exception) {
+            return redirect(route('candidates.edit', $candidate).'#account')
+                ->withErrors($exception->errors())
+                ->withInput();
+        }
+
+        return $this->accountCreatedRedirect($candidate, $account, 'Login account created for '.$candidate->name.'.');
+    }
+
+    /**
+     * Show the credentials once on the account tab. A password the admin
+     * typed is not echoed back; a generated one must be, or nobody knows it.
+     */
+    private function accountCreatedRedirect(Candidate $candidate, array $account, string $message): RedirectResponse
+    {
+        return redirect(route('candidates.edit', $candidate).'#account')
+            ->with('success', $message)
+            ->with('account_credentials', [
+                'email' => $account['user']->email,
+                'password' => $account['generated'] ? $account['password'] : null,
+            ]);
     }
 
     public function edit(Candidate $candidate): View
@@ -119,6 +180,15 @@ class CandidateController extends Controller
         $this->candidateService->updateApprovalStatus($candidate, $status);
 
         return back()->with('success', 'Aspirant '.$status.' successfully.');
+    }
+
+    public function bulkApprove(BulkApproveCandidatesRequest $request): RedirectResponse
+    {
+        $approved = $this->candidateService->approveMany($request->validated('candidates'));
+
+        return back()->with('success', $approved === 0
+            ? 'The selected aspirants were already approved.'
+            : $approved.' '.($approved === 1 ? 'aspirant' : 'aspirants').' approved.');
     }
 
     public function sendClaimLink(Candidate $candidate): RedirectResponse
@@ -171,32 +241,68 @@ class CandidateController extends Controller
             ->with('success', 'Aspirant deleted successfully.');
     }
 
-    public function publicIndex(PublicAspirantFilterRequest $request): View
+    public function publicIndex(PublicAspirantFilterRequest $request): RedirectResponse|View
     {
-        return $this->renderPublicIndex($request->validated());
+        $filters = $request->validated();
+
+        // Old query links such as ?position=4&bloc=3 move permanently to the
+        // readable path, so search engines index one URL per listing.
+        $readable = AspirantUrl::for($filters);
+
+        if (! str_contains($readable, '?') && rtrim($readable, '/') !== rtrim(route('aspirants.public'), '/')) {
+            $rest = Arr::except($request->query(), array_keys($request->rules()));
+
+            return redirect()->to($rest === [] ? $readable : $readable.'?'.Arr::query($rest), 301);
+        }
+
+        return $this->renderPublicIndex($filters);
     }
 
     /**
      * Readable listing URL: /aspirants/mp/nairobi/dagoretti-north.
      */
-    public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null): View
+    public function publicArea(Request $request, string $position, ?string $county = null, ?string $constituency = null, ?string $ward = null): View
     {
-        return $this->renderArea($request, ['position' => $position], $county, $constituency);
+        return $this->renderArea($request, ['position' => $position], $county, $constituency, $ward);
     }
 
     /**
      * Readable county listing URL: /aspirants/county/nairobi and
      * /aspirants/county/nairobi/dagoretti-north.
      */
-    public function publicCountyArea(Request $request, string $county, ?string $constituency = null): View
+    public function publicCountyArea(Request $request, string $county, ?string $constituency = null, ?string $ward = null): View
     {
-        return $this->renderArea($request, [], $county, $constituency);
+        return $this->renderArea($request, [], $county, $constituency, $ward);
+    }
+
+    /**
+     * Readable region listing URL: /aspirants/region/mt-kenya.
+     */
+    public function publicRegion(Request $request, string $bloc): View
+    {
+        return $this->renderArea($request, ['bloc' => $this->blocIdForSlug($bloc)]);
+    }
+
+    /**
+     * Readable region listing URL for one position: /aspirants/governor/region/mt-kenya.
+     */
+    public function publicPositionRegion(Request $request, string $position, string $bloc): View
+    {
+        return $this->renderArea($request, ['position' => $position, 'bloc' => $this->blocIdForSlug($bloc)]);
+    }
+
+    private function blocIdForSlug(string $slug): int
+    {
+        $id = AspirantUrl::blocIdForSlug($slug);
+        abort_if($id === null, 404);
+
+        return $id;
     }
 
     /**
      * The path slugs are turned back into the names the candidates store.
      */
-    private function renderArea(Request $request, array $filters, ?string $county, ?string $constituency): View
+    private function renderArea(Request $request, array $filters, ?string $county = null, ?string $constituency = null, ?string $ward = null): View
     {
         if ($county !== null) {
             $filters['county'] = $this->countyNameForSlug($county);
@@ -208,17 +314,25 @@ class CandidateController extends Controller
             abort_if($filters['constituency'] === null, 404);
         }
 
-        // The sections read the filters from the request, so the readable
-        // path behaves the same as the query-string listing.
-        $request->merge($filters);
+        if ($ward !== null) {
+            $filters['ward'] = $this->wardNameForSlug((string) $filters['constituency'], $ward);
+            abort_if($filters['ward'] === null, 404);
+        }
 
-        return $this->renderPublicIndex($filters);
+        return $this->renderPublicIndex($filters, $request);
     }
 
-    private function renderPublicIndex(array $filters): View
+    /**
+     * A readable path passes its filters in $request so the page sections read
+     * them as they would on a query-string listing. They are merged only after
+     * the listing is built, so pagination links keep the clean path.
+     */
+    private function renderPublicIndex(array $filters, ?Request $request = null): View
     {
         $data = $this->candidateService->getPublicIndex($filters, 30);
         $data['nationalLinks'] = $this->userLinkService->forNational();
+
+        $request?->merge($filters);
 
         $this->candidateSeo->applyForIndex($filters);
 
@@ -271,7 +385,29 @@ class CandidateController extends Controller
             ?->name;
     }
 
-    public function publicShow(Request $request, Candidate $candidate): RedirectResponse|View
+    private function wardNameForSlug(string $constituencyName, string $slug): ?string
+    {
+        $stored = Candidate::query()
+            ->where('approval_status', 'approved')
+            ->where('constituency', $constituencyName)
+            ->whereNotNull('ward')
+            ->where('ward', '!=', '')
+            ->distinct()
+            ->pluck('ward')
+            ->first(fn ($name): bool => Str::slug((string) $name) === $slug);
+
+        if ($stored !== null) {
+            return (string) $stored;
+        }
+
+        return Ward::query()
+            ->whereHas('constituency', fn ($query) => $query->where('name', $constituencyName))
+            ->get(['name'])
+            ->first(fn (Ward $ward): bool => Str::slug($ward->name) === $slug)
+            ?->name;
+    }
+
+    public function publicShow(Request $request, Candidate $candidate, AspirantFundingService $funding, CandidateWebsiteService $websites): RedirectResponse|View
     {
         abort_unless($this->candidateService->isPubliclyVisible($candidate), 404);
 
@@ -288,12 +424,17 @@ class CandidateController extends Controller
             'candidate' => $candidate,
             'candidateLinks' => $this->userLinkService->forCandidate($candidate),
             'candidateCounty' => $this->publicCountyService->countyFor($candidate),
+            'fundingSummary' => $candidate->slug ? $funding->profileSummary($candidate) : null,
+            'electionWording' => $this->candidateSeo->profileWording($candidate),
+            'websiteSite' => $websites->viewerSite($candidate),
         ]);
     }
 
-    public function importTemplate(): StreamedResponse
+    public function importTemplate(): BinaryFileResponse
     {
-        return $this->candidateTransferService->importTemplateResponse();
+        $form = $this->candidateService->getFormData();
+
+        return $this->candidateTransferService->importTemplateResponse($form['positions'], $form['politicalParties']);
     }
 
     public function import(ImportCandidatesRequest $request): RedirectResponse
@@ -301,19 +442,48 @@ class CandidateController extends Controller
         $this->candidateTransferService->queueImport($request->file('file'), $request->user()->getKey());
 
         return redirect()->route('candidates.index')
-            ->with('success', 'The aspirant CSV import has been queued. Results will appear in the Import / Export panel below.');
+            ->with('success', 'The aspirant import has been queued. Results will appear in the Import / Export panel below.');
     }
 
     public function export(CandidateFilterRequest $request): RedirectResponse
     {
-        $this->candidateTransferService->queueExport($request->filters(), $request->user()->getKey());
+        $this->candidateTransferService->queueExport(
+            $request->filters(),
+            $request->user()->getKey(),
+            null,
+            $request->includeImages()
+        );
 
         return back()->with('success', 'The aspirant export has been queued. The download link will appear in the Import / Export panel below.');
+    }
+
+    public function exportClaimed(Request $request): RedirectResponse
+    {
+        $this->candidateTransferService->queueClaimedAccountsExport(
+            $request->user()->getKey(),
+            $request->boolean('include_images', true)
+        );
+
+        return back()->with('success', 'The claimed accounts export has been queued. The download link will appear in the Import / Export panel below.');
     }
 
     public function exportDownload(CandidateTransferRun $run): StreamedResponse|BinaryFileResponse
     {
         return $this->candidateTransferService->downloadResponse($run);
+    }
+
+    public function cancelExport(Request $request, CandidateTransferRun $run): JsonResponse|RedirectResponse
+    {
+        $cancelled = $this->candidateTransferService->cancelExport($run);
+
+        if ($request->expectsJson()) {
+            return response()->json($this->candidateTransferService->statusPayload($run->fresh()), $cancelled ? 200 : 409);
+        }
+
+        return back()->with(
+            $cancelled ? 'success' : 'warning',
+            $cancelled ? 'The export was stopped.' : 'That export had already finished, so there was nothing to stop.'
+        );
     }
 
     public function transferStatus(CandidateTransferRun $run): JsonResponse

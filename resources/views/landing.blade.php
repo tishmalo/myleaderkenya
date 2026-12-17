@@ -28,7 +28,7 @@
                 <p class="auth-panel-sub">Kenya's youth voter movement.<br>Register. Vote. Lead.</p>
                 <div class="auth-panel-flags">
                     <div class="auth-flag-bar" style="background:var(--kenya-green)"></div>
-                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(255,255,255,0.1)"></div>
+                    <div class="auth-flag-bar" style="background:var(--kenya-black);border:1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)))"></div>
                     <div class="auth-flag-bar" style="background:var(--kenya-red)"></div>
                 </div>
             </div>
@@ -170,13 +170,17 @@
 
 
     <!-- HERO -->
+@inject('heroBannerService', 'App\Services\Admin\HeroBannerService')
 <section class="hero">
     <div id="hero-slider">
-        <div class="hero-slide active" style="background-image: url('{{ asset('images/ml1.jpg') }}')"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml2.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml3.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml4.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml5.jpg') }}"></div>
+        {{-- Pictures managed under Public Content → Home Banners; the built-in ones until an admin adds some. --}}
+        @foreach($heroBannerService->slides() as $slide)
+            @if($loop->first)
+                <div class="hero-slide active" style="background-image: url('{{ $slide['url'] }}')" @if($slide['alt']) role="img" aria-label="{{ $slide['alt'] }}" @endif></div>
+            @else
+                <div class="hero-slide" data-bg="{{ $slide['url'] }}" @if($slide['alt']) role="img" aria-label="{{ $slide['alt'] }}" @endif></div>
+            @endif
+        @endforeach
     </div>
 
     <div class="hero-overlay"></div>
@@ -193,20 +197,13 @@
     </div>
 
     <div class="hero-inner">
-        <div>
+        <div class="hero-copy">
             <h1 class="hero-headline">
                 <span class="line-2 typing-headline" aria-label="2027 Kenya Candidates">
                     <span class="typing-line typing-line-one">2027 Kenya</span>
                     <span class="typing-line typing-line-two">Candidates</span>
                 </span>
             </h1>
-
-            <div class="hero-promo">
-                @include('components.video-rail', [
-                    'videos' => [['id' => 'SNAMMJbnSFo', 'title' => 'My Leader Kenya']],
-                    'railSticky' => false,
-                ])
-            </div>
 
             <p class="hero-sub">
                 Your future. Your voice. Your vote.<br>
@@ -222,15 +219,21 @@
                     <i class="fas fa-bullhorn"></i> Campaign Tools
                 </a>
             </div>
-            <div class="hero-divider">
-                <span class="hero-divider-text">MY LEADER KENYA &bull; 2027 AGENDA &bull; CANDIDATES &bull; KENYA</span>
+        </div>
+
+        <div class="hero-media">
+            <div class="hero-promo">
+                @include('components.video-rail', [
+                    'videos' => [['id' => 'SNAMMJbnSFo', 'title' => 'My Leader Kenya']],
+                    'railSticky' => false,
+                ])
             </div>
         </div>
 
         <div class="hero-card">
             <div class="hero-card-header">
                 <div class="hc-dot" style="background:var(--kenya-red)"></div>
-                <div class="hc-dot" style="background:rgba(255,255,255,0.15)"></div>
+                <div class="hc-dot" style="background:rgba(var(--lt-ink, 255,255,255),calc(0.15 * var(--lt-tint, 1)))"></div>
                 <div class="hc-dot" style="background:var(--kenya-green)"></div>
             </div>
             <div class="hero-card-banner">
@@ -274,12 +277,16 @@
                 </a>
             </div>
         </div>
+
+        <div class="hero-divider">
+            <span class="hero-divider-text">MY LEADER KENYA &bull; 2027 AGENDA &bull; CANDIDATES &bull; KENYA</span>
+        </div>
     </div>
 
     <div class="slider-dots" id="slider-dots"></div>
 </section>
 
-    <div class="section-stripe" style="background:linear-gradient(90deg, var(--kenya-red) 0% 33.3%, #111 33.3% 66.6%, var(--kenya-green) 66.6% 100%)"></div>
+    <div class="section-stripe" style="background:linear-gradient(90deg, var(--kenya-red) 0% 33.3%, var(--lt-bg-111111, #111) 33.3% 66.6%, var(--kenya-green) 66.6% 100%)"></div>
 
     <!-- FEATURED ASPIRANTS -->
     <section class="featured-aspirants-section">
@@ -575,6 +582,7 @@
             </button>
         </div>
         @endguest
+        @include('components.site-socials')
     </div>
 
     <!-- FOOTER -->

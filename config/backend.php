@@ -34,6 +34,7 @@ return [
             [
                 'label' => 'Communications',
                 'items' => [
+                    ['label' => 'Contact Messages', 'route' => 'contact-messages.index', 'icon' => 'fas fa-envelope', 'active' => ['contact-messages.*'], 'permission' => 'contact-messages.view'],
                     ['label' => 'Voter Messages', 'route' => 'dashboard.messages', 'icon' => 'fas fa-comment-dots', 'active' => ['dashboard.messages', 'messages.*'], 'permission' => 'messages.view'],
                     ['label' => 'Create Message', 'route' => 'messages.create', 'icon' => 'fas fa-paper-plane', 'active' => ['messages.create'], 'permission' => 'messages.create'],
                     ['label' => 'Groups', 'route' => 'groups.create', 'icon' => 'fas fa-users', 'active' => ['groups.*'], 'permission' => 'messages.create'],
@@ -46,6 +47,7 @@ return [
                 'label' => 'Aspirant Campaigns',
                 'items' => [
                     ['label' => 'Candidates', 'route' => 'candidates.index', 'icon' => 'fas fa-id-badge', 'active' => ['candidates.*'], 'permission' => 'aspirants.view'],
+                    ['label' => 'Duplicates', 'route' => 'candidate-duplicates.index', 'icon' => 'fas fa-clone', 'active' => ['candidate-duplicates.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Parliamentary Data', 'route' => 'parliament-members.index', 'icon' => 'fas fa-landmark-dome', 'active' => ['parliament-members.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Positions', 'route' => 'positions.index', 'icon' => 'fas fa-user-tie', 'active' => ['positions.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Campaign Priorities', 'route' => 'campaign-priority-categories.index', 'icon' => 'fas fa-bullseye', 'active' => ['campaign-priority-categories.*'], 'permission' => 'aspirants.view'],
@@ -54,6 +56,15 @@ return [
                     ['label' => 'Support Groups', 'route' => 'support-group-types.index', 'icon' => 'fas fa-people-group', 'active' => ['support-group-types.*'], 'permission' => 'support-groups.view'],
                     ['label' => 'Website Requests', 'route' => 'campaign-website-requests.index', 'icon' => 'fas fa-globe', 'active' => ['campaign-website-requests.*'], 'permission' => 'aspirants.view'],
                     ['label' => 'Website Samples', 'route' => 'campaign-website-samples.index', 'icon' => 'fas fa-images', 'active' => ['campaign-website-samples.*'], 'permission' => 'aspirants.view'],
+                ],
+            ],
+            [
+                'label' => 'Aspirant Funding',
+                'items' => [
+                    ['label' => 'Funding Accounts', 'route' => 'funding.index', 'icon' => 'fas fa-hand-holding-dollar', 'active' => ['funding.index'], 'permission' => 'funding.view'],
+                    ['label' => 'Contributions', 'route' => 'funding.contributions', 'icon' => 'fas fa-receipt', 'active' => ['funding.contributions*'], 'permission' => 'funding.view'],
+                    ['label' => 'Withdrawals', 'route' => 'funding.withdrawals', 'icon' => 'fas fa-money-bill-transfer', 'active' => ['funding.withdrawals*'], 'permission' => 'funding.view'],
+                    ['label' => 'Charges & Fees', 'route' => 'funding.charges', 'icon' => 'fas fa-percent', 'active' => ['funding.charges*'], 'permission' => 'funding.charges'],
                 ],
             ],
             [
@@ -70,8 +81,11 @@ return [
                 'label' => 'Public Content',
                 'items' => [
                     ['label' => 'Frontend Pages', 'route' => 'frontend-pages.index', 'icon' => 'fas fa-file-alt', 'active' => ['frontend-pages.*'], 'permission' => 'frontend-pages.view'],
+                    ['label' => 'Home Banners', 'route' => 'hero-banners.index', 'icon' => 'fas fa-images', 'active' => ['hero-banners.*'], 'permission' => 'frontend-pages.view'],
+                    ['label' => 'System Socials', 'route' => 'system-socials.index', 'icon' => 'fas fa-share-nodes', 'active' => ['system-socials.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'SEO Pages', 'route' => 'seo-pages.index', 'icon' => 'fas fa-magnifying-glass-chart', 'active' => ['seo-pages.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'News', 'route' => 'news.index', 'icon' => 'fas fa-newspaper', 'active' => ['news.*'], 'permission' => 'news.view'],
+                    ['label' => 'Videos', 'route' => 'videos.index', 'icon' => 'fas fa-video', 'active' => ['videos.index', 'videos.create', 'videos.edit'], 'permission' => 'videos.view'],
                     ['label' => 'Polls', 'route' => 'polls.index', 'icon' => 'fas fa-chart-simple', 'active' => ['polls.*', 'poll-comments.*'], 'permission' => 'polls.view'],
                     ['label' => 'Events', 'route' => 'events.index', 'icon' => 'fas fa-calendar-alt', 'active' => ['events.*'], 'permission' => 'events.view'],
                     ['label' => 'Pages & Links', 'route' => 'links.index', 'icon' => 'fas fa-link', 'active' => ['links.*'], 'permission' => 'links.view'],

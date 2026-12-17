@@ -11,7 +11,7 @@
 <section class="news-account-content">
 <p class="news-kicker">My Account</p><h1 class="news-title">Add a link or page</h1><p class="news-subtitle">Add a Facebook group, WhatsApp group or web page for a county, constituency, ward, party or aspirant. Give it a title — that title is what visitors click. It stays private until an administrator approves it.</p>
 <div class="news-actions"><a class="news-button" href="{{ route('account.links.index') }}">&larr; My Links</a></div>
-@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#fecaca">{{ $errors->first() }}</div>@endif
+@if($errors->any())<div class="news-alert" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--lt-fg-fecaca, #fecaca)">{{ $errors->first() }}</div>@endif
 <form class="news-form" method="POST" action="{{ route('account.links.store') }}">@csrf
 <div class="news-form-grid">
 <div class="news-field"><label for="platform">Link platform *</label><select id="platform" name="platform" required>

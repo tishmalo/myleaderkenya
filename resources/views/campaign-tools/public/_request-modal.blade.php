@@ -3,7 +3,7 @@
     <div class="ct-request-dialog" role="dialog" aria-modal="true" aria-labelledby="{{ $modalId }}-title">
         <button type="button" class="ct-request-close" data-feature-request-close aria-label="Close request form"><i class="fas fa-times"></i></button>
         <div class="ct-request-kicker">Campaign Tool Request</div>
-        <h2 id="{{ $modalId }}-title">Request Feature</h2>
+        <h2 id="{{ $modalId }}-title">{{ $modalTitle ?? 'Request Feature' }}</h2>
         <p>Tell us what you need for <strong>{{ $tool->title }}</strong>.</p>
 
         @php
@@ -92,11 +92,11 @@
 
 <style>
 .ct-request-hp { position:absolute !important; left:-9999px !important; top:auto !important; width:1px !important; height:1px !important; overflow:hidden !important; clip:rect(0 0 0 0) !important; margin:0 !important; padding:0 !important; border:0 !important; white-space:nowrap !important; }
-.ct-request-error { color:#fca5a5; background:rgba(127,29,29,.35); border:1px solid rgba(220,38,38,.4); border-radius:.75rem; padding:.6rem .9rem; font-size:.85rem; }
+.ct-request-error { color:var(--lt-fg-fca5a5, #fca5a5); background:rgba(127,29,29,.35); border:1px solid rgba(220,38,38,.4); border-radius:.75rem; padding:.6rem .9rem; font-size:.85rem; }
 .ct-request-success { text-align:center; padding:2rem 1rem; }
 .ct-request-success i { font-size:2.5rem; color:#10b981; margin-bottom:.75rem; }
-.ct-request-success h3 { font-size:1.15rem; color:#fff; margin-bottom:.35rem; }
-.ct-request-success p { color:#a1a1aa; font-size:.9rem; }
+.ct-request-success h3 { font-size:1.15rem; color:var(--lt-fg-ffffff, #fff); margin-bottom:.35rem; }
+.ct-request-success p { color:var(--lt-fg-a1a1aa, #a1a1aa); font-size:.9rem; }
 </style>
 
 @php

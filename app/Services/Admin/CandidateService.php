@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use App\Exceptions\ExportCancelled;
 use App\Contracts\Repositories\Admin\CandidateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateSmsSettingRepositoryInterface;
 use App\Contracts\Repositories\Web\AspirantSupportRepositoryInterface;
@@ -14,6 +15,8 @@ use App\Models\Ward;
 use App\Models\PoliticalParty;
 use App\Models\Position;
 use App\Models\User;
+use App\Support\Spreadsheet\SpreadsheetReader;
+use App\Support\Spreadsheet\XlsxWriter;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -265,6 +268,23 @@ class CandidateService
         ]);
     }
 
+    /**
+     * Approve every selected aspirant that is not approved yet, one at a time
+     * so each change is audited like a single approval.
+     *
+     * @return int how many aspirants were approved
+     */
+    public function approveMany(array $ids): int
+    {
+        $candidates = $this->candidateRepository->unapprovedAmong(array_map('intval', $ids));
+
+        foreach ($candidates as $candidate) {
+            $this->candidateRepository->update($candidate, ['approval_status' => 'approved']);
+        }
+
+        return $candidates->count();
+    }
+
     public function setFeatured(Candidate $candidate, bool $featured): bool
     {
         return $this->candidateRepository->update($candidate, ['featured' => $featured]);
@@ -323,7 +343,7 @@ class CandidateService
             unset($data['linked_candidate_id']);
         }
 
-        $socialFields = ['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url'];
+        $socialFields = ['facebook_url', 'x_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'whatsapp_group_url', 'linkedin_url', 'palscity_url', 'website_url'];
 
         foreach ($socialFields as $field) {
             if (! Schema::hasColumn('candidates', $field)) {
@@ -478,6 +498,17 @@ class CandidateService
     // -------------------------------------------------------------------------
     // Form dropdowns
     // -------------------------------------------------------------------------
+
+    /**
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(array $filters): array
+    {
+        return $this->candidateRepository->locationFilterOptions(
+            $filters['county'] ?? null,
+            $filters['constituency'] ?? null,
+        );
+    }
 
     public function getFormData(): array
     {
@@ -853,28 +884,47 @@ class CandidateService
     /**
      * @return array{imported:int,linked:int,errors:array<int,string>}
      */
+    /**
+     * @deprecated use importCandidatesFromFile(), which also reads Excel files
+     */
     public function importCandidatesFromCsv(string $path): array
     {
-        $handle = fopen($path, 'r');
-        if (! $handle) {
-            throw ValidationException::withMessages([
-                'file' => 'Could not read the uploaded file.',
-            ]);
+        return $this->importCandidatesFromFile($path);
+    }
+
+    /**
+     * Import aspirants from an Excel (.xlsx) or CSV file. Pictures placed on
+     * a row of an Excel file become that aspirant's profile picture.
+     *
+     * @return array{imported:int, linked:int, duplicates:int, errors:array<int, string>, notes:array<int, string>}
+     */
+    public function importCandidatesFromFile(string $path): array
+    {
+        try {
+            $sheet = SpreadsheetReader::open($path);
+            $rows = $sheet->rows();
+            $images = $sheet->images();
+        } catch (\RuntimeException $e) {
+            throw ValidationException::withMessages(['file' => $e->getMessage()]);
         }
 
-        $first = fgets($handle);
-        if ($first === false) {
-            fclose($handle);
+        $header = null;
+        foreach ($rows as $headerRow) {
+            if (count(array_filter($headerRow, fn ($v) => trim((string) $v) !== '')) > 0) {
+                $header = [];
+                foreach ($headerRow as $i => $label) {
+                    $header[$i] = Str::slug(trim((string) $label), '_');
+                }
+                $rows->next();
+                break;
+            }
+        }
+
+        if ($header === null) {
             throw ValidationException::withMessages([
                 'file' => 'File is empty.',
             ]);
         }
-
-        $first = preg_replace('/^\xEF\xBB\xBF/', '', $first);
-        $header = array_map(
-            fn ($h) => Str::slug(trim((string) $h), '_'),
-            str_getcsv($first)
-        );
 
         $positions = Position::query()
             ->get()
@@ -890,11 +940,13 @@ class CandidateService
 
         $imported = 0;
         $linked = 0;
+        $duplicates = 0;
         $errors = [];
-        $rowNumber = 1;
+        $notes = [];
 
-        while (($data = fgetcsv($handle)) !== false) {
-            $rowNumber++;
+        for (; $rows->valid(); $rows->next()) {
+            $rowNumber = $rows->key();
+            $data = $rows->current();
 
             if (count(array_filter($data, fn ($v) => trim((string) $v) !== '')) === 0) {
                 continue;
@@ -915,7 +967,10 @@ class CandidateService
             }
 
             if ($positionName === '' || ! isset($positions[$positionName])) {
-                $errors[] = "Row {$rowNumber}: unknown or missing position \"{$positionLabel}\".";
+                $accepted = $positions->map(fn (Position $p) => $p->name)->sort()->take(12)->join(', ');
+                $errors[] = $positionLabel === ''
+                    ? "Row {$rowNumber}: the position is missing. Use one of: {$accepted}."
+                    : "Row {$rowNumber}: unknown position \"{$positionLabel}\". Use one of: {$accepted} (or add it under Positions).";
                 continue;
             }
 
@@ -925,7 +980,7 @@ class CandidateService
             if ($partyRaw !== '') {
                 $partyKey = Str::lower($partyRaw);
                 if (! isset($parties[$partyKey])) {
-                    $errors[] = "Row {$rowNumber}: unknown political party \"{$partyRaw}\".";
+                    $errors[] = "Row {$rowNumber}: unknown political party \"{$partyRaw}\". Use a name or abbreviation from the template's Parties sheet, or leave it blank.";
                     continue;
                 }
                 $partyId = $parties[$partyKey]->id;
@@ -935,19 +990,7 @@ class CandidateService
             $constituency = ($row['constituency'] ?? '') !== '' ? $row['constituency'] : null;
             $ward = ($row['ward'] ?? '') !== '' ? $row['ward'] : null;
 
-            $pos = $positionName;
-            $needsCounty = str_contains($pos, 'governor')
-                || str_contains($pos, 'senator')
-                || str_contains($pos, 'women representative')
-                || str_contains($pos, 'mp')
-                || str_contains($pos, 'member of parliament')
-                || str_contains($pos, 'mca')
-                || str_contains($pos, 'county assembly');
-            $needsConstituency = str_contains($pos, 'mp')
-                || str_contains($pos, 'member of parliament')
-                || str_contains($pos, 'mca')
-                || str_contains($pos, 'county assembly');
-            $needsWard = str_contains($pos, 'mca') || str_contains($pos, 'county assembly');
+            ['county' => $needsCounty, 'constituency' => $needsConstituency, 'ward' => $needsWard] = self::importLocationNeeds($positionName);
 
             if ($needsCounty && ! $county) {
                 $errors[] = "Row {$rowNumber}: county is required for this position.";
@@ -962,11 +1005,26 @@ class CandidateService
                 continue;
             }
 
+            $picture = null;
+
             try {
-                $result = $this->createImportedCandidate([
+                $picture = $this->storeImportedPicture($images[$rowNumber] ?? [], $header);
+
+                // No picture on the row: a photo link, as typed or as our own export writes it.
+                $photoUrl = trim((string) (($row['photo_url'] ?? '') !== '' ? $row['photo_url'] : ($row['profile_picture_url'] ?? '')));
+                if (! $picture && $photoUrl !== '') {
+                    ['path' => $picture, 'problem' => $problem] = $this->importedPictureFromUrl($photoUrl);
+                    if ($problem) {
+                        $notes[] = "Row {$rowNumber}: {$problem} Imported without a photo.";
+                    }
+                }
+
+                $result = $this->createImportedCandidate(array_filter([
+                    'profile_picture' => $picture,
+                ]) + [
                     'name' => $name,
                     'nick_name' => ($row['nick_name'] ?? '') !== '' ? $row['nick_name'] : null,
-                    'phone' => ($row['phone'] ?? '') !== '' ? $row['phone'] : null,
+                    'phone' => $this->importedPhone($row['phone'] ?? ''),
                     'email' => ($row['email'] ?? '') !== '' ? $row['email'] : null,
                     'political_party_id' => $partyId,
                     'position_id' => $position->id,
@@ -983,14 +1041,189 @@ class CandidateService
                 if ($result['linked']) {
                     $linked++;
                 }
+                if ($this->sharesNameWithAnother($result['candidate'])) {
+                    $duplicates++;
+                }
             } catch (\Throwable $e) {
+                if ($picture) {
+                    Storage::disk('public')->delete($picture);
+                }
                 $errors[] = "Row {$rowNumber}: " . $e->getMessage();
             }
         }
 
-        fclose($handle);
+        return compact('imported', 'linked', 'duplicates', 'errors', 'notes');
+    }
 
-        return compact('imported', 'linked', 'errors');
+    /**
+     * Which location columns an imported row must fill for a position.
+     *
+     * @return array{county:bool, constituency:bool, ward:bool}
+     */
+    public static function importLocationNeeds(string $positionName): array
+    {
+        $pos = Str::lower(trim($positionName));
+        $ward = str_contains($pos, 'mca') || str_contains($pos, 'county assembly');
+        $constituency = $ward || str_contains($pos, 'mp') || str_contains($pos, 'member of parliament');
+        $county = $constituency
+            || str_contains($pos, 'governor')
+            || str_contains($pos, 'senator')
+            || str_contains($pos, 'women representative');
+
+        return ['county' => $county, 'constituency' => $constituency, 'ward' => $ward];
+    }
+
+    /**
+     * Another live aspirant (earlier, or an earlier row of the same file) has
+     * the same name: the pair shows on the Duplicates page.
+     */
+    private function sharesNameWithAnother(Candidate $candidate): bool
+    {
+        return filled($candidate->name_key) && Candidate::query()
+            ->where('name_key', $candidate->name_key)
+            ->whereKeyNot($candidate->id)
+            ->where(fn ($q) => $q->whereNull('import_status')->orWhere('import_status', '!=', 'discarded'))
+            ->exists();
+    }
+
+    /**
+     * Excel turns 0712345678 into the number 712345678; put the zero back.
+     */
+    private function importedPhone(string $phone): ?string
+    {
+        $phone = trim($phone);
+        if ($phone === '') {
+            return null;
+        }
+
+        return preg_match('/^[17]\d{8}$/', $phone) ? '0'.$phone : $phone;
+    }
+
+    /**
+     * Save the picture placed on an imported row, preferring one in the
+     * photo / profile picture column.
+     *
+     * @param  array<int, array{column:int, bytes:string, extension:string}>  $pictures
+     * @param  array<int, string>  $header
+     */
+    private function storeImportedPicture(array $pictures, array $header): ?string
+    {
+        if ($pictures === []) {
+            return null;
+        }
+
+        $photoColumns = array_keys(array_filter($header, fn ($key) => in_array($key, ['photo', 'profile_picture', 'picture', 'image'], true)));
+        usort($pictures, fn ($a, $b) => (int) ! in_array($a['column'], $photoColumns, true) <=> (int) ! in_array($b['column'], $photoColumns, true));
+
+        foreach ($pictures as $picture) {
+            if ($path = $this->saveImportedPictureBytes($picture['bytes'])) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    private const IMPORT_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+    /** Store picture bytes as a new profile photo, if they are a real image. */
+    private function saveImportedPictureBytes(string $bytes): ?string
+    {
+        if ($bytes === '' || strlen($bytes) > self::IMPORT_PHOTO_MAX_BYTES) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($bytes);
+        $extension = match ($info[2] ?? null) {
+            IMAGETYPE_JPEG => 'jpg',
+            IMAGETYPE_PNG => 'png',
+            IMAGETYPE_GIF => 'gif',
+            IMAGETYPE_WEBP => 'webp',
+            default => null,
+        };
+
+        if (! $extension) {
+            return null;
+        }
+
+        $path = 'candidates/'.Str::uuid()->toString().'.'.$extension;
+        Storage::disk('public')->put($path, $bytes);
+
+        return $path;
+    }
+
+    /**
+     * A photo given as a link. A link to this site's own storage (as our
+     * export writes it) is copied directly; any other https/http link is
+     * downloaded, but only from a public address, without redirects, within
+     * 10 seconds and 5 MB, and only if it is an image.
+     *
+     * @return array{path: ?string, problem: ?string}
+     */
+    private function importedPictureFromUrl(string $url): array
+    {
+        $public = Storage::disk('public');
+        $parts = parse_url($url);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $path = (string) ($parts['path'] ?? '');
+        $ownHosts = array_filter([strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)), 'localhost', '127.0.0.1']);
+
+        // Our own file: "candidates/x.jpg" or ".../storage/candidates/x.jpg" on this site.
+        $local = null;
+        if ($host === '' && ! str_contains($url, '://')) {
+            $local = ltrim(Str::after($path, '/storage/'), '/');
+        } elseif (in_array($host, $ownHosts, true) && str_contains($path, '/storage/')) {
+            $local = ltrim(Str::after($path, '/storage/'), '/');
+        }
+        if ($local !== null) {
+            $local = rawurldecode($local);
+            if ($local !== '' && ! str_contains($local, '..') && $public->exists($local)) {
+                $copy = $this->saveImportedPictureBytes((string) $public->get($local));
+
+                return $copy ? ['path' => $copy, 'problem' => null] : ['path' => null, 'problem' => 'the photo file on this site is not an image.'];
+            }
+
+            return ['path' => null, 'problem' => 'the photo file on this site was not found.'];
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return ['path' => null, 'problem' => 'the photo link is not a web address.'];
+        }
+
+        // Only public addresses: never the server itself or the private network.
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
+        if ($addresses === [] || collect($addresses)->contains(fn ($ip) => ! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE))) {
+            return ['path' => null, 'problem' => 'the photo link does not point to a public website.'];
+        }
+        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders(['User-Agent' => 'MyLeaderKenya-Import/1.0', 'Accept' => 'image/*'])
+                ->withOptions([
+                    'allow_redirects' => false,
+                    // Connect to the address checked above, not a second lookup.
+                    'curl' => [CURLOPT_RESOLVE => [$host.':'.$port.':'.$addresses[0]]],
+                    'on_headers' => function ($response) {
+                        if ((int) $response->getHeaderLine('Content-Length') > self::IMPORT_PHOTO_MAX_BYTES) {
+                            throw new \RuntimeException('too large');
+                        }
+                    },
+                ])
+                ->get($url);
+        } catch (\Throwable) {
+            return ['path' => null, 'problem' => 'the photo link could not be downloaded.'];
+        }
+
+        if (! $response->successful()) {
+            return ['path' => null, 'problem' => 'the photo link answered '.$response->status().'.'];
+        }
+
+        $saved = $this->saveImportedPictureBytes($response->body());
+
+        return $saved ? ['path' => $saved, 'problem' => null] : ['path' => null, 'problem' => 'the photo link is not an image up to 5 MB.'];
     }
 
     /**
@@ -1001,7 +1234,11 @@ class CandidateService
      */
     public function createImportedCandidate(array $data): array
     {
+        $picture = $data['profile_picture'] ?? null;
         $data = $this->normalizeCandidateData($data);
+        if (is_string($picture) && $picture !== '') {
+            $data['profile_picture'] = $picture;
+        }
 
         $name = Str::lower(trim((string) ($data['name'] ?? '')));
 
@@ -1093,36 +1330,85 @@ class CandidateService
     }
 
     /**
-     * Stream all candidates (matching the given admin filters) into a CSV on the local disk.
+     * Write the aspirants matching the admin filters to an Excel workbook on
+     * the local disk, with each profile picture placed in the Photo column.
      *
      * @return array{path:string,count:int}
      */
-    public function exportCandidatesToCsv(array $filters, string $downloadName): array
+    public function exportCandidatesToXlsx(array $filters, string $downloadName, bool $includeImages = true, ?callable $shouldStop = null): array
     {
-        $headers = [
-            'id', 'name', 'nick_name', 'phone', 'email', 'political_party', 'position',
-            'county', 'constituency', 'ward', 'about', 'featured', 'approval_status',
-            'is_imported', 'import_status', 'created_at',
+        $columns = [
+            ['header' => 'ID', 'width' => 8],
+            ['header' => 'Name', 'width' => 28],
+            ['header' => 'Nick Name', 'width' => 16],
+            ['header' => 'Phone', 'width' => 16, 'text' => true],
+            ['header' => 'Email', 'width' => 28],
+            ['header' => 'Political Party', 'width' => 26],
+            ['header' => 'Position', 'width' => 22],
+            ['header' => 'County', 'width' => 16],
+            ['header' => 'Constituency', 'width' => 18],
+            ['header' => 'Ward', 'width' => 18],
+            ['header' => 'About', 'width' => 40],
+            ['header' => 'Featured', 'width' => 10],
+            ['header' => 'Approval Status', 'width' => 15],
+            ['header' => 'Is Imported', 'width' => 12],
+            ['header' => 'Import Status', 'width' => 14],
+            ['header' => 'Added By', 'width' => 22],
+            ['header' => 'Added At', 'width' => 18],
+            ['header' => 'Is Claimed', 'width' => 11],
+            ['header' => 'Claimed By', 'width' => 22],
+            ['header' => 'Claimed By Email', 'width' => 28],
+            ['header' => 'Claimed At', 'width' => 18],
+            ['header' => 'Profile Picture URL', 'width' => 40],
+            ['header' => 'Created At', 'width' => 18],
         ];
 
         $disk = Storage::disk('local');
-        $relativePath = 'exports/'.Str::slug(pathinfo($downloadName, PATHINFO_FILENAME)).'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(8)).'.csv';
+        $relativePath = 'exports/'.Str::slug(pathinfo($downloadName, PATHINFO_FILENAME)).'-'.now()->format('Ymd-His').'-'.Str::lower(Str::random(8)).'.xlsx';
+        $disk->makeDirectory('exports');
 
-        $handle = fopen($disk->path($relativePath), 'w');
-        if (! $handle) {
-            throw new \RuntimeException('Could not open the export file for writing.');
+        if ($includeImages) {
+            array_unshift($columns, ['header' => 'Photo', 'width' => 12]);
         }
 
-        // UTF-8 BOM so Excel opens accents correctly
-        fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($handle, $headers);
+        $writer = new XlsxWriter($disk->path($relativePath), 'Aspirants');
+        if ($includeImages) {
+            $writer->cacheThumbnailsIn($disk->path('exports/thumbnails'));
+        }
+        $writer->setColumns($columns);
+        // Asking whether to stop costs a query: ask on the first row, then at most every two seconds.
+        $nextStopCheck = 0.0;
+        $publicDisk = Storage::disk('public');
+        $time = fn ($value) => $value?->timezone('Africa/Nairobi')->format('Y-m-d H:i') ?? '';
 
-        $count = 0;
         $this->candidateRepository->exportQuery($filters)
-            ->with(['position:id,name', 'politicalParty:id,name'])
-            ->chunkById(500, function ($candidates) use (&$handle, &$count): void {
+            ->with([
+                'position:id,name',
+                'politicalParty:id,name',
+                'user:id,name,email',
+                'creatorAudit.user',
+                'claimRequests' => fn ($q) => $q->where('relationship', 'aspirant')->where('status', 'approved')->with('user:id,name,email'),
+            ])
+            ->chunkById(300, function ($candidates) use ($writer, $publicDisk, $time, $includeImages, $shouldStop, &$nextStopCheck): void {
                 foreach ($candidates as $candidate) {
-                    fputcsv($handle, [
+                    if ($shouldStop && microtime(true) >= $nextStopCheck) {
+                        if ($shouldStop()) {
+                            throw new ExportCancelled('The export was stopped.');
+                        }
+                        $nextStopCheck = microtime(true) + 2;
+                    }
+
+                    $approvedClaim = $candidate->claimRequests->sortBy('reviewed_at')->first();
+                    $claimer = $candidate->user ?? $approvedClaim?->user;
+                    $isClaimed = $candidate->user_id || $candidate->claimed_at || $approvedClaim;
+                    $audit = $candidate->creatorAudit;
+
+                    $picture = trim((string) $candidate->profile_picture);
+                    $isLocalPicture = $picture !== '' && ! Str::startsWith($picture, ['http://', 'https://', '//']);
+                    $picturePath = $includeImages && $isLocalPicture && $publicDisk->exists($picture) ? $publicDisk->path($picture) : null;
+                    $pictureUrl = $picture === '' ? '' : ($isLocalPicture ? $publicDisk->url($picture) : $picture);
+
+                    $row = [
                         $candidate->id,
                         $candidate->name,
                         $candidate->nick_name ?? '',
@@ -1134,17 +1420,30 @@ class CandidateService
                         $candidate->constituency ?? '',
                         $candidate->ward ?? '',
                         $candidate->about ?? '',
-                        $candidate->featured ? '1' : '0',
+                        $candidate->featured ? 'Yes' : 'No',
                         $candidate->approval_status ?? '',
-                        $candidate->is_imported ? '1' : '0',
+                        $candidate->is_imported ? 'Yes' : 'No',
                         $candidate->import_status ?? '',
-                        $candidate->created_at?->toDateTimeString() ?? '',
-                    ]);
-                    $count++;
+                        $audit ? ($audit->user?->name ?? 'System') : '',
+                        $time($audit?->created_at),
+                        $isClaimed ? 'Yes' : 'No',
+                        $isClaimed ? ($claimer?->name ?? $approvedClaim?->name ?? '') : '',
+                        $isClaimed ? ($claimer?->email ?? $approvedClaim?->email ?? '') : '',
+                        $isClaimed ? $time($candidate->claimed_at ?? $approvedClaim?->reviewed_at) : '',
+                        $pictureUrl,
+                        $time($candidate->created_at),
+                    ];
+
+                    if ($includeImages) {
+                        array_unshift($row, null);
+                    }
+
+                    $writer->addRow($row, $picturePath ? [0 => $picturePath] : []);
                 }
             });
 
-        fclose($handle);
+        $count = $writer->rowCount();
+        $writer->close();
 
         return ['path' => $relativePath, 'count' => $count];
     }

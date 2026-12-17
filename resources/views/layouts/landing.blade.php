@@ -6,9 +6,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- SEO Meta Tags -->
-    <title>{{ $seo->getTitle() !== 'My Leader Kenya | 2027 Kenya Elections' ? $seo->getTitle() : trim($__env->yieldContent('title', 'My Leader Kenya - Niko Kadi, Kenya Election Campaign Software Tools, Aspirants')) }}</title>
+    @php
+        // The browser title follows the page's visible heading. The page body
+        // is rendered before this layout, so its first <h1> can be read here.
+        // A title an admin typed (SEO Pages, or a record's meta title) wins,
+        // and the home page keeps its curated title.
+        $managedTitle = $seo->hasManagedTitle() ? $seo->getTitle() : trim($__env->yieldContent('managed_title'));
+        $pageTitle = $managedTitle !== ''
+            ? $managedTitle
+            : (request()->routeIs('landing') ? null : \App\Support\PageTitle::forPage($__env->yieldContent('content')));
+    @endphp
+    <title>{{ $pageTitle ?? ($seo->getTitle() !== 'My Leader Kenya | 2027 Kenya Elections' ? $seo->getTitle() : trim($__env->yieldContent('title', 'My Leader Kenya - Niko Kadi, Kenya Election Campaign Software Tools, Aspirants'))) }}</title>
     <meta name="description" content="{{ $seo->getDescription() !== 'My Leader Kenya – Non-partisan platform for Kenya 2027 aspirants, candidates, voter registration (Niko Kadi), news, polls and campaign tools.' ? $seo->getDescription() : trim($__env->yieldContent('meta_description', 'Find 2027 Kenya Aspirants, Niko Kadi Voters, Campaign Software Tools for Elections Candidates Databases')) }}">
-    <meta name="keywords" content="Kenya elections, 2027 Kenya elections, Niko Kadi, Kenya aspirants, campaign software, election tools, voter registration, Kenya politics, election candidates database">
+    <meta name="keywords" content="{{ $seo->getKeywords() ?? 'Kenya elections, 2027 Kenya elections, Niko Kadi, Kenya aspirants, campaign software, election tools, voter registration, Kenya politics, election candidates database' }}">
     <meta name="author" content="My Leader Kenya">
     <meta name="robots" content="index, follow">
 
@@ -37,9 +47,15 @@
     <link rel="apple-touch-icon" href="{{ asset('images/mlkfav.png') }}">
     <link rel="preload" as="video" href="{{ asset('images/kenya-flag-loader.webm') }}" type="video/webm" fetchpriority="high">
     <link rel="preload" as="image" href="{{ asset('images/mlkfav.png') }}" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ asset('images/ml1.jpg') }}" fetchpriority="high">
+    @if(request()->routeIs('landing'))
+        {{-- The home banner's first picture: uploaded under Home Banners, or the built-in one. --}}
+        <link rel="preload" as="image" href="{{ app(\App\Services\Admin\HeroBannerService::class)->slides()[0]['url'] }}" fetchpriority="high">
+    @endif
+
+    <x-theme-head />
 
     @stack('styles')
+    @include('components.page-hero-compact')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -69,7 +85,7 @@
     z-index: 100000;
     display: grid;
     place-items: center;
-    background: #000;
+    background: var(--lt-bg-000000, #000);
     transition: opacity .28s ease, visibility .28s ease;
   }
   .site-boot-loader.is-hidden {
@@ -123,14 +139,14 @@
     width: 56px !important;
     height: 56px !important;
     cursor: pointer !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,calc(0.3 * var(--lt-shadow, 1))) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
   }
  
   .material-icons-telvoip {
-    color: white !important;
+    color: var(--lt-fg-ffffff, white) !important;
     font-family: 'Material Icons' !important;
     font-size: 28px !important;
   }
@@ -146,7 +162,7 @@
     height: 520px !important;
     border-radius: 12px !important;
     overflow: hidden !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,calc(0.25 * var(--lt-shadow, 1))) !important;
     background: #fff !important;
   }
  
@@ -165,7 +181,7 @@
     top: 8px !important;
     right: 10px !important;
     background: red !important;
-    color: white !important;
+    color: var(--lt-fg-ffffff, white) !important;
     border: none !important;
     border-radius: 50% !important;
     width: 28px !important;
@@ -191,7 +207,7 @@
     width: 56px !important;
     height: 56px !important;
     cursor: pointer !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,calc(0.3 * var(--lt-shadow, 1))) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -201,7 +217,7 @@
   .whatsapp-button svg {
     width: 32px !important;
     height: 32px !important;
-    fill: white !important;
+    fill: var(--lt-fg-ffffff, white) !important;
   }
 </style>
  

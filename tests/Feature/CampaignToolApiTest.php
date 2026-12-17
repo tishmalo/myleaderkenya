@@ -40,7 +40,9 @@ class CampaignToolApiTest extends TestCase
 
         $this->getJson('/api/campaign-tools')
             ->assertOk()
-            ->assertJsonCount(2, 'data')
+            // The migrations publish the web design showcase too.
+            ->assertJsonCount(3, 'data')
+            ->assertJsonFragment(['title' => 'Campaign Websites & Web Design'])
             ->assertJsonFragment(['title' => 'Bulk SMS'])
             ->assertJsonFragment(['title' => 'Call Center'])
             ->assertJsonMissing(['title' => 'Hidden Tool']);

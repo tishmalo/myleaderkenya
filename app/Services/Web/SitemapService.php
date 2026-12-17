@@ -2,6 +2,7 @@
 
 namespace App\Services\Web;
 
+use App\Models\Bloc;
 use App\Models\CampaignTool;
 use App\Models\Candidate;
 use App\Models\Coalition;
@@ -11,6 +12,7 @@ use App\Models\NewsArticle;
 use App\Models\PoliticalParty;
 use App\Models\Poll;
 use App\Models\Position;
+use App\Models\Video;
 use App\Support\AspirantUrl;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -240,6 +242,24 @@ class SitemapService
                     ),
                 ),
             ],
+            'videos' => [
+                'changefreq' => 'daily', 'priority' => '0.6',
+                'count' => fn (): int => 1 + Video::query()->published()->count(),
+                'lastmod' => fn (): ?string => $this->maxUpdatedAt(Video::query()->published()),
+                'urls' => fn (int $chunk): array => array_merge(
+                    [$this->url(route('videos.public'), null, 'daily', '0.7')],
+                    $this->chunkModels(
+                        Video::query()->published()->orderBy('id'),
+                        $chunk,
+                        fn (Video $video): array => $this->url(
+                            route('videos.public.show', $video),
+                            $video->updated_at,
+                            'monthly',
+                            '0.6',
+                        ),
+                    ),
+                ),
+            ],
             'events' => [
                 'changefreq' => 'daily', 'priority' => '0.7',
                 'count' => fn (): int => 1 + Event::query()->active()->approved()->count(),
@@ -299,7 +319,8 @@ class SitemapService
     /**
      * Every readable aspirant listing URL: /aspirants/mp,
      * /aspirants/mp/nairobi, /aspirants/mp/nairobi/dagoretti-north,
-     * /aspirants/county/nairobi and /aspirants/county/nairobi/dagoretti-north.
+     * /aspirants/county/nairobi, /aspirants/county/nairobi/dagoretti-north,
+     * /aspirants/region/mt-kenya and /aspirants/mp/region/mt-kenya.
      * Built from the approved profiles, so a listing with no aspirants is not
      * submitted to search engines.
      *
@@ -316,6 +337,15 @@ class SitemapService
         $add = function (string ...$segments) use (&$paths): void {
             $paths['/aspirants/'.implode('/', $segments)] = true;
         };
+
+        // Region (bloc) slugs for each county name, through both the bloc
+        // pivot and a county's own bloc.
+        $regionsByCounty = [];
+        foreach (Bloc::query()->with(['counties:id,name', 'primaryCounties:id,name,bloc_id'])->get(['id', 'name']) as $bloc) {
+            foreach ($bloc->counties->merge($bloc->primaryCounties) as $blocCounty) {
+                $regionsByCounty[Str::slug($blocCounty->name)][Str::slug($bloc->name)] = true;
+            }
+        }
 
         foreach (Candidate::query()->where('approval_status', 'approved')->get(['position_id', 'county', 'constituency']) as $row) {
             $position = AspirantUrl::positionSlug($positions->get($row->position_id)?->name);
@@ -340,6 +370,14 @@ class SitemapService
 
             if ($position !== null && $county !== null && $constituency !== null) {
                 $add($position, $county, $constituency);
+            }
+
+            foreach (array_keys($county === null ? [] : ($regionsByCounty[$county] ?? [])) as $region) {
+                $add('region', $region);
+
+                if ($position !== null) {
+                    $add($position, 'region', $region);
+                }
             }
         }
 

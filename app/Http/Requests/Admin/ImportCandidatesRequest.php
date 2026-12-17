@@ -14,7 +14,15 @@ class ImportCandidatesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
+            'file' => ['required', 'file', 'extensions:xlsx,csv,txt', 'mimes:xlsx,zip,csv,txt', 'max:20480'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'file.extensions' => 'Upload an Excel (.xlsx) or CSV file.',
+            'file.mimes' => 'Upload an Excel (.xlsx) or CSV file.',
         ];
     }
 }

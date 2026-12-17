@@ -24,7 +24,12 @@ function readLiveStatsConfig() {
 
 window.LandingPageConfig = readLiveStatsConfig();
 
+function liveChartTheme() {
+    return window.mlkChartTheme ? window.mlkChartTheme() : { text: 'rgba(245,245,240,0.55)', grid: 'rgba(255,255,255,0.04)', axis: 'rgba(255,255,255,0.06)', muted: 'rgba(245,245,240,0.15)', surface: '#161616' };
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+    var t = liveChartTheme();
     var countyCanvas = document.getElementById('countyChart');
     var genderCanvas = document.getElementById('genderChart');
     var countyChart = null;
@@ -57,8 +62,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(245,245,240,0.4)', font: { size: 12, family: 'Barlow' } }, border: { color: 'rgba(255,255,255,0.06)' } },
-                    x: { grid: { display: false }, ticks: { color: 'rgba(245,245,240,0.4)', font: { size: 11, family: 'Barlow' } }, border: { color: 'rgba(255,255,255,0.06)' } }
+                    y: { beginAtZero: true, grid: { color: t.grid }, ticks: { color: t.text, font: { size: 12, family: 'Barlow' } }, border: { color: t.axis } },
+                    x: { grid: { display: false }, ticks: { color: t.text, font: { size: 11, family: 'Barlow' } }, border: { color: t.axis } }
                 }
             }
         });
@@ -69,16 +74,35 @@ document.addEventListener('DOMContentLoaded', function () {
             type: 'doughnut',
             data: {
                 labels: ['Male', 'Female', 'Other / Not Specified'],
-                datasets: [{ data: window.LandingPageConfig.genderData || [0, 0, 0], backgroundColor: ['#BB0000', '#00A86B', 'rgba(245,245,240,0.15)'], borderWidth: 3, borderColor: '#161616', hoverOffset: 8 }]
+                datasets: [{ data: window.LandingPageConfig.genderData || [0, 0, 0], backgroundColor: ['#BB0000', '#00A86B', t.muted], borderWidth: 3, borderColor: t.surface, hoverOffset: 8 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 cutout: '68%',
-                plugins: { legend: { position: 'bottom', labels: { color: 'rgba(245,245,240,0.5)', padding: 24, font: { size: 13, family: 'Barlow' }, usePointStyle: true, pointStyleWidth: 10 } } }
+                plugins: { legend: { position: 'bottom', labels: { color: t.text, padding: 24, font: { size: 13, family: 'Barlow' }, usePointStyle: true, pointStyleWidth: 10 } } }
             }
         });
     }
+
+    window.addEventListener('mlk:themechange', function () {
+        var c = liveChartTheme();
+        if (countyChart) {
+            ['x', 'y'].forEach(function (axis) {
+                var scale = countyChart.options.scales[axis];
+                scale.ticks.color = c.text;
+                scale.border.color = c.axis;
+                if (axis === 'y') scale.grid.color = c.grid;
+            });
+            countyChart.update('none');
+        }
+        if (genderChart) {
+            genderChart.data.datasets[0].backgroundColor[2] = c.muted;
+            genderChart.data.datasets[0].borderColor = c.surface;
+            genderChart.options.plugins.legend.labels.color = c.text;
+            genderChart.update('none');
+        }
+    });
 
     function animateTo(el, newVal) {
         var start = parseInt(el.dataset.raw || el.textContent.replace(/,/g, '')) || 0;

@@ -270,7 +270,18 @@ class AspirantWorkspaceService
 
     private function matchingCampaignTool(Collection $campaignTools, string $key, string $title): ?CampaignTool
     {
+        // A tool whose slug is the key wins; showcase services (such as the
+        // web design portfolio) are pages to browse, never aspirant tools.
+        $exact = $campaignTools->first(fn (CampaignTool $tool): bool => $tool->slug === $key);
+        if ($exact) {
+            return $exact;
+        }
+
         return $campaignTools->first(function (CampaignTool $tool) use ($key, $title): bool {
+            if ($tool->is_showcase) {
+                return false;
+            }
+
             $haystack = strtolower($tool->title . ' ' . $tool->nav_label . ' ' . $tool->excerpt . ' ' . $tool->slug);
 
             return str_contains($haystack, str_replace('-', ' ', $key))

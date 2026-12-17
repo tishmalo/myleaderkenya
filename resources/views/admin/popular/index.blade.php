@@ -18,7 +18,7 @@
             visitor per item per day, with staff previews and crawlers left out — so these are real readers.
         </p>
         <p class="text-xs text-zinc-600 mt-3">
-            {{ number_format($totalViews) }} views across the listed items
+            {{ number_format($totalViews) }} impressions across the listed items
         </p>
     </div>
 
@@ -70,7 +70,7 @@
                     <h2 class="text-lg font-semibold text-zinc-100 flex items-center gap-2">
                         <i class="{{ $card['icon'] }} text-emerald-400"></i> {{ $card['label'] }}
                     </h2>
-                    <span class="text-xs text-zinc-500">{{ number_format($card['rows']->sum('views')) }} views</span>
+                    <span class="text-xs text-zinc-500">{{ number_format($card['rows']->sum('views')) }} impressions</span>
                 </div>
 
                 <div class="divide-y divide-zinc-800">

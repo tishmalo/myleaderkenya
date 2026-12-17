@@ -26,11 +26,13 @@ class CampaignTool extends Model implements AuditableContract
         'meta_title',
         'meta_description',
         'status',
+        'is_showcase',
         'sort_order',
     ];
 
     protected $casts = [
         'sort_order' => 'integer',
+        'is_showcase' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -52,9 +54,21 @@ class CampaignTool extends Model implements AuditableContract
         return $query->where('status', 'published');
     }
 
+    /** Showcase services (such as web design) are listed first. */
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('sort_order')->orderBy('title');
+        return $query->orderByDesc('is_showcase')->orderBy('sort_order')->orderBy('title');
+    }
+
+    public function portfolioItems(): HasMany
+    {
+        return $this->hasMany(CampaignToolPortfolioItem::class)->ordered();
+    }
+
+    /** The portfolio's sections, in page order, picked from when adding a website. */
+    public function portfolioSections(): HasMany
+    {
+        return $this->hasMany(CampaignToolPortfolioSection::class)->ordered();
     }
 
     public function featureRequests(): HasMany

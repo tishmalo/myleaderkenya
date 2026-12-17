@@ -6,6 +6,8 @@ use Illuminate\Support\Str;
 
 class SeoService
 {
+    private ?string $keywords = null;
+
     protected string $title = 'My Leader Kenya | 2027 Kenya Elections';
 
     protected string $description = 'My Leader Kenya – Non-partisan platform for Kenya 2027 aspirants, candidates, voter registration (Niko Kadi), news, polls and campaign tools.';
@@ -16,10 +18,39 @@ class SeoService
 
     protected array $schemas = [];
 
+    /**
+     * True when an admin typed this title (SEO Pages screen). A managed title
+     * is kept as the browser title instead of the page heading.
+     */
+    protected bool $titleManaged = false;
+
     public function setTitle(string $title): self
     {
         $this->title = $title;
         return $this;
+    }
+
+    public function setManagedTitle(string $title): self
+    {
+        $this->title = $title;
+        $this->titleManaged = true;
+        return $this;
+    }
+
+    public function hasManagedTitle(): bool
+    {
+        return $this->titleManaged;
+    }
+
+    public function setKeywords(array $keywords): self
+    {
+        $this->keywords = implode(', ', array_values(array_unique(array_filter(array_map('trim', $keywords)))));
+        return $this;
+    }
+
+    public function getKeywords(): ?string
+    {
+        return $this->keywords;
     }
 
     public function setDescription(string $description): self

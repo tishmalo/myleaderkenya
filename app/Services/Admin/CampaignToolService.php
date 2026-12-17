@@ -43,7 +43,7 @@ class CampaignToolService
 
     public function getToolForEdit(CampaignTool $campaignTool): CampaignTool
     {
-        return $campaignTool->load('packages');
+        return $campaignTool->load(['packages', 'portfolioItems']);
     }
 
     public function createTool(array $data, ?UploadedFile $featuredImage = null): CampaignTool
@@ -86,6 +86,7 @@ class CampaignToolService
         $data['slug'] = $data['slug'] ?? Str::slug($data['title']);
         $data['slug'] = Str::slug($data['slug'] ?: $data['title']);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+        $data['is_showcase'] = (bool) ($data['is_showcase'] ?? false);
         $data['nav_label'] = ($data['nav_label'] ?? null) ?: null;
         $data['excerpt'] = ($data['excerpt'] ?? null) ?: null;
         $data['meta_title'] = ($data['meta_title'] ?? null) ?: null;

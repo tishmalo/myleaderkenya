@@ -26,6 +26,10 @@
         </form>
     </div>
 
+    @if($campaignTool->is_showcase)
+        @include('campaign-tools._portfolio-admin', ['campaignTool' => $campaignTool, 'portfolioSections' => $portfolioSections])
+    @endif
+
     @unless(str_contains(strtolower($campaignTool->slug.' '.$campaignTool->title), 'bulk-sms'))
     <section class="mt-8 bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
         <h2 class="text-2xl font-semibold text-white">Paid packages</h2>

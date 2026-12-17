@@ -10,8 +10,8 @@
     :root {
         --kenya-green:  #006600;
         --kenya-red:    #BB0000;
-        --kenya-black:  #0a0a0a;
-        --kenya-white:  #F5F5F0;
+        --kenya-black:  var(--lt-pg-0a0a0a, #0a0a0a);
+        --kenya-white:  var(--lt-fg-f5f5f0, #F5F5F0);
         --green-bright: #00A86B;
         --gold:         #D4AF37;
         --gold-dim:     #a88a20;
@@ -77,7 +77,7 @@
 
     .nf-copy {
         max-width: 600px; margin: 0 auto;
-        font-size: 16px; line-height: 1.75; color: rgba(245,245,240,0.58);
+        font-size: 16px; line-height: 1.75; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.58 * var(--lt-text-k, 1)));
     }
 
     .nf-rule {
@@ -104,12 +104,12 @@
     }
     .nf-btn.primary {
         background: var(--kenya-red); color: #fff;
-        border: 1px solid rgba(255,255,255,0.12);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     }
     .nf-btn.primary:hover { background: #d40000; transform: translateY(-1px); }
     .nf-btn.ghost {
-        background: rgba(255,255,255,0.03); color: rgba(245,245,240,0.7);
-        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(var(--lt-ink, 255,255,255),calc(0.03 * var(--lt-tint, 1))); color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     }
     .nf-btn.ghost:hover { color: var(--green-bright); border-color: rgba(0,168,107,0.4); }
 
@@ -118,12 +118,12 @@
         max-width: 1100px; margin: 0 auto; padding: 0 32px 90px;
     }
     .nf-links-inner {
-        background: #111; border: 1px solid rgba(255,255,255,0.07);
+        background: var(--lt-bg-111111, #111); border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
         border-radius: 20px; padding: 32px 40px;
     }
     .nf-links-label {
         font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
-        color: rgba(255,255,255,0.25); margin-bottom: 18px;
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.25 * var(--lt-text-k, 1))); margin-bottom: 18px;
     }
     .nf-links-grid {
         display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
@@ -131,23 +131,23 @@
     .nf-link {
         display: flex; align-items: center; gap: 10px;
         padding: 12px 14px; border-radius: 10px;
-        border: 1px solid rgba(255,255,255,0.06);
-        font-size: 14px; font-weight: 500; color: rgba(245,245,240,0.6);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
+        font-size: 14px; font-weight: 500; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.6 * var(--lt-text-k, 1)));
         text-decoration: none; transition: all 0.2s;
     }
     .nf-link i { color: var(--gold); font-size: 13px; }
     .nf-link:hover {
         color: var(--kenya-white);
-        background: rgba(255,255,255,0.04);
+        background: rgba(var(--lt-ink, 255,255,255),calc(0.04 * var(--lt-tint, 1)));
         border-color: rgba(212,175,55,0.3);
     }
 
     .nf-footer {
-        border-top: 1px solid rgba(255,255,255,0.05);
-        background: #080808; padding: 40px 32px;
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-line, 1)));
+        background: var(--lt-bg-080808, #080808); padding: 40px 32px;
         text-align: center; position: relative; z-index: 1;
     }
-    .nf-footer p { font-size: 12px; color: rgba(255,255,255,0.18); }
+    .nf-footer p { font-size: 12px; color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.18 * var(--lt-text-k, 1))); }
 
     @media (max-width: 768px) {
         .nf-main { padding: 70px 24px 60px; }

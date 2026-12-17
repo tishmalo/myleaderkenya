@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Admin;
 
+use App\Contracts\Repositories\Admin\CandidateDuplicateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateRepositoryInterface;
 use App\Models\Candidate;
 use App\Models\Constituency;
@@ -37,12 +38,75 @@ class CandidateRepository implements CandidateRepositoryInterface
 
         $this->applyFilters($query, $filters);
 
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
+
         return $query->latest()->paginate($perPage)->withQueryString();
     }
 
     public function exportQuery(array $filters = []): Builder
     {
         return $this->applyFilters(Candidate::query(), $filters);
+    }
+
+    /**
+     * Counties, plus the constituencies and wards of the chosen county and
+     * constituency, for the admin location filter. Falls back to the values
+     * stored on aspirants when the location tables are empty.
+     *
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(?string $county, ?string $constituency): array
+    {
+        $fromCandidates = fn (string $column, array $where = []) => Candidate::query()
+            ->whereNotNull($column)
+            ->where($column, '!=', '')
+            ->when($where !== [], function ($q) use ($where) {
+                foreach ($where as $col => $value) {
+                    $q->whereRaw('LOWER(TRIM('.$col.')) = ?', [mb_strtolower(trim($value))]);
+                }
+            })
+            ->distinct()
+            ->pluck($column)
+            ->map(fn ($value) => trim((string) $value));
+
+        $counties = County::query()->orderBy('name')->pluck('name');
+        if ($counties->isEmpty()) {
+            $counties = $fromCandidates('county');
+        }
+
+        $constituencies = collect();
+        if (filled($county)) {
+            $constituencies = Constituency::query()
+                ->join('counties', 'constituencies.county_id', '=', 'counties.id')
+                ->whereRaw('LOWER(counties.name) = ?', [mb_strtolower(trim($county))])
+                ->pluck('constituencies.name');
+            if ($constituencies->isEmpty()) {
+                $constituencies = $fromCandidates('constituency', ['county' => $county]);
+            }
+        }
+
+        $wards = collect();
+        if (filled($constituency)) {
+            $wards = Ward::query()
+                ->join('constituencies', 'wards.constituency_id', '=', 'constituencies.id')
+                ->whereRaw('LOWER(constituencies.name) = ?', [mb_strtolower(trim($constituency))])
+                ->pluck('wards.name');
+            if ($wards->isEmpty()) {
+                $wards = $fromCandidates('ward', ['constituency' => $constituency]);
+            }
+        }
+
+        $sort = fn (Collection $values) => $values->filter()->unique(fn ($v) => mb_strtolower($v))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
+
+        return [
+            'counties' => $sort($counties),
+            'constituencies' => $sort($constituencies),
+            'wards' => $sort($wards),
+        ];
     }
 
     private function applyFilters(Builder $query, array $filters): Builder
@@ -67,6 +131,10 @@ class CandidateRepository implements CandidateRepositoryInterface
             };
         }
 
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->whereIn('name_key', app(CandidateDuplicateRepositoryInterface::class)->duplicateKeysQuery());
+        }
+
         // Hide discarded imports from the default list
         if (Schema::hasColumn('candidates', 'import_status')) {
             $query->where(function ($q) {
@@ -87,8 +155,19 @@ class CandidateRepository implements CandidateRepositoryInterface
             $query->where('approval_status', $filters['approval_status']);
         }
 
+        foreach (['county', 'constituency', 'ward'] as $area) {
+            if (! empty($filters[$area])) {
+                $query->whereRaw('LOWER(TRIM('.$area.')) = ?', [mb_strtolower(trim((string) $filters[$area]))]);
+            }
+        }
+
         if (! empty($filters['account_claim'])) {
             match ($filters['account_claim']) {
+                'claimed' => $query->where(function ($q) {
+                    $q->whereNotNull('user_id')
+                        ->orWhereNotNull('claimed_at')
+                        ->orWhereHas('claimRequests', fn ($cq) => $cq->where('relationship', 'aspirant')->where('status', 'approved'));
+                }),
                 'claimed_pending' => $query->whereHas('claimRequests', fn ($q) => $q->where('relationship', 'aspirant')->where('status', 'pending')),
                 'claimed_approved' => $query->where(function ($q) {
                     $q->whereNotNull('claimed_at')
@@ -155,6 +234,14 @@ class CandidateRepository implements CandidateRepositoryInterface
     public function create(array $data): Candidate
     {
         return Candidate::create($data);
+    }
+
+    public function unapprovedAmong(array $ids): Collection
+    {
+        return Candidate::query()
+            ->whereIn('id', $ids)
+            ->where(fn ($query) => $query->whereNull('approval_status')->orWhere('approval_status', '!=', 'approved'))
+            ->get();
     }
 
     public function update(Candidate $candidate, array $data): bool
@@ -250,12 +337,22 @@ class CandidateRepository implements CandidateRepositoryInterface
     {
         $query = $this->publicQuery($filters);
 
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
+
         return $query->latest()->paginate($perPage)->withQueryString();
     }
 
     public function filterPublic(array $filters, int $perPage = 30): LengthAwarePaginator
     {
         $query = $this->publicQuery($filters);
+
+        // Same-name aspirants sit next to each other when listing duplicates.
+        if (($filters['duplicates'] ?? null) === 'only') {
+            $query->orderBy('name_key');
+        }
 
         return $query->latest()->paginate($perPage)->withQueryString();
     }
@@ -279,7 +376,9 @@ class CandidateRepository implements CandidateRepositoryInterface
                     ->latest('created_at')
                     ->latest('id')
                     ->paginate($perPage, ['*'], $pageName)
-                    ->appends($filters)
+                    // The visitor's own query only: a readable listing path
+                    // already carries its filters.
+                    ->withQueryString()
                     ->fragment('position-'.$position->id);
 
                 return [
@@ -407,8 +506,9 @@ class CandidateRepository implements CandidateRepositoryInterface
     {
         $query = Candidate::with('position', 'politicalParty')
             ->where('approval_status', 'approved')
-            // Registered aspirants come first on every public listing; imported
-            // profiles follow, however recently they were created.
+            // The most viewed aspirants lead every public listing. Among equal
+            // impressions, registered aspirants come before imported profiles.
+            ->orderByDesc('views')
             ->registeredFirst();
 
         if (array_key_exists('featured', $filters) && $filters['featured'] !== null) {

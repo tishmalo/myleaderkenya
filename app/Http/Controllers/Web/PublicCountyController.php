@@ -15,27 +15,37 @@ class PublicCountyController extends Controller
         private SeoService $seo,
     ) {}
 
+    public const DIRECTORY_HEADING = 'Kenya Counties for 2027 General Elections';
+
+    /**
+     * The visible <h1> and the browser title say the same thing, so the page
+     * ranks for the words a voter searches with.
+     */
     public function index(): View
     {
-        $this->seo->setTitle('Kenya Counties – 2027 Aspirants & Election Data | My Leader Kenya')
-            ->setDescription('Explore all 47 Kenya counties. View 2027 aspirants, voter data, events and election information by county on My Leader Kenya.')
-            ->setCanonical(route('counties.public'));
+        $title = self::DIRECTORY_HEADING.' | My Leader Kenya';
+        $description = 'All 47 Kenya counties for the 2027 General Elections: see the Governor, Senator, Women Rep, MP and MCA aspirants running in each county on My Leader Kenya.';
 
-        return view('counties.public.index', $this->counties->directoryData());
+        $this->seo->setManagedTitle($title)
+            ->setDescription($description)
+            ->setCanonical(route('counties.public'))
+            ->setOg(['title' => $title, 'description' => $description]);
+
+        return view('counties.public.index', $this->counties->directoryData() + ['heading' => self::DIRECTORY_HEADING]);
     }
 
     public function show(County $county): View
     {
+        $heading = $county->electionHeading();
+        $title = $heading.' | My Leader Kenya';
+        $label = $county->countyLabel();
+        $description = "Meet the {$label} aspirants for the 2027 General Elections: Governor, Senator, Women Rep, MP and MCA candidates, with their profiles, news, events and pages on My Leader Kenya.";
 
-        $title = "{$county->name} County – 2027 Aspirants & Election Data | My Leader Kenya";
-        if (strlen($title) > 60) {
-            $title = "{$county->name} County 2027 Aspirants | My Leader Kenya";
-        }
+        $this->seo->setManagedTitle($title)
+            ->setDescription($description)
+            ->setCanonical(route('county.show', $county))
+            ->setOg(['title' => $title, 'description' => $description]);
 
-        $this->seo->setTitle($title)
-            ->setDescription("View all 2027 aspirants, events, news and election information for {$county->name} County. Complete county-level data on My Leader Kenya.")
-            ->setCanonical(route('county.show', $county));
-
-        return view('counties.public.show', $this->counties->dataFor($county));
+        return view('counties.public.show', $this->counties->dataFor($county) + ['heading' => $heading]);
     }
 }

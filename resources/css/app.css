@@ -4,6 +4,12 @@
 
 :root {
   --primary: 16 185 129; /* emerald-500 */
+
+  /* Public site content width and side gutter. Every public page container
+     uses these, so the pages run close to the screen edges and line up with
+     the top menu. The gutter shrinks with the screen. */
+  --site-max: 1760px;
+  --site-pad: clamp(12px, 2vw, 32px);
 }
 
 /* Enable dark mode */

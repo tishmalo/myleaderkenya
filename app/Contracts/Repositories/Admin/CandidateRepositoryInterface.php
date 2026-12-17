@@ -16,7 +16,15 @@ interface CandidateRepositoryInterface
 
     public function exportQuery(array $filters = []): Builder;
 
+    /**
+     * @return array{counties: Collection, constituencies: Collection, wards: Collection}
+     */
+    public function locationFilterOptions(?string $county, ?string $constituency): array;
+
     public function find(int $id): ?Candidate;
+
+    /** The aspirants among $ids that are not approved yet. */
+    public function unapprovedAmong(array $ids): Collection;
 
     public function findPotentialDuplicate(array $data): ?Candidate;
 

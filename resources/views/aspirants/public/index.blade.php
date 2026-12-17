@@ -19,8 +19,8 @@
 
 :root {
     --kenya-red:    #BB0000;
-    --kenya-black:  #111111;
-    --kenya-white:  #F5F5F0;
+    --kenya-black:  var(--lt-pg-111111, #111111);
+    --kenya-white:  var(--lt-fg-f5f5f0, #F5F5F0);
     --green-bright: #00A86B;
     --kenya-green:  #006600;
     --gold:         #D4AF37;
@@ -30,20 +30,20 @@
 
 body {
     font-family: 'Barlow', sans-serif;
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
     color: var(--kenya-white);
 }
 
 h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 .pp-nav {
-        background: rgba(10,10,10,0.97);
-        border-bottom: 1px solid rgba(255,255,255,0.06);
+        background: rgba(var(--lt-paper, 10,10,10),0.97);
+        border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
         backdrop-filter: blur(16px);
         position: sticky; top: 5px; z-index: 100;
     }
     .pp-nav-inner {
-        max-width: 1100px; margin: 0 auto; padding: 18px 32px;
+        max-width: var(--site-max); margin: 0 auto; padding: 18px var(--site-pad);
         display: flex; align-items: center; justify-content: space-between;
     }
     .pp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -61,22 +61,22 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     .pp-brand-logo span { position: relative; z-index: 1; }
     .pp-brand-name {
         font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700;
-        color: white; letter-spacing: 1px;
+        color: var(--lt-fg-ffffff, white); letter-spacing: 1px;
     }
     .pp-back {
         display: inline-flex; align-items: center; gap: 8px;
         font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
-        color: rgba(255,255,255,0.35); text-decoration: none;
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1))); text-decoration: none;
         transition: color 0.2s;
     }
     .pp-back:hover { color: var(--green-bright); }
 /* PAGE HERO */
 .asp-hero {
     position: relative;
-    padding: 80px 32px 60px;
+    padding: 22px var(--site-pad) 18px;
     text-align: center;
     overflow: hidden;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-line, 1)));
 }
 .asp-hero::before {
     content: '';
@@ -88,16 +88,15 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-hero-stripe {
     height: 4px;
-    background: linear-gradient(90deg, var(--kenya-green) 33%, #1a1a1a 33% 66%, var(--kenya-red) 66%);
-    margin-bottom: 56px;
+    background: linear-gradient(90deg, var(--kenya-green) 33%, var(--lt-bg-1a1a1a, #1a1a1a) 33% 66%, var(--kenya-red) 66%);
 }
 .asp-hero-eyebrow {
     display: inline-flex; align-items: center; gap: 10px;
     border: 1px solid rgba(187,0,0,0.4);
     background: rgba(187,0,0,0.08);
-    padding: 6px 18px; border-radius: 40px;
-    font-size: 11px; font-weight: 700; letter-spacing: 3px;
-    color: #ff6666; text-transform: uppercase; margin-bottom: 24px;
+    padding: 4px 12px; border-radius: 40px;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    color: var(--lt-fg-ff6666, #ff6666); text-transform: uppercase; margin-bottom: 10px;
 }
 .asp-hero-eyebrow .dot {
     width: 6px; height: 6px; border-radius: 50%;
@@ -107,43 +106,52 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.6)} }
 
 .asp-hero h1 {
-    font-size: clamp(44px, 6vw, 76px);
-    font-weight: 700; line-height: 0.95;
-    letter-spacing: -1px; margin-bottom: 16px;
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.5px; margin-bottom: 6px;
 }
 .asp-hero h1 em {
     font-style: normal;
     background: linear-gradient(135deg, var(--green-bright), var(--kenya-green));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
+/* The subheading stays on one line; it is cut with an ellipsis rather than
+   wrapping, so the aspirant cards start high on the page. */
 .asp-hero p {
-    font-size: 18px; color: rgba(245,245,240,0.45);
-    max-width: 460px; margin: 0 auto;
+    font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
+    margin: 0 auto;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* -- SEARCH FILTERS -- */
 .asp-filters {
-    max-width: 1280px;
-    margin: 28px auto;
-    padding: 0 32px;
+    max-width: var(--site-max);
+    margin: 14px auto;
+    padding: 0 var(--site-pad);
 }
 .asp-filter-form {
-    padding: 22px;
-    border: 1px solid rgba(255,255,255,0.09);
+    padding: 12px 14px;
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.09 * var(--lt-line, 1)));
     border-radius: 18px;
-    background: #121212;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.22);
+    background: var(--lt-bg-121212, #121212);
+    box-shadow: 0 18px 50px rgba(0,0,0,calc(0.22 * var(--lt-shadow, 1)));
 }
 .asp-filter-grid {
     display: grid;
     grid-template-columns: minmax(240px, 1.6fr) repeat(3, minmax(160px, 1fr));
-    gap: 14px;
+    gap: 10px;
+}
+/* Wide screens fit every filter and the buttons on a single row. */
+@media (min-width: 1280px) {
+    .asp-filter-form { display: flex; align-items: flex-end; gap: 10px; }
+    .asp-filter-grid { flex: 1; grid-template-columns: minmax(180px, 1.5fr) repeat(6, minmax(0, 1fr)); }
+    .asp-filter-actions { margin-top: 0; flex-wrap: nowrap; }
 }
 .asp-filter-field { min-width: 0; }
 .asp-filter-field label {
     display: block;
-    margin: 0 0 7px;
-    color: rgba(245,245,240,0.5);
+    margin: 0 0 4px;
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -151,12 +159,12 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-filter-control {
     width: 100%;
-    height: 48px;
-    padding: 0 14px;
-    border: 1px solid rgba(255,255,255,0.1);
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 10px;
     outline: none;
-    background: #1b1b1d;
+    background: var(--lt-bg-1b1b1d, #1b1b1d);
     color: var(--kenya-white);
     font: inherit;
     font-size: 14px;
@@ -166,16 +174,17 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     border-color: var(--green-bright);
     box-shadow: 0 0 0 3px rgba(0,168,107,0.12);
 }
-.asp-filter-control option { background: #1b1b1d; color: var(--kenya-white); }
+.asp-filter-control option { background: var(--lt-bg-1b1b1d, #1b1b1d); color: var(--kenya-white); }
 .asp-filter-actions {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 10px;
 }
 .asp-filter-button {
-    min-height: 44px;
-    padding: 0 20px;
+    min-height: 40px;
+    padding: 0 18px;
+    white-space: nowrap;
     border: 1px solid var(--green-bright);
     border-radius: 10px;
     background: var(--green-bright);
@@ -190,26 +199,27 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-filter-reset {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid rgba(255,255,255,0.12);
+    min-height: 40px;
+    padding: 0 16px;
+    white-space: nowrap;
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     border-radius: 10px;
-    color: rgba(245,245,240,0.65);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.65 * var(--lt-text-k, 1)));
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
 }
-.asp-filter-reset:hover { border-color: var(--kenya-red); color: white; }
+.asp-filter-reset:hover { border-color: var(--kenya-red); color: var(--lt-fg-ffffff, white); }
 
 /* -- RESULTS META -- */
 .results-meta {
-    max-width: 1280px; margin: 0 auto 28px;
-    padding: 0 32px;
+    max-width: var(--site-max); margin: 0 auto 16px;
+    padding: 0 var(--site-pad);
     display: flex; align-items: center; justify-content: space-between;
     gap: 16px;
 }
 .results-count {
-    font-size: 13px; color: rgba(245,245,240,0.35);
+    font-size: 13px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1)));
     letter-spacing: 0.5px;
 }
 .results-count strong { color: var(--green-bright); font-weight: 700; }
@@ -249,7 +259,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(0,0,0,0.76);
+    background: rgba(var(--lt-paper, 0,0,0),0.76);
     backdrop-filter: blur(10px);
 }
 .aspirant-register-modal.is-open { display: flex; }
@@ -257,10 +267,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     width: min(960px, 100%);
     height: min(820px, calc(100vh - 48px));
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.14 * var(--lt-line, 1)));
     border-radius: 18px;
-    background: #0a0a0a;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
+    box-shadow: 0 28px 80px rgba(0,0,0,calc(0.65 * var(--lt-shadow, 1)));
 }
 .aspirant-register-head {
     display: flex;
@@ -269,8 +279,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     gap: 16px;
     min-height: 54px;
     padding: 12px 16px 12px 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    background: #111;
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
+    background: var(--lt-bg-111111, #111);
 }
 .aspirant-register-title {
     font-family: 'Oswald', sans-serif;
@@ -282,9 +292,9 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .aspirant-register-close {
     width: 34px;
     height: 34px;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-tint, 1)));
     color: var(--kenya-white);
     cursor: pointer;
 }
@@ -296,31 +306,32 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     width: 100%;
     height: calc(100% - 54px);
     border: 0;
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
 }
 
 /* GRID */
 /* 3 aspirant cards per row beside the sticky video rail, matching the
    public news page. The 70/30 split comes from the shared rail layer. */
 .asp-rail-wrap {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
 }
 /* The listing blocks bring their own 1280 max-width and 32px padding, which
    would fight the rail layout, so drop them when nested in the rail wrap. */
 .asp-rail-wrap .county-aspirant-groups,
 .asp-rail-wrap .asp-grid { max-width:none; margin:0; padding:0; }
 .asp-grid {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Wider screens add columns instead of stretching each card. */
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 18px;
 }
 
 .location-card-grid {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 28px;
@@ -331,10 +342,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     border-radius: 18px;
     overflow: hidden;
     display: block;
-    background: #141414;
-    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--lt-bg-141414, #141414);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     text-decoration: none;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.35 * var(--lt-shadow, 1)));
 }
 .location-card img {
     position: absolute; inset: 0;
@@ -357,13 +368,13 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-size: 24px;
     font-weight: 600;
     line-height: 1;
-    box-shadow: 0 18px 32px rgba(0,0,0,0.18);
+    box-shadow: 0 18px 32px rgba(0,0,0,calc(0.18 * var(--lt-shadow, 1)));
 }
 .location-card-meta {
     position: absolute; left: 24px; bottom: 18px; z-index: 2;
-    color: #fff;
-    background: rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.16);
+    color: var(--lt-fg-ffffff, #fff);
+    background: rgba(var(--lt-paper, 0,0,0),0.5);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.16 * var(--lt-line, 1)));
     border-radius: 999px;
     padding: 8px 13px;
     font-size: 13px;
@@ -379,14 +390,14 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-weight: 800;
 }
 .county-navigation {
-    max-width: 1280px;
+    max-width: var(--site-max);
     margin: 0 auto;
-    padding: 0 32px 80px;
+    padding: 0 var(--site-pad) 80px;
 }
 .county-navigation-head {
     padding-top: 32px;
     margin-bottom: 24px;
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
 }
 .county-navigation-head h2 {
     margin: 0;
@@ -395,7 +406,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .county-navigation-head p {
     margin: 8px 0 0;
-    color: rgba(245,245,240,0.5);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
 }
 .county-navigation .location-card-grid {
     max-width: none;
@@ -403,15 +414,15 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 /* CANDIDATE CARD */
 .county-aspirant-groups {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
     display: grid;
     grid-template-columns: 1fr;
     gap: 36px;
 }
 .county-aspirant-section {
-    background: rgba(20,20,20,0.78);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(var(--lt-paper, 20,20,20),0.78);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     border-radius: 24px;
     overflow: hidden;
 }
@@ -419,7 +430,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     display: flex; align-items: center; justify-content: space-between;
     gap: 16px;
     padding: 24px 28px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
 }
 .county-aspirant-title {
     font-family: 'Oswald', sans-serif;
@@ -431,7 +442,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .county-aspirant-meta {
     margin-top: 8px;
-    color: rgba(245,245,240,0.42);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.42 * var(--lt-text-k, 1)));
     font-size: 13px;
 }
 .county-aspirant-link {
@@ -449,7 +460,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .county-aspirant-grid {
     padding: 24px 28px 28px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Wider screens add columns instead of stretching each card. */
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 18px;
 }
 .county-aspirant-grid .asp-card-photo { height: auto; }
@@ -458,18 +470,22 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .county-aspirant-grid .asp-card-action { padding: 10px 12px; }
 .county-aspirant-section > .asp-pagination { padding: 0 28px 28px; }
 .asp-card {
-    background: #141414;
-    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--lt-bg-141414, #141414);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 20px;
     overflow: hidden;
     position: relative;
     transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
     display: flex; flex-direction: column;
 }
+/* The whole card links to the profile. */
+a.asp-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; }
+a.asp-card:focus-visible { outline: 2px solid #00A86B; outline-offset: 3px; }
+
 .asp-card:hover {
     border-color: rgba(0,168,107,0.35);
     transform: translateY(-4px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,168,107,0.15);
+    box-shadow: 0 24px 60px rgba(0,0,0,calc(0.5 * var(--lt-shadow, 1))), 0 0 0 1px rgba(0,168,107,0.15);
 }
 
 /* Photo area */
@@ -492,7 +508,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-photo-placeholder .initials {
     font-family: 'Oswald', sans-serif;
     font-size: 52px; font-weight: 700;
-    color: rgba(255,255,255,0.12);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.12 * var(--lt-text-k, 1)));
     line-height: 1;
 }
 
@@ -506,21 +522,21 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 /* Position badge on photo */
 .asp-card-position-badge {
     position: absolute; top: 14px; left: 14px;
-    background: rgba(0,0,0,0.65);
+    background: rgba(var(--lt-paper, 0,0,0),0.65);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
     padding: 5px 12px;
     font-size: 11px; font-weight: 700;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(245,245,240,0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 
 /* County flag tag on photo */
 .asp-card-county-tag {
     position: absolute; bottom: 14px; right: 14px;
     display: flex; align-items: center; gap: 6px;
-    background: rgba(0,0,0,0.6);
+    background: rgba(var(--lt-paper, 0,0,0),0.6);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(0,168,107,0.25);
     border-radius: 6px;
@@ -545,13 +561,19 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     color: var(--green-bright); font-size: 12px; font-weight: 700;
 }
 .asp-card-party i { font-size: 10px; opacity: .8; }
+.asp-card-views {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 8px;
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.45 * var(--lt-text-k, 1))); font-size: 12px;
+}
+.asp-card-views i { font-size: 10px; }
 .asp-card-nick {
     font-size: 13px; color: rgba(0,168,107,0.8);
     font-style: italic; margin-bottom: 10px;
 }
 .asp-card-location {
     display: flex; align-items: center; gap: 6px;
-    font-size: 12px; color: rgba(245,245,240,0.35);
+    font-size: 12px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.35 * var(--lt-text-k, 1)));
     margin-bottom: 12px;
 }
 .asp-card-location i { font-size: 10px; }
@@ -566,8 +588,8 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-card-action {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.03 * var(--lt-tint, 1)));
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     border-radius: 10px;
     text-decoration: none;
     transition: background 0.2s, border-color 0.2s;
@@ -581,7 +603,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     font-family: 'Oswald', sans-serif;
     font-size: 13px; font-weight: 600;
     letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(245,245,240,0.7);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.7 * var(--lt-text-k, 1)));
 }
 .asp-card-action:hover .asp-card-action-text { color: var(--green-bright); }
 .asp-card-action-arrow {
@@ -607,15 +629,15 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 }
 .asp-empty h3 {
     font-family: 'Oswald', sans-serif;
-    font-size: 28px; color: rgba(245,245,240,0.4);
+    font-size: 28px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.4 * var(--lt-text-k, 1)));
     margin-bottom: 8px;
 }
-.asp-empty p { font-size: 15px; color: rgba(245,245,240,0.2); }
+.asp-empty p { font-size: 15px; color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.2 * var(--lt-text-k, 1))); }
 
 /* PAGINATION */
 .asp-pagination {
-    max-width: 1280px; margin: 0 auto;
-    padding: 0 32px 80px;
+    max-width: var(--site-max); margin: 0 auto;
+    padding: 0 var(--site-pad) 80px;
 }
 .asp-pagination .pagination {
     display: flex; justify-content: center;
@@ -624,10 +646,10 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 .asp-pagination .page-item .page-link {
     display: flex; align-items: center; justify-content: center;
     width: 40px; height: 40px;
-    background: #161616;
-    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--lt-bg-161616, #161616);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
     border-radius: 10px;
-    color: rgba(245,245,240,0.5);
+    color: rgba(var(--lt-ink, 245,245,240),calc(var(--lt-text-lift, 0) + 0.5 * var(--lt-text-k, 1)));
     font-size: 14px; text-decoration: none;
     transition: all 0.2s;
 }
@@ -643,6 +665,7 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
+    .asp-hero p { white-space: normal; font-size: 14px; }
     .asp-filters { padding: 0 16px; }
     .asp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .asp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 60px; }
@@ -657,8 +680,14 @@ h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; }
     .results-tri { order: 3; flex-basis: 100%; }
 }
 @media (max-width: 480px) {
-    .asp-filter-form { padding: 16px; }
-    .asp-filter-grid { grid-template-columns: 1fr; }
+    /* Phones: two compact columns without labels (each control names itself),
+       so the first aspirants show without scrolling past the filters. */
+    .asp-filter-form { padding: 10px; }
+    .asp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .asp-filter-field:first-child { grid-column: 1 / -1; }
+    .asp-filter-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .asp-filter-control { height: 38px; font-size: 13px; padding: 0 10px; }
+    .asp-hero { padding: 16px 12px 14px; }
     .asp-filter-actions { justify-content: stretch; }
     .asp-filter-button, .asp-filter-reset { flex: 1; justify-content: center; }
     .asp-grid { grid-template-columns: 1fr; }

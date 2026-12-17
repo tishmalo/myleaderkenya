@@ -6,12 +6,15 @@ use App\Http\Controllers\Admin\BlocController;
 use App\Http\Controllers\Admin\CampaignPriorityCategoryController;
 use App\Http\Controllers\Admin\CampaignToolController;
 use App\Http\Controllers\Admin\CampaignToolPackageController;
+use App\Http\Controllers\Admin\CampaignToolPortfolioController;
+use App\Http\Controllers\Admin\CampaignToolPortfolioSectionController;
 use App\Http\Controllers\Admin\CampaignToolRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteSampleController;
 use App\Http\Controllers\Admin\CandidateCampaignPriorityReviewController;
 use App\Http\Controllers\Admin\CandidateClaimRequestController as AdminCandidateClaimRequestController;
 use App\Http\Controllers\Admin\CandidateController;
+use App\Http\Controllers\Admin\CandidateDuplicateController;
 use App\Http\Controllers\Admin\CandidateTokenLedgerController;
 use App\Http\Controllers\Admin\CandidateTokenPackageController;
 use App\Http\Controllers\Admin\CandidateTokenPurchaseController;
@@ -22,6 +25,7 @@ use App\Http\Controllers\Admin\CountyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DonorController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\FrontendPageController as AdminFrontendPageController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\KittyTypeController;
@@ -43,6 +47,8 @@ use App\Http\Controllers\Admin\PublicPulseJobController;
 use App\Http\Controllers\Admin\PublicPulseSourceAccountController;
 use App\Http\Controllers\Admin\RecaptchaSettingController;
 use App\Http\Controllers\Admin\SeoPageController;
+use App\Http\Controllers\Admin\SystemSocialController;
+use App\Http\Controllers\Admin\HeroBannerController;
 use App\Http\Controllers\Admin\SitemapController as AdminSitemapController;
 use App\Http\Controllers\Admin\SmsBalanceRequestController;
 use App\Http\Controllers\Admin\SmtpController;
@@ -55,6 +61,8 @@ use App\Http\Controllers\Admin\PopularContentController;
 use App\Http\Controllers\Admin\CoordinatorsGuideController;
 use App\Http\Controllers\Admin\UserAccessController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\Admin\FundingController;
 use App\Http\Controllers\Admin\WardController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Web\AspirantAuditController;
@@ -64,6 +72,10 @@ use App\Http\Controllers\Web\AspirantNewsArticleController;
 use App\Http\Controllers\Web\AspirantRegistrationController;
 use App\Http\Controllers\Web\AspirantSmsBalanceRequestController;
 use App\Http\Controllers\Web\AspirantSupportController;
+use App\Http\Controllers\Web\AspirantContributionController;
+use App\Http\Controllers\Web\CampaignFundsController;
+use App\Http\Controllers\Web\AccountPasswordController;
+use App\Http\Controllers\Web\ForcedPasswordChangeController;
 use App\Http\Controllers\Web\AspirantTokenController;
 use App\Http\Controllers\Web\AspirantToolActivationRequestController;
 use App\Http\Controllers\Web\AspirantToolController;
@@ -71,6 +83,7 @@ use App\Http\Controllers\Web\BotVerifyController;
 use App\Http\Controllers\Web\CampaignToolPaymentController;
 use App\Http\Controllers\Web\CandidateCampaignPriorityController;
 use App\Http\Controllers\Web\CandidateClaimController;
+use App\Http\Controllers\Web\CandidateWebsiteController;
 use App\Http\Controllers\Web\CandidateClaimRequestController;
 use App\Http\Controllers\Web\CoordinatorsGuideController as PublicCoordinatorsGuideController;
 use App\Http\Controllers\Web\DonorToolboxController;
@@ -90,6 +103,7 @@ use App\Http\Controllers\Web\UserEventController;
 use App\Http\Controllers\Web\UserLinkController;
 use App\Http\Controllers\Web\UserNewsArticleController;
 use App\Http\Controllers\Web\UserProfileController;
+use App\Http\Controllers\Web\VideoController as PublicVideoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:web')->group(function () {
@@ -99,6 +113,7 @@ Route::middleware('throttle:web')->group(function () {
     Route::get('/live-stats', [PublicFrontendPageController::class, 'liveStats'])->name('live-stats.public');
     Route::get('/download-app', [PublicFrontendPageController::class, 'downloadApp'])->name('download-app.public');
     Route::get('/contact-us', [PublicFrontendPageController::class, 'contact'])->name('contact.public');
+    Route::post('/contact-us', [PublicFrontendPageController::class, 'storeContactMessage'])->middleware('throttle:5,10')->name('contact.public.store');
     Route::get('/coordinators-guide', [PublicCoordinatorsGuideController::class, 'index'])->name('coordinators-guide.public');
 
     Route::get('/privacy', function () {
@@ -122,6 +137,18 @@ Route::middleware('throttle:web')->group(function () {
     Route::get('/news', [NewsArticleController::class, 'publicIndex'])->name('news.public');
     Route::get('/news/{slug}', [NewsArticleController::class, 'publicShow'])->name('news.public.show');
 
+    // Video library: a timeline with readable filter paths.
+    Route::middleware('throttle:public-data')->group(function () {
+        Route::get('/videos', [PublicVideoController::class, 'index'])->name('videos.public');
+        Route::get('/videos/aspirant/{candidate}', [PublicVideoController::class, 'aspirant'])->name('videos.public.aspirant');
+        Route::get('/videos/party/{party}', [PublicVideoController::class, 'party'])->name('videos.public.party');
+        Route::get('/videos/{year}/{month?}', [PublicVideoController::class, 'period'])
+            ->where(['year' => '[0-9]{4}', 'month' => '[0-9]{1,2}'])
+            ->name('videos.public.period');
+        Route::get('/videos/{video}', [PublicVideoController::class, 'show'])->name('videos.public.show');
+    });
+
+    Route::get('/campaign-contributions', [CampaignFundsController::class, 'index'])->middleware('throttle:public-data')->name('campaign-funds.public');
     Route::get('/polls', [WebPollController::class, 'index'])->middleware('throttle:public-data')->name('polls.public');
     // A poll's stable, shareable URL. The homepage sections are the same
     // polls, but this page carries per-poll SEO metadata for social sharing.
@@ -147,16 +174,31 @@ Route::middleware('throttle:web')->group(function () {
     Route::post('/aspirants/register', [AspirantRegistrationController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.register.store');
     Route::get('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'show'])->middleware('cache.headers:no_store;private')->name('aspirants.claim.show');
     Route::post('/aspirants/claim/{candidate}/{token}', [CandidateClaimController::class, 'store'])->middleware(['throttle:6,1', 'cache.headers:no_store;private'])->name('aspirants.claim.store');
+    // Contributions to an aspirant through the platform's OneKitty kitty.
+    Route::get('/aspirants/{candidate}/support', [AspirantContributionController::class, 'create'])->middleware('throttle:public-data')->name('aspirants.support');
+    Route::post('/aspirants/{candidate}/support', [AspirantContributionController::class, 'store'])->middleware(['throttle:6,10', 'cache.headers:no_store;private'])->name('aspirants.support.store');
+    Route::get('/support/contributions/{token}', [AspirantContributionController::class, 'track'])->middleware('cache.headers:no_store;private')->name('contributions.track');
+    Route::get('/support/contributions/{token}/status', [AspirantContributionController::class, 'status'])->middleware(['throttle:40,1', 'cache.headers:no_store;private'])->name('contributions.status');
     Route::post('/aspirants/{candidate}/claim-requests', [CandidateClaimRequestController::class, 'store'])->middleware(['throttle:3,10', 'cache.headers:no_store;private'])->name('aspirants.claim-requests.store');
     Route::get('/aspirants', [CandidateController::class, 'publicIndex'])->middleware('throttle:public-data')->name('aspirants.public');
-    // Readable county listing URLs: /aspirants/county/nairobi and
-    // /aspirants/county/nairobi/dagoretti-north.
-    Route::get('/aspirants/county/{county}/{constituency?}', [CandidateController::class, 'publicCountyArea'])
+    // Readable county listing URLs: /aspirants/county/nairobi,
+    // /aspirants/county/nairobi/dagoretti-north and a ward below it.
+    Route::get('/aspirants/county/{county}/{constituency?}/{ward?}', [CandidateController::class, 'publicCountyArea'])
         ->middleware('throttle:public-data')
         ->name('aspirants.public.county');
+    // Readable region (bloc) listing URLs: /aspirants/region/mt-kenya and
+    // /aspirants/governor/region/mt-kenya. Registered before the position
+    // listing so "region" is not read as a county.
+    Route::get('/aspirants/region/{bloc}', [CandidateController::class, 'publicRegion'])
+        ->middleware('throttle:public-data')
+        ->name('aspirants.public.region');
+    Route::get('/aspirants/{position}/region/{bloc}', [CandidateController::class, 'publicPositionRegion'])
+        ->whereIn('position', \App\Support\AspirantUrl::POSITION_SLUGS)
+        ->middleware('throttle:public-data')
+        ->name('aspirants.public.position-region');
     // Readable listing URLs, e.g. /aspirants/mp/nairobi/dagoretti-north. The
     // position slug is constrained so candidate profile slugs still match.
-    Route::get('/aspirants/{position}/{county?}/{constituency?}', [CandidateController::class, 'publicArea'])
+    Route::get('/aspirants/{position}/{county?}/{constituency?}/{ward?}', [CandidateController::class, 'publicArea'])
         ->whereIn('position', \App\Support\AspirantUrl::POSITION_SLUGS)
         ->middleware('throttle:public-data')
         ->name('aspirants.public.area');
@@ -173,9 +215,14 @@ Route::get('/payments/ipay/callback', [AspirantTokenController::class, 'ipayCall
 Route::get('/party/payments/ipay/callback', [PoliticalPartyDashboardController::class, 'callback'])->name('party.payments.ipay.callback');
 Route::get('/toolbox/payments/ipay/callback', [DonorToolboxController::class, 'callback'])->name('toolbox.payments.ipay.callback');
 Route::get('/toolbox/supports/ipay/callback', [DonorToolboxController::class, 'supportCallback'])->name('toolbox.supports.ipay.callback');
+Route::match(['get', 'post'], '/webhooks/onekitty/contributions', [AspirantContributionController::class, 'callback'])->middleware('throttle:120,1')->name('onekitty.callback');
 Route::get('/events/payment/callback', [WebEventController::class, 'callback'])->name('events.payment.callback');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/my-account/change-password', [ForcedPasswordChangeController::class, 'edit'])->name('account.password.force.edit');
+    Route::put('/my-account/change-password', [ForcedPasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('account.password.force.update');
+    Route::get('/my-account/password', [AccountPasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/my-account/password', [AccountPasswordController::class, 'update'])->middleware('throttle:6,1')->name('account.password.update');
     Route::get('/my-account/profile', [UserProfileController::class, 'edit'])->name('account.profile.edit');
     Route::put('/my-account/profile', [UserProfileController::class, 'update'])->middleware('throttle:10,1')->name('account.profile.update');
     Route::post('/news/{slug}/comments', [WebNewsCommentController::class, 'store'])->middleware('throttle:5,10')->name('news.comments.store');
@@ -189,6 +236,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/my-account', [MyAccountController::class, 'index'])->name('my-account');
         Route::post('/my-account/aspirants/select', [MyAccountController::class, 'select'])->middleware('throttle:20,1')->name('my-account.aspirants.select');
         Route::get('/my-account/toolbox', [DonorToolboxController::class, 'index'])->name('account.toolbox.index');
+        Route::get('/my-account/contributions', [AspirantContributionController::class, 'mine'])->name('account.contributions.index');
+        Route::patch('/aspirants/{candidate}/website', [CandidateWebsiteController::class, 'update'])->middleware('throttle:20,1')->name('aspirants.website.update');
+        Route::get('/my-account/contributions/{candidate}', [AspirantContributionController::class, 'mineFor'])->middleware('cache.headers:no_store;private')->name('account.contributions.show');
         Route::post('/my-account/toolbox/purchase', [DonorToolboxController::class, 'purchase'])->middleware('throttle:6,10')->name('account.toolbox.purchase');
         Route::post('/my-account/toolbox/adoptions/{campaignToolRequest}/pay', [DonorToolboxController::class, 'pay'])->middleware('throttle:10,1')->name('account.toolbox.adoptions.pay');
         Route::post('/my-account/toolbox/tools/{campaignToolRequest}/redeem', [CampaignToolPaymentController::class, 'redeem'])->middleware('throttle:10,1')->name('account.toolbox.tools.redeem');
@@ -208,6 +258,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware('aspirant')->group(function () {
             Route::get('/aspirant/dashboard', AspirantDashboardController::class)->name('aspirant.dashboard');
+            Route::get('/aspirant/password', [AccountPasswordController::class, 'editAspirant'])->name('aspirant.password.edit');
             Route::get('/aspirant/news', [AspirantNewsArticleController::class, 'index'])->name('aspirant.news.index');
             Route::get('/aspirant/news/submit', [AspirantNewsArticleController::class, 'create'])->name('aspirant.news.create');
             Route::get('/aspirant/news/candidates/search', [AspirantNewsArticleController::class, 'searchCandidates'])->middleware('throttle:30,1')->name('aspirant.news.candidates.search');
@@ -224,6 +275,11 @@ Route::middleware('auth')->group(function () {
             Route::post('/aspirant/tool-activation-requests', [AspirantToolActivationRequestController::class, 'store'])->middleware('throttle:6,10')->name('aspirant.tool-activation-requests.store');
             Route::get('/aspirant/tokens', [AspirantTokenController::class, 'index'])->name('aspirant.tokens.index');
             Route::get('/aspirant/support', [AspirantSupportController::class, 'index'])->name('aspirant.support.index');
+            Route::post('/aspirant/support/activation', [AspirantSupportController::class, 'requestActivation'])->middleware('throttle:6,10')->name('aspirant.support.activation');
+            Route::get('/aspirant/support/agreement', [AspirantSupportController::class, 'agreement'])->name('aspirant.support.agreement');
+            Route::post('/aspirant/support/withdrawals', [AspirantSupportController::class, 'storeWithdrawal'])->middleware('throttle:6,10')->name('aspirant.support.withdrawals.store');
+            Route::post('/aspirant/support/withdrawals/{withdrawal}/cancel', [AspirantSupportController::class, 'cancelWithdrawal'])->middleware('throttle:10,1')->name('aspirant.support.withdrawals.cancel');
+            Route::post('/aspirant/support/withdrawals/{withdrawal}/receipts', [AspirantSupportController::class, 'storeReceipt'])->middleware('throttle:20,10')->name('aspirant.support.withdrawals.receipts');
             Route::post('/aspirant/support/{aspirantSupportPayment}/reply', [AspirantSupportController::class, 'reply'])->middleware('throttle:10,1')->name('aspirant.support.reply');
             Route::post('/aspirant/tokens/purchase', [AspirantTokenController::class, 'purchase'])->name('aspirant.tokens.purchase');
             Route::post('/aspirant/sms-balance-requests', [AspirantSmsBalanceRequestController::class, 'store'])->middleware('throttle:6,10')->name('aspirant.sms-balance-requests.store');
@@ -255,6 +311,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware(['admin', 'superadmin'])->group(function () {
             Route::get('/admin/audits', [AuditController::class, 'index'])->name('audits.index');
+            Route::get('/admin/audits/contributors/export', [AuditController::class, 'exportContributors'])->name('audits.contributors.export');
             Route::get('/admin/audits/{audit}', [AuditController::class, 'show'])->name('audits.show');
             Route::get('/admin/political-parties/export', [PoliticalPartyController::class, 'export'])
                         ->middleware('permission:parties.view')
@@ -279,9 +336,33 @@ Route::middleware('auth')->group(function () {
             Route::post('candidates/export', [CandidateController::class, 'export'])
                 ->middleware('permission:aspirants.create')
                 ->name('candidates.export');
+            Route::post('candidates/export/claimed', [CandidateController::class, 'exportClaimed'])
+                ->middleware('permission:aspirants.create')
+                ->name('candidates.export.claimed');
             Route::get('candidates/export/{run}/download', [CandidateController::class, 'exportDownload'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.export.download');
+            Route::get('candidate-duplicates', [CandidateDuplicateController::class, 'index'])
+                ->middleware('permission:aspirants.view')
+                ->name('candidate-duplicates.index');
+            Route::post('candidate-duplicates/scan', [CandidateDuplicateController::class, 'scan'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.scan');
+            Route::post('candidate-duplicates/scan-groups/{group}/dismiss', [CandidateDuplicateController::class, 'dismissScanGroup'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.scan.dismiss');
+            Route::post('candidate-duplicates/merge', [CandidateDuplicateController::class, 'merge'])
+                ->middleware('permission:aspirants.delete')
+                ->name('candidate-duplicates.merge');
+            Route::post('candidate-duplicates/{candidate}/dismiss', [CandidateDuplicateController::class, 'dismiss'])
+                ->middleware('permission:aspirants.update')
+                ->name('candidate-duplicates.dismiss');
+            Route::delete('candidate-duplicates/{candidate}', [CandidateDuplicateController::class, 'destroy'])
+                ->middleware('permission:aspirants.delete')
+                ->name('candidate-duplicates.destroy');
+            Route::post('candidates/export/{run}/cancel', [CandidateController::class, 'cancelExport'])
+                ->middleware('permission:aspirants.create')
+                ->name('candidates.export.cancel');
             Route::get('candidates/transfer/{run}/status', [CandidateController::class, 'transferStatus'])
                 ->middleware('permission:aspirants.view')
                 ->name('candidates.transfer.status');
@@ -336,8 +417,10 @@ Route::middleware('auth')->group(function () {
             Route::patch('/candidates/{candidate}/campaign-priorities/{candidateCampaignPriority}', [CandidateCampaignPriorityReviewController::class, 'update'])->middleware(['permission:aspirants.approve', 'throttle:30,1'])->name('candidate-campaign-priorities.review');
             Route::get('/candidates/search', [CandidateController::class, 'search'])->middleware('permission:aspirants.view')->name('candidates.search');
             Route::patch('/candidates/{candidate}/featured', [CandidateController::class, 'toggleFeatured'])->middleware('permission:aspirants.update')->name('candidates.featured');
+            Route::patch('/candidates/approval/bulk', [CandidateController::class, 'bulkApprove'])->middleware('permission:aspirants.approve')->name('candidates.approval.bulk');
             Route::patch('/candidates/{candidate}/approval', [CandidateController::class, 'updateApproval'])->middleware('permission:aspirants.approve')->name('candidates.approval');
             Route::post('/candidates/{candidate}/claim-link', [CandidateController::class, 'sendClaimLink'])->middleware(['permission:aspirants.update', 'throttle:30,1'])->name('candidates.claim-link');
+            Route::post('/candidates/{candidate}/account', [CandidateController::class, 'storeAccount'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.account.store');
             Route::post('/candidates/{candidate}/password', [CandidateController::class, 'updatePassword'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.password.update');
             Route::post('/candidates/{candidate}/password-reset', [CandidateController::class, 'sendPasswordReset'])->middleware(['permission:aspirants.update', 'throttle:10,1'])->name('candidates.password.reset');
             Route::post('/candidates/{candidate}/login-as/{user}', [AspirantImpersonationController::class, 'start'])->middleware(['permission:aspirants.update', 'throttle:20,1'])->name('candidates.login-as');
@@ -381,6 +464,31 @@ Route::middleware('auth')->group(function () {
             Route::put('/admin/news/{news}', [NewsArticleController::class, 'update'])->middleware('permission:news.update')->name('news.update');
             Route::delete('/admin/news/{news}', [NewsArticleController::class, 'destroy'])->middleware('permission:news.delete')->name('news.destroy');
 
+            Route::get('/admin/contact-messages', [ContactMessageController::class, 'index'])->middleware('permission:contact-messages.view')->name('contact-messages.index');
+            Route::get('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->middleware('permission:contact-messages.view')->name('contact-messages.show');
+            Route::patch('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'update'])->middleware('permission:contact-messages.manage')->name('contact-messages.update');
+            Route::delete('/admin/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->middleware('permission:contact-messages.manage')->name('contact-messages.destroy');
+            Route::get('/admin/funding', [FundingController::class, 'index'])->middleware('permission:funding.view')->name('funding.index');
+            Route::post('/admin/funding/accounts', [FundingController::class, 'storeAccount'])->middleware('permission:funding.manage')->name('funding.accounts.store');
+            Route::patch('/admin/funding/accounts/{account}', [FundingController::class, 'updateAccount'])->middleware('permission:funding.manage')->name('funding.accounts.update');
+            Route::get('/admin/funding/agreements/{agreement}', [FundingController::class, 'agreement'])->middleware('permission:funding.view')->name('funding.agreements.show');
+            Route::get('/admin/funding/contributions', [FundingController::class, 'contributions'])->middleware('permission:funding.view')->name('funding.contributions');
+            Route::get('/admin/funding/withdrawals', [FundingController::class, 'withdrawals'])->middleware('permission:funding.view')->name('funding.withdrawals');
+            Route::patch('/admin/funding/withdrawals/{withdrawal}', [FundingController::class, 'reviewWithdrawal'])->middleware('permission:funding.withdrawals')->name('funding.withdrawals.review');
+            Route::get('/admin/funding/settings', [FundingController::class, 'settings'])->middleware('permission:funding.charges')->name('funding.settings');
+            Route::put('/admin/funding/settings', [FundingController::class, 'updateSettings'])->middleware('permission:funding.charges')->name('funding.settings.update');
+            Route::get('/admin/funding/charges', [FundingController::class, 'charges'])->middleware('permission:funding.charges')->name('funding.charges');
+            Route::post('/admin/funding/charges', [FundingController::class, 'storeCharge'])->middleware('permission:funding.charges')->name('funding.charges.store');
+            Route::put('/admin/funding/charges/{charge}', [FundingController::class, 'updateCharge'])->middleware('permission:funding.charges')->name('funding.charges.update');
+            Route::delete('/admin/funding/charges/{charge}', [FundingController::class, 'destroyCharge'])->middleware('permission:funding.charges')->name('funding.charges.destroy');
+
+            Route::get('/admin/videos', [VideoController::class, 'index'])->middleware('permission:videos.view')->name('videos.index');
+            Route::get('/admin/videos/create', [VideoController::class, 'create'])->middleware('permission:videos.create')->name('videos.create');
+            Route::post('/admin/videos', [VideoController::class, 'store'])->middleware('permission:videos.create')->name('videos.store');
+            Route::get('/admin/videos/{video}/edit', [VideoController::class, 'edit'])->middleware('permission:videos.update')->name('videos.edit');
+            Route::put('/admin/videos/{video}', [VideoController::class, 'update'])->middleware('permission:videos.update')->name('videos.update');
+            Route::delete('/admin/videos/{video}', [VideoController::class, 'destroy'])->middleware('permission:videos.delete')->name('videos.destroy');
+
             Route::get('/news-comments', [NewsCommentController::class, 'index'])->middleware('permission:news-comments.moderate')->name('news-comments.index');
             Route::put('/news-comments/{newsComment}', [NewsCommentController::class, 'update'])->middleware('permission:news-comments.moderate')->name('news-comments.update');
             Route::delete('/news-comments/{newsComment}', [NewsCommentController::class, 'destroy'])->middleware('permission:news-comments.moderate')->name('news-comments.destroy');
@@ -406,6 +514,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/admin/events/{event}/approval', [AdminEventController::class, 'updateApproval'])->middleware(['permission:events.approve', 'throttle:30,1'])->name('events.approval');
 
             Route::get('/admin/links', [LinkController::class, 'index'])->middleware('permission:links.view')->name('links.index');
+            Route::get('/admin/links/export', [LinkController::class, 'export'])->middleware(['permission:links.view', 'throttle:10,1'])->name('links.export');
+            Route::get('/admin/links/export-submitters', [LinkController::class, 'exportSubmitters'])->middleware(['permission:links.view', 'throttle:10,1'])->name('links.export-submitters');
             Route::get('/admin/links/create', [LinkController::class, 'create'])->middleware('permission:links.create')->name('links.create');
             Route::post('/admin/links', [LinkController::class, 'store'])->middleware(['permission:links.create', 'throttle:3,10'])->name('links.store');
             Route::get('/admin/links/{resourceLink}/edit', [LinkController::class, 'edit'])->middleware('permission:links.update')->name('links.edit');
@@ -429,6 +539,12 @@ Route::middleware('auth')->group(function () {
                 ->parameters(['campaign-tools' => 'campaignTool'])
                 ->names('campaign-tools')
                 ->except(['show'])->middleware('permission:aspirants.view');
+            Route::post('/admin/campaign-tools/{campaignTool}/portfolio-sections', [CampaignToolPortfolioSectionController::class, 'store'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.store');
+            Route::put('/admin/campaign-tools/{campaignTool}/portfolio-sections/{section}', [CampaignToolPortfolioSectionController::class, 'update'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.update');
+            Route::delete('/admin/campaign-tools/{campaignTool}/portfolio-sections/{section}', [CampaignToolPortfolioSectionController::class, 'destroy'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio-sections.destroy');
+            Route::post('/admin/campaign-tools/{campaignTool}/portfolio', [CampaignToolPortfolioController::class, 'store'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.store');
+            Route::put('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'update'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.update');
+            Route::delete('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'destroy'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.destroy');
             Route::post('/admin/campaign-tools/{campaignTool}/packages', [CampaignToolPackageController::class, 'store'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.store');
             Route::put('/admin/campaign-tools/{campaignTool}/packages/{package}', [CampaignToolPackageController::class, 'update'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.update');
             Route::delete('/admin/campaign-tools/{campaignTool}/packages/{package}', [CampaignToolPackageController::class, 'destroy'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.destroy');
@@ -465,6 +581,14 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/frontend-pages/{page}/edit', [AdminFrontendPageController::class, 'edit'])->middleware('permission:frontend-pages.update')->name('frontend-pages.edit');
             Route::put('/admin/frontend-pages/{page}', [AdminFrontendPageController::class, 'update'])->middleware('permission:frontend-pages.update')->name('frontend-pages.update');
 
+            Route::get('/admin/hero-banners', [HeroBannerController::class, 'index'])->middleware('permission:frontend-pages.view')->name('hero-banners.index');
+            Route::put('/admin/hero-banners', [HeroBannerController::class, 'update'])->middleware('permission:frontend-pages.update')->name('hero-banners.update');
+            Route::post('/admin/hero-banners', [HeroBannerController::class, 'store'])->middleware(['permission:frontend-pages.update', 'throttle:30,1'])->name('hero-banners.store');
+            Route::delete('/admin/hero-banners/{heroBanner}', [HeroBannerController::class, 'destroy'])->middleware('permission:frontend-pages.update')->name('hero-banners.destroy');
+            Route::get('/admin/system-socials', [SystemSocialController::class, 'index'])->middleware('permission:frontend-pages.view')->name('system-socials.index');
+            Route::put('/admin/system-socials', [SystemSocialController::class, 'update'])->middleware('permission:frontend-pages.update')->name('system-socials.update');
+            Route::post('/admin/system-socials', [SystemSocialController::class, 'store'])->middleware('permission:frontend-pages.update')->name('system-socials.store');
+            Route::delete('/admin/system-socials/{systemSocial}', [SystemSocialController::class, 'destroy'])->middleware('permission:frontend-pages.update')->name('system-socials.destroy');
             Route::get('/admin/seo-pages', [SeoPageController::class, 'index'])->middleware('permission:frontend-pages.view')->name('seo-pages.index');
             Route::get('/admin/seo-pages/{seoPage}/edit', [SeoPageController::class, 'edit'])->middleware('permission:frontend-pages.view')->name('seo-pages.edit');
             Route::put('/admin/seo-pages/{seoPage}', [SeoPageController::class, 'update'])->middleware('permission:frontend-pages.update')->name('seo-pages.update');

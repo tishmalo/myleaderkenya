@@ -232,7 +232,7 @@ class ResourceLinkFeatureTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('links.index', ['status' => 'pending']))
             ->assertOk()
-            ->assertSee('No links have been submitted yet.');
+            ->assertSee('No links match these filters.');
     }
 
     public function test_admin_can_delete_a_link(): void
@@ -613,7 +613,7 @@ class ResourceLinkFeatureTest extends TestCase
 
         // With a position filter and no county, the index browses by county, so
         // the county cards filter the listing instead of leaving it.
-        $this->get(route('aspirants.public', ['position' => $candidate->position_id]))
+        $this->followingRedirects()->get(route('aspirants.public', ['position' => $candidate->position_id]))
             ->assertOk()
             ->assertDontSee(route('county.show', $county->slug), false);
     }

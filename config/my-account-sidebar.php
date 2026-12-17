@@ -15,10 +15,22 @@ return [
             'active' => ['my-account'],
         ],
         [
+            'label' => 'My Contributions',
+            'icon' => 'fas fa-hand-holding-heart',
+            'route' => 'account.contributions.index',
+            'active' => ['account.contributions.*'],
+        ],
+        [
             'label' => 'My Profile',
             'icon' => 'fas fa-id-card',
             'route' => 'account.profile.edit',
             'active' => ['account.profile.*'],
+        ],
+        [
+            'label' => 'Change Password',
+            'icon' => 'fas fa-key',
+            'route' => 'account.password.edit',
+            'active' => ['account.password.edit'],
         ],
         [
             'label' => 'Add Aspirant',

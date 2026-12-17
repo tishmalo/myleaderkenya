@@ -55,20 +55,20 @@
                 $positionChildren = \App\Models\Position::ordered()
                     ->get()
                     ->map(function ($position) use ($regionalBlocs, $isCountyScopedPosition) {
+                        // Readable links such as /aspirants/governor rather than
+                        // ?position=2, see App\Support\AspirantUrl.
                         $child = [
                             'label' => $position->name,
-                            'route' => 'aspirants.public',
-                            'query' => ['position' => $position->id],
-                            'active' => ['aspirants.public', 'aspirants.show'],
+                            'url' => \App\Support\AspirantUrl::for(['position' => $position->id]),
+                            'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                         ];
 
                         if ($isCountyScopedPosition($position->name) && $regionalBlocs->isNotEmpty()) {
                             $child['children'] = $regionalBlocs
                                 ->map(fn ($bloc) => [
                                     'label' => $bloc->name,
-                                    'route' => 'aspirants.public',
-                                    'query' => ['position' => $position->id, 'bloc' => $bloc->id],
-                                    'active' => ['aspirants.public', 'aspirants.show'],
+                                    'url' => \App\Support\AspirantUrl::for(['position' => $position->id, 'bloc' => $bloc->id]),
+                                    'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                                 ])
                                 ->all();
                         }
@@ -152,17 +152,17 @@
 @endphp
 <style>
 .frontend-nav {
-    background: rgba(10,10,10,0.97);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
+    background: rgba(var(--lt-paper, 10,10,10),0.97);
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.07 * var(--lt-line, 1)));
     backdrop-filter: blur(16px);
     position: sticky;
     top: 0;
     z-index: 100;
 }
 .frontend-nav-inner {
-    max-width: 1280px;
+    max-width: var(--site-max);
     margin: 0 auto;
-    padding: 16px 32px;
+    padding: 16px var(--site-pad);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -193,7 +193,7 @@
     font-family: 'Oswald', sans-serif;
     font-size: 22px;
     font-weight: 700;
-    color: white;
+    color: var(--lt-fg-ffffff, white);
     letter-spacing: 1px;
     white-space: nowrap;
 }
@@ -222,7 +222,7 @@
     padding: 12px 10px;
     border: 0;
     background: transparent;
-    color: rgba(255,255,255,0.62);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.62 * var(--lt-text-k, 1)));
     cursor: pointer;
     font-size: 12px;
     font-weight: 700;
@@ -236,7 +236,7 @@
 .frontend-nav-trigger:hover,
 .frontend-nav-item.active > .frontend-nav-link,
 .frontend-nav-item.active > .frontend-nav-trigger {
-    color: white;
+    color: var(--lt-fg-ffffff, white);
 }
 .frontend-nav-chevron { font-size: 10px; opacity: 0.7; }
 .frontend-nav-dropdown {
@@ -245,10 +245,10 @@
     left: 0;
     min-width: 230px;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
-    box-shadow: 0 22px 50px rgba(0,0,0,0.42);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
+    box-shadow: 0 22px 50px rgba(0,0,0,calc(0.42 * var(--lt-shadow, 1)));
     opacity: 0;
     visibility: hidden;
     transform: translateY(6px);
@@ -259,7 +259,7 @@
 }
 .frontend-nav-subdropdown::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: rgba(255,255,255,0.18);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.18 * var(--lt-tint, 1)));
 }
 .frontend-nav-item:hover > .frontend-nav-dropdown,
 .frontend-nav-item:focus-within > .frontend-nav-dropdown {
@@ -272,7 +272,7 @@
     display: block;
     padding: 10px 12px;
     border-radius: 6px;
-    color: rgba(255,255,255,0.66);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.66 * var(--lt-text-k, 1)));
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2px;
@@ -304,10 +304,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
-    box-shadow: 0 22px 50px rgba(0,0,0,0.42);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
+    box-shadow: 0 22px 50px rgba(0,0,0,calc(0.42 * var(--lt-shadow, 1)));
     opacity: 0;
     visibility: hidden;
     transform: translateX(-4px);
@@ -321,7 +321,7 @@
 }
 .frontend-nav-dropdown a:hover,
 .frontend-nav-dropdown-trigger:hover {
-    background: rgba(255,255,255,0.06);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.06 * var(--lt-tint, 1)));
     color: var(--green-bright, #00A86B);
 }
 .frontend-nav-dropdown-item { position: relative; }
@@ -339,10 +339,10 @@
     max-height: 70vh;
     overflow-y: auto;
     padding: 8px;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.1 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(15,15,15,0.98);
-    box-shadow: 0 22px 50px rgba(0,0,0,0.42);
+    background: rgba(var(--lt-paper, 15,15,15),0.98);
+    box-shadow: 0 22px 50px rgba(0,0,0,calc(0.42 * var(--lt-shadow, 1)));
     opacity: 0;
     visibility: hidden;
     transform: translateX(-4px);
@@ -378,9 +378,9 @@
 }
 .frontend-nav-actions .btn-ghost {
     background: transparent;
-    color: rgba(255,255,255,0.62);
+    color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.62 * var(--lt-text-k, 1)));
 }
-.frontend-nav-actions .btn-ghost:hover { color: white; }
+.frontend-nav-actions .btn-ghost:hover { color: var(--lt-fg-ffffff, white); }
 .frontend-nav-actions .btn-primary {
     background: var(--kenya-red, #BB0000);
     color: white;
@@ -396,7 +396,7 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-    background: rgba(0,0,0,0.76);
+    background: rgba(var(--lt-paper, 0,0,0),0.76);
     backdrop-filter: blur(10px);
 }
 .aspirant-register-modal.is-open { display: flex; }
@@ -404,10 +404,10 @@
     width: min(960px, 100%);
     height: min(820px, calc(100vh - 48px));
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.14);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.14 * var(--lt-line, 1)));
     border-radius: 18px;
-    background: #0a0a0a;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
+    box-shadow: 0 28px 80px rgba(0,0,0,calc(0.65 * var(--lt-shadow, 1)));
 }
 .aspirant-register-head {
     display: flex;
@@ -416,8 +416,8 @@
     gap: 16px;
     min-height: 54px;
     padding: 12px 16px 12px 20px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    background: #111;
+    border-bottom: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
+    background: var(--lt-bg-111111, #111);
 }
 .aspirant-register-title {
     font-family: 'Oswald', sans-serif;
@@ -429,9 +429,9 @@
 .aspirant-register-close {
     width: 34px;
     height: 34px;
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
     border-radius: 8px;
-    background: rgba(255,255,255,0.05);
+    background: rgba(var(--lt-ink, 255,255,255),calc(0.05 * var(--lt-tint, 1)));
     color: var(--kenya-white, #f5f5f0);
     cursor: pointer;
 }
@@ -442,13 +442,13 @@
 .aspirant-register-body {
     position: relative;
     height: calc(100% - 54px);
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
 }
 .aspirant-register-frame {
     width: 100%;
     height: 100%;
     border: 0;
-    background: #0a0a0a;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
     opacity: 0;
     transition: opacity .2s ease;
 }
@@ -463,19 +463,19 @@
     justify-content: center;
     gap: 18px;
     padding: 24px;
-    background: #0a0a0a;
-    color: #f5f5f0;
+    background: var(--lt-bg-0a0a0a, #0a0a0a);
+    color: var(--lt-fg-f5f5f0, #f5f5f0);
     text-align: center;
 }
 .aspirant-register-body.is-loaded .aspirant-register-loader { display: none; }
 .aspirant-register-loader-flag {
     width: 92px;
     height: 58px;
-    border-top: 18px solid #050505;
+    border-top: 18px solid var(--lt-bd-050505, #050505);
     border-bottom: 18px solid #087830;
     border-radius: 5px;
     background: #bb0000;
-    box-shadow: 0 -3px 0 #fff, 0 3px 0 #fff, 0 12px 30px rgba(0,0,0,.45);
+    box-shadow: 0 -3px 0 #fff, 0 3px 0 #fff, 0 12px 30px rgba(0,0,0,calc(.45 * var(--lt-shadow, 1)));
     animation: aspirant-register-pulse 1.1s ease-in-out infinite;
 }
 .aspirant-register-loader-title {
@@ -486,7 +486,7 @@
 }
 .aspirant-register-loader-copy {
     margin: -8px 0 0;
-    color: #aaa;
+    color: var(--lt-fg-aaaaaa, #aaa);
     font-size: 14px;
 }
 .aspirant-register-loader-link {
@@ -505,17 +505,39 @@
 }
 
 /* The full desktop nav needs ~1320px. It only collapses to the mobile
-   toggle below 1100px, so between 1101px and ~1320px the flex row overflowed
+   toggle below 1220px, so between 1221px and ~1320px the flex row overflowed
    the viewport and added a horizontal scrollbar. Tighten the horizontal
    rhythm in that band instead of collapsing the nav too early. */
-@media (max-width: 1400px) {
+@media (max-width: 1600px) {
     .frontend-nav-inner { padding: 16px 20px; gap: 16px; }
     .frontend-nav-actions { gap: 8px; }
     .frontend-nav-actions .btn-ghost,
     .frontend-nav-actions .btn-primary { padding: 9px 14px; }
 }
 
-@media (max-width: 1100px) {
+/* With Counties and Contributions in the top row, laptop and small desktop
+   widths need the links a little closer together so Submit Aspirant stays on
+   screen; below 1220px the row no longer fits at all, so the mobile toggle
+   takes over there. */
+@media (max-width: 1600px) {
+    .frontend-nav-menu { gap: 0; }
+    .frontend-nav-link,
+    .frontend-nav-trigger { padding: 12px 7px; gap: 5px; letter-spacing: .5px; font-size: 11.5px; }
+    .frontend-nav-inner { gap: 12px; }
+}
+
+/* Ten top-level links only just fit on 1221-1320px screens: closer still. */
+@media (max-width: 1320px) {
+    .frontend-nav-inner { padding: 14px 14px; gap: 8px; }
+    .frontend-nav-brand-name { font-size: 18px; letter-spacing: .5px; }
+    .frontend-nav-link,
+    .frontend-nav-trigger { padding: 10px 5px; gap: 3px; letter-spacing: .2px; font-size: 11px; }
+    .frontend-nav-actions { gap: 6px; }
+    .frontend-nav-actions .btn-ghost,
+    .frontend-nav-actions .btn-primary { padding: 8px 10px; }
+}
+
+@media (max-width: 1220px) {
     .frontend-nav-inner { padding: 14px 20px; }
     .frontend-nav-menu,
     .frontend-nav-actions { display: none; }
@@ -525,15 +547,15 @@
         justify-content: center;
         width: 42px;
         height: 42px;
-        border: 1px solid rgba(255,255,255,0.12);
+        border: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.12 * var(--lt-line, 1)));
         border-radius: 8px;
-        background: rgba(255,255,255,0.04);
-        color: white;
+        background: rgba(var(--lt-ink, 255,255,255),calc(0.04 * var(--lt-tint, 1)));
+        color: var(--lt-fg-ffffff, white);
         cursor: pointer;
     }
     .frontend-nav-mobile-panel.open {
         display: block;
-        max-width: 1280px;
+        max-width: var(--site-max);
         margin: 0 auto;
         padding: 0 20px 18px;
     }
@@ -544,8 +566,8 @@
         justify-content: space-between;
         width: 100%;
         padding: 13px 0;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        color: rgba(255,255,255,0.78);
+        border-top: 1px solid rgba(var(--lt-ink, 255,255,255),calc(0.08 * var(--lt-line, 1)));
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.78 * var(--lt-text-k, 1)));
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -566,7 +588,7 @@
     .frontend-nav-mobile-subsummary {
         display: block;
         padding: 9px 0;
-        color: rgba(255,255,255,0.58);
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.58 * var(--lt-text-k, 1)));
         font-size: 13px;
         text-decoration: none;
     }
@@ -583,7 +605,7 @@
     }
     .frontend-nav-mobile-grandchildren a {
         font-size: 12px;
-        color: rgba(255,255,255,0.48);
+        color: rgba(var(--lt-ink, 255,255,255),calc(var(--lt-text-lift, 0) + 0.48 * var(--lt-text-k, 1)));
     }
 }
 </style>
@@ -635,6 +657,10 @@
         </ul>
 
         <div class="frontend-nav-actions">
+            <button class="theme-toggle" type="button" onclick="window.mlkToggleTheme()" aria-label="Switch between light and dark theme" title="Switch theme" data-theme-toggle>
+                <i class="fas fa-sun theme-toggle-dark" aria-hidden="true"></i>
+                <i class="fas fa-moon theme-toggle-light" aria-hidden="true"></i>
+            </button>
             @guest
                 <button class="btn-ghost" onclick="window.openFrontendAuth('login')">Login</button>
                 <a href="{{ $submitAspirantUrl }}" class="btn-primary" data-aspirant-register-popup>Submit Aspirant</a>
@@ -690,6 +716,11 @@
                 <a href="{{ $buildMenuUrl($item) }}" class="frontend-nav-mobile-link">{{ $item['label'] }}</a>
             @endif
         @endforeach
+
+        <button class="frontend-nav-mobile-link theme-toggle theme-toggle-wide" type="button" onclick="window.mlkToggleTheme()" data-theme-toggle>
+            <i class="fas fa-sun theme-toggle-dark" aria-hidden="true"></i><span class="theme-toggle-dark">Light theme</span>
+            <i class="fas fa-moon theme-toggle-light" aria-hidden="true"></i><span class="theme-toggle-light">Dark theme</span>
+        </button>
 
         @guest
             <button class="frontend-nav-mobile-link" type="button" onclick="window.openFrontendAuth('login')">Login</button>

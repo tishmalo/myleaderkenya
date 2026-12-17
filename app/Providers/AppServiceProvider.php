@@ -3,7 +3,14 @@
 namespace App\Providers;
 
 use App\Contracts\Repositories\Admin\BlocRepositoryInterface;
+use App\Contracts\Repositories\Admin\VideoRepositoryInterface;
+use App\Contracts\Repositories\Web\AspirantFundingRepositoryInterface;
+use App\Contracts\Repositories\Web\CampaignFundsRepositoryInterface;
+use App\Contracts\Repositories\Admin\ContactMessageRepositoryInterface;
+use App\Repositories\Admin\ContactMessageRepository;
 use App\Contracts\Repositories\Admin\CampaignPriorityCategoryRepositoryInterface;
+use App\Contracts\Repositories\Admin\CampaignToolPortfolioRepositoryInterface;
+use App\Contracts\Repositories\Admin\HeroBannerRepositoryInterface;
 use App\Contracts\Repositories\Admin\CampaignToolRepositoryInterface;
 use App\Contracts\Repositories\Admin\CampaignToolRequestRepositoryInterface as AdminCampaignToolRequestRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateRepositoryInterface;
@@ -11,6 +18,12 @@ use App\Contracts\Repositories\Admin\CandidateSmsBalanceRequestRepositoryInterfa
 use App\Contracts\Repositories\Admin\CandidateSmsSettingRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTokenPackageRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTransferRunRepositoryInterface;
+use App\Contracts\Repositories\Admin\CandidateDuplicateRepositoryInterface;
+use App\Contracts\Repositories\Admin\CandidateDuplicateScanRepositoryInterface;
+use App\Contracts\Repositories\Admin\SystemSocialRepositoryInterface;
+use App\Repositories\Admin\CandidateDuplicateRepository;
+use App\Repositories\Admin\CandidateDuplicateScanRepository;
+use App\Repositories\Admin\SystemSocialRepository;
 use App\Contracts\Repositories\Admin\CandidateTokenPurchaseRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTokenRateRepositoryInterface;
 use App\Contracts\Repositories\Admin\CandidateTokenTransactionRepositoryInterface;
@@ -85,7 +98,12 @@ use App\Observers\CandidateObserver;
 use App\Observers\NewsArticleObserver;
 use App\Policies\UserAccessPolicy;
 use App\Repositories\Admin\BlocRepository;
+use App\Repositories\Admin\VideoRepository;
+use App\Repositories\Web\AspirantFundingRepository;
+use App\Repositories\Web\CampaignFundsRepository;
 use App\Repositories\Admin\CampaignPriorityCategoryRepository;
+use App\Repositories\Admin\CampaignToolPortfolioRepository;
+use App\Repositories\Admin\HeroBannerRepository;
 use App\Repositories\Admin\CampaignToolRepository;
 use App\Repositories\Admin\CampaignToolRequestRepository as AdminCampaignToolRequestRepository;
 use App\Repositories\Admin\CandidateRepository;
@@ -188,8 +206,15 @@ class AppServiceProvider extends ServiceProvider
         // Register Admin Repositories
         $this->app->bind(AuditRepositoryInterface::class, AuditRepository::class);
         $this->app->bind(BlocRepositoryInterface::class, BlocRepository::class);
+        $this->app->bind(VideoRepositoryInterface::class, VideoRepository::class);
+        $this->app->bind(AspirantFundingRepositoryInterface::class, AspirantFundingRepository::class);
+        $this->app->bind(CampaignFundsRepositoryInterface::class, CampaignFundsRepository::class);
+        $this->app->bind(ContactMessageRepositoryInterface::class, ContactMessageRepository::class);
         $this->app->bind(CandidateRepositoryInterface::class, CandidateRepository::class);
         $this->app->bind(CandidateTransferRunRepositoryInterface::class, CandidateTransferRunRepository::class);
+        $this->app->bind(CandidateDuplicateRepositoryInterface::class, CandidateDuplicateRepository::class);
+        $this->app->bind(CandidateDuplicateScanRepositoryInterface::class, CandidateDuplicateScanRepository::class);
+        $this->app->bind(SystemSocialRepositoryInterface::class, SystemSocialRepository::class);
         $this->app->bind(CandidateSmsBalanceRequestRepositoryInterface::class, CandidateSmsBalanceRequestRepository::class);
         $this->app->bind(CandidateTokenPackageRepositoryInterface::class, CandidateTokenPackageRepository::class);
         $this->app->bind(CandidateTokenPurchaseRepositoryInterface::class, CandidateTokenPurchaseRepository::class);
@@ -197,6 +222,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CandidateTokenTransactionRepositoryInterface::class, CandidateTokenTransactionRepository::class);
         $this->app->bind(CandidateSmsSettingRepositoryInterface::class, CandidateSmsSettingRepository::class);
         $this->app->bind(CampaignToolRepositoryInterface::class, CampaignToolRepository::class);
+        $this->app->bind(CampaignToolPortfolioRepositoryInterface::class, CampaignToolPortfolioRepository::class);
+        $this->app->bind(HeroBannerRepositoryInterface::class, HeroBannerRepository::class);
         $this->app->bind(CampaignPriorityCategoryRepositoryInterface::class, CampaignPriorityCategoryRepository::class);
         $this->app->bind(CoalitionRepositoryInterface::class, CoalitionRepository::class);
         $this->app->bind(PoliticalPartyRepositoryInterface::class, PoliticalPartyRepository::class);

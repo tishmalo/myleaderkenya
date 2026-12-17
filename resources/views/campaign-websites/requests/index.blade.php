@@ -56,6 +56,10 @@
                                 <option value="{{ $value }}" {{ $requestItem->status === $value ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
                         </select>
+                        <label class="grid gap-1 text-sm text-zinc-400">Live website link
+                            <input type="url" name="live_url" value="{{ old('live_url', $requestItem->live_url) }}" placeholder="https://… once the site is live" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white">
+                            <span class="text-xs text-zinc-500">{{ $requestItem->candidate ? 'Saving it shows the website on '.$requestItem->candidate->name."'s profile." : 'No aspirant is linked to this request, so the link stays here.' }}</span>
+                        </label>
                         <textarea name="admin_notes" rows="4" class="bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white" placeholder="Admin notes">{{ $requestItem->admin_notes }}</textarea>
                         <button class="bg-emerald-600 hover:bg-emerald-700 px-5 py-3 rounded-2xl text-sm font-medium">Update Request</button>
                     </form>

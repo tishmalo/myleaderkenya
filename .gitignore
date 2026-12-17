@@ -41,3 +41,11 @@ error_log
 
 *.zip
 
+
+# Uploads and exports made by the app: never commit them (photos, spreadsheets, aspirants' data).
+/storage/app/private/
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/storage/
+*.xlsx
+*.xls
