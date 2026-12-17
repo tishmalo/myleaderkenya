@@ -27,6 +27,7 @@ class CampaignToolUpdateRequest extends FormRequest
             'meta_description' => ['nullable', 'string', 'max:300'],
             'status' => ['required', 'in:draft,published'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_showcase' => ['nullable', 'boolean'],
         ];
     }
 }

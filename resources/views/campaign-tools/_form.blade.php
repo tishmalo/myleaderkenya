@@ -40,6 +40,14 @@
     </div>
 </div>
 
+<label class="mt-6 flex items-start gap-3 rounded-2xl border border-zinc-700 bg-zinc-800/50 p-4 text-zinc-300">
+    <input type="checkbox" name="is_showcase" value="1" class="mt-1 h-4 w-4 accent-emerald-500" @checked(old('is_showcase', $tool?->is_showcase))>
+    <span>
+        <span class="block font-semibold text-white">Showcase page</span>
+        <span class="block text-sm text-zinc-400">Lead the page with banners of your work and a portfolio of websites in sections. Showcase services are listed first. Add the websites after saving.</span>
+    </span>
+</label>
+
 <div class="mt-6">
     <label class="block text-sm text-zinc-400 mb-2">Excerpt / Summary</label>
     <textarea name="excerpt" rows="3" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-white">{{ old('excerpt', $tool?->excerpt) }}</textarea>

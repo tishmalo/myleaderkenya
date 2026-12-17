@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BlocController;
 use App\Http\Controllers\Admin\CampaignPriorityCategoryController;
 use App\Http\Controllers\Admin\CampaignToolController;
 use App\Http\Controllers\Admin\CampaignToolPackageController;
+use App\Http\Controllers\Admin\CampaignToolPortfolioController;
 use App\Http\Controllers\Admin\CampaignToolRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteRequestController;
 use App\Http\Controllers\Admin\CampaignWebsiteSampleController;
@@ -530,6 +531,9 @@ Route::middleware('auth')->group(function () {
                 ->parameters(['campaign-tools' => 'campaignTool'])
                 ->names('campaign-tools')
                 ->except(['show'])->middleware('permission:aspirants.view');
+            Route::post('/admin/campaign-tools/{campaignTool}/portfolio', [CampaignToolPortfolioController::class, 'store'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.store');
+            Route::put('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'update'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.update');
+            Route::delete('/admin/campaign-tools/{campaignTool}/portfolio/{item}', [CampaignToolPortfolioController::class, 'destroy'])->middleware('permission:aspirants.update')->name('campaign-tools.portfolio.destroy');
             Route::post('/admin/campaign-tools/{campaignTool}/packages', [CampaignToolPackageController::class, 'store'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.store');
             Route::put('/admin/campaign-tools/{campaignTool}/packages/{package}', [CampaignToolPackageController::class, 'update'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.update');
             Route::delete('/admin/campaign-tools/{campaignTool}/packages/{package}', [CampaignToolPackageController::class, 'destroy'])->middleware('permission:campaign-tool-requests.update')->name('campaign-tools.packages.destroy');

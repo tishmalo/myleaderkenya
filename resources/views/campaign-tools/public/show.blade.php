@@ -65,10 +65,13 @@ body.ct-modal-open { overflow:hidden; }
 </div>
 @endif
 
-<div class="ct-back">
+<div class="ct-back" @if($showcase ?? null) style="max-width:1240px" @endif>
     <a href="{{ route('campaign-tools.public') }}"><i class="fas fa-arrow-left"></i> All Campaign Tools</a>
 </div>
 
+@if($showcase ?? null)
+    @include('campaign-tools.public._showcase', ['campaignTool' => $campaignTool, 'showcase' => $showcase])
+@else
 <section class="ct-show-hero">
     <div class="ct-hero-card">
         @if($campaignTool->featured_image)
@@ -93,8 +96,9 @@ body.ct-modal-open { overflow:hidden; }
         {!! nl2br(e($campaignTool->content)) !!}
     </article>
 </main>
+@endif
 
-@include('campaign-tools.public._request-modal', ['tool' => $campaignTool, 'modalId' => 'campaign-tool-request-' . $campaignTool->id])
+@include('campaign-tools.public._request-modal', ['tool' => $campaignTool, 'modalId' => 'campaign-tool-request-' . $campaignTool->id, 'modalTitle' => ($showcase ?? null) ? 'Request a website' : null])
 
 <script>
 const openFeatureRequestModal = (id) => {

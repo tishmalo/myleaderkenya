@@ -3,6 +3,7 @@
 namespace App\Services\Web;
 
 use App\Models\CampaignTool;
+use App\Services\Admin\CampaignToolPortfolioService;
 use App\Services\Admin\CampaignToolService;
 use App\Services\Admin\SettingService;
 use App\Services\SeoPageService;
@@ -18,7 +19,8 @@ class CampaignToolPublicService
         private CampaignToolService $campaignToolService,
         private SettingService $settingService,
         private SeoPageService $seoPageService,
-        private SeoService $seoService
+        private SeoService $seoService,
+        private CampaignToolPortfolioService $portfolioService
     ) {}
 
     /**
@@ -46,6 +48,7 @@ class CampaignToolPublicService
 
         return [
             'campaignTool' => $campaignTool,
+            'showcase' => $campaignTool->is_showcase ? $this->portfolioService->showcaseFor($campaignTool) : null,
             'requestCampaignTools' => $this->campaignToolService->getRequestToolOptions(),
             'recaptchaSiteKey' => $this->settingService->recaptchaSiteKey(),
         ];

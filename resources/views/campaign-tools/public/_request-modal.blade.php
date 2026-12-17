@@ -3,7 +3,7 @@
     <div class="ct-request-dialog" role="dialog" aria-modal="true" aria-labelledby="{{ $modalId }}-title">
         <button type="button" class="ct-request-close" data-feature-request-close aria-label="Close request form"><i class="fas fa-times"></i></button>
         <div class="ct-request-kicker">Campaign Tool Request</div>
-        <h2 id="{{ $modalId }}-title">Request Feature</h2>
+        <h2 id="{{ $modalId }}-title">{{ $modalTitle ?? 'Request Feature' }}</h2>
         <p>Tell us what you need for <strong>{{ $tool->title }}</strong>.</p>
 
         @php
