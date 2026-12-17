@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateLinkApprovalRequest;
 use App\Http\Requests\Web\StoreUserLinkRequest;
 use App\Models\ResourceLink;
+use App\Services\Admin\LinkExportService;
 use App\Services\Admin\LinkService;
 use App\Services\Web\UserLinkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LinkController extends Controller
 {
@@ -28,53 +29,26 @@ class LinkController extends Controller
             'activeStatus' => $filters['status'] ?? null,
             'activeSubmitter' => $filters['submitted_by'] ?? null,
             'activeSubmitterName' => $filters['submitter_name'] ?? null,
+            'summary' => $this->links->submitterSummary($filters),
             'filters' => $filters,
         ]);
     }
 
     /**
-     * Downloads every link matching the list's filters as a CSV file that
-     * opens in Excel.
+     * Downloads every link matching the list's filters as an Excel file.
      */
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, LinkExportService $export): BinaryFileResponse
     {
-        $rows = $this->links->exportRows($this->filters($request));
+        return $export->links($this->filters($request));
+    }
 
-        $filename = 'pages-and-links-'.now()->format('Y-m-d-His').'.csv';
-
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel reads UTF-8
-
-            fputcsv($out, [
-                'Title', 'Platform', 'URL', 'Scope', 'Aspirant', 'Party', 'County',
-                'Constituency', 'Ward', 'Followers', 'Comment', 'Submitted by',
-                'Submitted at', 'Approval', 'Reviewed by', 'Reviewed at',
-            ]);
-
-            foreach ($rows as $link) {
-                fputcsv($out, array_map([$this, 'csvCell'], [
-                    $link->display_title,
-                    $link->platform_label,
-                    $link->url,
-                    $link->isNational() ? 'National' : 'Local',
-                    $link->candidate?->name,
-                    $link->politicalParty?->name,
-                    $link->county?->name,
-                    $link->constituency?->name,
-                    $link->ward?->name,
-                    $link->followers,
-                    $link->comment,
-                    $link->creator?->name ?? 'Deleted user',
-                    $link->created_at?->format('Y-m-d H:i'),
-                    ucfirst((string) $link->approval_status),
-                    $link->reviewer?->name,
-                    $link->reviewed_at?->format('Y-m-d H:i'),
-                ]));
-            }
-
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    /**
+     * Downloads how many links each person submitted, for the links
+     * matching the list's filters, as an Excel file.
+     */
+    public function exportSubmitters(Request $request, LinkExportService $export): BinaryFileResponse
+    {
+        return $export->submitters($this->filters($request));
     }
 
     /**
@@ -100,20 +74,26 @@ class LinkController extends Controller
             $filters['submitter_name'] = $name;
         }
 
+        foreach (['date_from', 'date_to'] as $key) {
+            $date = $request->query($key);
+            if (is_string($date) && self::isDate($date)) {
+                $filters[$key] = $date;
+            }
+        }
+
+        // A reversed range is read the way it was meant.
+        if (isset($filters['date_from'], $filters['date_to']) && $filters['date_from'] > $filters['date_to']) {
+            [$filters['date_from'], $filters['date_to']] = [$filters['date_to'], $filters['date_from']];
+        }
+
         return $filters;
     }
 
-    /**
-     * Submitted text could start with = + - or @, which a spreadsheet would
-     * run as a formula; a leading apostrophe keeps it as plain text.
-     */
-    private function csvCell(mixed $value): mixed
+    private static function isDate(string $value): bool
     {
-        if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'".$value;
-        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
 
-        return $value;
+        return $date !== false && $date->format('Y-m-d') === $value;
     }
 
     public function create(Request $request): View
