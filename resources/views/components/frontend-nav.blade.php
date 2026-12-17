@@ -59,7 +59,7 @@
                         // ?position=2, see App\Support\AspirantUrl.
                         $child = [
                             'label' => $position->name,
-                            'url' => \App\Support\AspirantUrl::for(['position' => $position->id]),
+                            'url' => \App\Support\AspirantUrl::for(['position' => $position->name]),
                             'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                         ];
 
@@ -67,7 +67,7 @@
                             $child['children'] = $regionalBlocs
                                 ->map(fn ($bloc) => [
                                     'label' => $bloc->name,
-                                    'url' => \App\Support\AspirantUrl::for(['position' => $position->id, 'bloc' => $bloc->id]),
+                                    'url' => \App\Support\AspirantUrl::for(['position' => $position->name, 'bloc' => $bloc]),
                                     'active' => ['aspirants.public', 'aspirants.public.*', 'aspirants.show'],
                                 ])
                                 ->all();

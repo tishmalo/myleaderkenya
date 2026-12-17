@@ -52,7 +52,7 @@ class PollRepository implements PollRepositoryInterface
     public function findForDisplay(int $pollId): ?Poll
     {
         return Poll::query()
-            ->with('options.candidate.position')
+            ->with(['options.candidate.position', 'options.candidate.politicalParty'])
             ->withCount('votes')
             ->find($pollId);
     }
@@ -61,7 +61,7 @@ class PollRepository implements PollRepositoryInterface
     {
         return Poll::query()
             ->active()
-            ->with('options.candidate.position')
+            ->with(['options.candidate.position', 'options.candidate.politicalParty'])
             ->withCount('votes')
             ->where('slug', $slug)
             ->first();

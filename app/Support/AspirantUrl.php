@@ -82,6 +82,10 @@ final class AspirantUrl
 
     public static function blocSlug(mixed $bloc): ?string
     {
+        if ($bloc instanceof Bloc) {
+            return Str::slug((string) $bloc->name);
+        }
+
         if (blank($bloc) || ! is_numeric($bloc)) {
             return null;
         }
