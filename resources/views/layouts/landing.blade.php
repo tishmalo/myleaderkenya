@@ -47,7 +47,10 @@
     <link rel="apple-touch-icon" href="{{ asset('images/mlkfav.png') }}">
     <link rel="preload" as="video" href="{{ asset('images/kenya-flag-loader.webm') }}" type="video/webm" fetchpriority="high">
     <link rel="preload" as="image" href="{{ asset('images/mlkfav.png') }}" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ asset('images/ml1.jpg') }}" fetchpriority="high">
+    @if(request()->routeIs('landing'))
+        {{-- The home banner's first picture: uploaded under Home Banners, or the built-in one. --}}
+        <link rel="preload" as="image" href="{{ app(\App\Services\Admin\HeroBannerService::class)->slides()[0]['url'] }}" fetchpriority="high">
+    @endif
 
     <x-theme-head />
 

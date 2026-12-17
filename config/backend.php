@@ -81,6 +81,7 @@ return [
                 'label' => 'Public Content',
                 'items' => [
                     ['label' => 'Frontend Pages', 'route' => 'frontend-pages.index', 'icon' => 'fas fa-file-alt', 'active' => ['frontend-pages.*'], 'permission' => 'frontend-pages.view'],
+                    ['label' => 'Home Banners', 'route' => 'hero-banners.index', 'icon' => 'fas fa-images', 'active' => ['hero-banners.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'System Socials', 'route' => 'system-socials.index', 'icon' => 'fas fa-share-nodes', 'active' => ['system-socials.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'SEO Pages', 'route' => 'seo-pages.index', 'icon' => 'fas fa-magnifying-glass-chart', 'active' => ['seo-pages.*'], 'permission' => 'frontend-pages.view'],
                     ['label' => 'News', 'route' => 'news.index', 'icon' => 'fas fa-newspaper', 'active' => ['news.*'], 'permission' => 'news.view'],

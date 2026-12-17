@@ -48,6 +48,7 @@ use App\Http\Controllers\Admin\PublicPulseSourceAccountController;
 use App\Http\Controllers\Admin\RecaptchaSettingController;
 use App\Http\Controllers\Admin\SeoPageController;
 use App\Http\Controllers\Admin\SystemSocialController;
+use App\Http\Controllers\Admin\HeroBannerController;
 use App\Http\Controllers\Admin\SitemapController as AdminSitemapController;
 use App\Http\Controllers\Admin\SmsBalanceRequestController;
 use App\Http\Controllers\Admin\SmtpController;
@@ -578,6 +579,10 @@ Route::middleware('auth')->group(function () {
             Route::get('/admin/frontend-pages/{page}/edit', [AdminFrontendPageController::class, 'edit'])->middleware('permission:frontend-pages.update')->name('frontend-pages.edit');
             Route::put('/admin/frontend-pages/{page}', [AdminFrontendPageController::class, 'update'])->middleware('permission:frontend-pages.update')->name('frontend-pages.update');
 
+            Route::get('/admin/hero-banners', [HeroBannerController::class, 'index'])->middleware('permission:frontend-pages.view')->name('hero-banners.index');
+            Route::put('/admin/hero-banners', [HeroBannerController::class, 'update'])->middleware('permission:frontend-pages.update')->name('hero-banners.update');
+            Route::post('/admin/hero-banners', [HeroBannerController::class, 'store'])->middleware(['permission:frontend-pages.update', 'throttle:30,1'])->name('hero-banners.store');
+            Route::delete('/admin/hero-banners/{heroBanner}', [HeroBannerController::class, 'destroy'])->middleware('permission:frontend-pages.update')->name('hero-banners.destroy');
             Route::get('/admin/system-socials', [SystemSocialController::class, 'index'])->middleware('permission:frontend-pages.view')->name('system-socials.index');
             Route::put('/admin/system-socials', [SystemSocialController::class, 'update'])->middleware('permission:frontend-pages.update')->name('system-socials.update');
             Route::post('/admin/system-socials', [SystemSocialController::class, 'store'])->middleware('permission:frontend-pages.update')->name('system-socials.store');

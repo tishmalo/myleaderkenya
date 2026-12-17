@@ -426,10 +426,15 @@
     .latest-blog-more:hover { color: var(--kenya-white); }
 
     /* Light theme: the hero follows the site theme like every other section.
-       Its tokens flip on their own; these are the colours it sets directly.
-       A stronger paper wash keeps the dark text readable over the photos. */
-    html[data-theme="light"] .hero-overlay { background: rgba(var(--lt-paper), 0.82); }
-    html[data-theme="light"] .hero-bg-vignette { background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 40%, rgba(236,230,216,0.6) 100%); }
+       Its tokens flip on their own; these are the colours it sets directly. */
+    /* Light theme: the photo stays visible; the wash is strongest behind the
+       headline on the left and fades out to the right. */
+    html[data-theme="light"] .hero-overlay { background: linear-gradient(90deg, rgba(var(--lt-paper), 0.74) 0%, rgba(var(--lt-paper), 0.5) 30%, rgba(var(--lt-paper), 0.18) 62%, rgba(var(--lt-paper), 0.08) 100%); }
+    html[data-theme="light"] .hero-bg-vignette { background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 55%, rgba(29,27,23,0.18) 100%); }
+    html[data-theme="light"] .hero-sub { color: #2b2822; text-shadow: 0 1px 10px rgba(var(--lt-paper), 0.9); }
+    html[data-theme="light"] .hero-headline { text-shadow: 0 2px 18px rgba(var(--lt-paper), 0.85); }
+    html[data-theme="light"] .hero-divider-text { color: #3a362e; }
+    html[data-theme="light"] .hero .rail-videos-more { padding: 4px 10px; border-radius: 999px; background: rgba(var(--lt-paper), 0.88); color: #007a4d; }
     html[data-theme="light"] .hero-bg-texture { background-image: repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(29,27,23,0.02) 40px, rgba(29,27,23,0.02) 41px); }
     html[data-theme="light"] .hero-orb-1,
     html[data-theme="light"] .hero-orb-2,

@@ -170,13 +170,17 @@
 
 
     <!-- HERO -->
+@inject('heroBannerService', 'App\Services\Admin\HeroBannerService')
 <section class="hero">
     <div id="hero-slider">
-        <div class="hero-slide active" style="background-image: url('{{ asset('images/ml1.jpg') }}')"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml2.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml3.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml4.jpg') }}"></div>
-        <div class="hero-slide" data-bg="{{ asset('images/ml5.jpg') }}"></div>
+        {{-- Pictures managed under Public Content → Home Banners; the built-in ones until an admin adds some. --}}
+        @foreach($heroBannerService->slides() as $slide)
+            @if($loop->first)
+                <div class="hero-slide active" style="background-image: url('{{ $slide['url'] }}')" @if($slide['alt']) role="img" aria-label="{{ $slide['alt'] }}" @endif></div>
+            @else
+                <div class="hero-slide" data-bg="{{ $slide['url'] }}" @if($slide['alt']) role="img" aria-label="{{ $slide['alt'] }}" @endif></div>
+            @endif
+        @endforeach
     </div>
 
     <div class="hero-overlay"></div>
