@@ -23,30 +23,32 @@
                 <i class="fas fa-table"></i> Import Template
             </a>
 
-            <form method="POST" action="{{ route('candidates.export') }}" class="inline"
-                  data-export-form data-export-label="Export Excel" data-export-count="{{ $candidates->total() }}">
-                @csrf
-                <input type="hidden" name="include_images" value="1" data-export-images>
-                @foreach(request()->only(['candidate', 'position', 'political_party', 'approval_status', 'account_claim', 'import_filter', 'duplicates', 'county', 'constituency', 'ward']) as $key => $value)
-                    @if($value !== '' && $value !== null)
-                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                    @endif
-                @endforeach
-                <button type="submit"
-                        class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
-                    <i class="fas fa-file-export"></i> Export Excel
-                </button>
-            </form>
+            @if(auth()->user()?->isSuperAdmin())
+                <form method="POST" action="{{ route('candidates.export') }}" class="inline"
+                      data-export-form data-export-label="Export Excel" data-export-count="{{ $candidates->total() }}">
+                    @csrf
+                    <input type="hidden" name="include_images" value="1" data-export-images>
+                    @foreach(request()->only(['candidate', 'position', 'political_party', 'approval_status', 'account_claim', 'import_filter', 'duplicates', 'county', 'constituency', 'ward']) as $key => $value)
+                        @if($value !== '' && $value !== null)
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endif
+                    @endforeach
+                    <button type="submit"
+                            class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
+                        <i class="fas fa-file-export"></i> Export Excel
+                    </button>
+                </form>
 
-            <form method="POST" action="{{ route('candidates.export.claimed') }}" class="inline"
-                  data-export-form data-export-label="Claimed Accounts">
-                @csrf
-                <input type="hidden" name="include_images" value="1" data-export-images>
-                <button type="submit" title="Download every aspirant whose account has been claimed"
-                        class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
-                    <i class="fas fa-user-check"></i> Claimed Accounts
-                </button>
-            </form>
+                <form method="POST" action="{{ route('candidates.export.claimed') }}" class="inline"
+                      data-export-form data-export-label="Claimed Accounts">
+                    @csrf
+                    <input type="hidden" name="include_images" value="1" data-export-images>
+                    <button type="submit" title="Download every aspirant whose account has been claimed"
+                            class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2 text-white">
+                        <i class="fas fa-user-check"></i> Claimed Accounts
+                    </button>
+                </form>
+            @endif
 
             <a href="{{ route('candidates.create') }}"
                class="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
@@ -521,13 +523,19 @@
     <div class="mt-10 bg-zinc-900 border border-zinc-800 rounded-3xl p-5" data-transfer-panel>
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-                <i class="fas fa-clock-rotate-left text-emerald-500"></i> Import / Export Jobs
+                <i class="fas fa-clock-rotate-left text-emerald-500"></i>
+                {{ auth()->user()?->isSuperAdmin() ? 'Import / Export Jobs' : 'Import Jobs' }}
             </h2>
             <span class="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-400">updates automatically</span>
         </div>
         <p class="mb-4 text-sm text-zinc-500">
-            The Excel imports and exports started from the buttons at the top of this page. Each job keeps running in the
-            background, so you can leave this screen and come back for the result.
+            @if(auth()->user()?->isSuperAdmin())
+                The Excel imports and exports started from the buttons at the top of this page. Each job keeps running in the
+                background, so you can leave this screen and come back for the result.
+            @else
+                The Excel imports started from the button at the top of this page. Each job keeps running in the
+                background, so you can leave this screen and come back for the result.
+            @endif
         </p>
         <div class="space-y-3">
             @foreach($transferRuns as $run)
@@ -594,6 +602,7 @@
 </div>
 
 {{-- Export: with or without photos --}}
+@if(auth()->user()?->isSuperAdmin())
 <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-5 backdrop-blur-sm"
      role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
     <div class="w-full max-w-lg rounded-3xl border border-zinc-700 bg-zinc-950 shadow-2xl">
@@ -621,6 +630,7 @@
         </div>
     </div>
 </div>
+@endif
 
 {{-- Import Modal --}}
 <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-5 backdrop-blur-sm">

@@ -334,13 +334,13 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:aspirants.delete')
                 ->name('candidates.import.discard');
             Route::post('candidates/export', [CandidateController::class, 'export'])
-                ->middleware('permission:aspirants.create')
+                ->middleware(['superadmin', 'permission:aspirants.create'])
                 ->name('candidates.export');
             Route::post('candidates/export/claimed', [CandidateController::class, 'exportClaimed'])
-                ->middleware('permission:aspirants.create')
+                ->middleware(['superadmin', 'permission:aspirants.create'])
                 ->name('candidates.export.claimed');
             Route::get('candidates/export/{run}/download', [CandidateController::class, 'exportDownload'])
-                ->middleware('permission:aspirants.view')
+                ->middleware(['superadmin', 'permission:aspirants.view'])
                 ->name('candidates.export.download');
             Route::get('candidate-duplicates', [CandidateDuplicateController::class, 'index'])
                 ->middleware('permission:aspirants.view')
@@ -361,7 +361,7 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:aspirants.delete')
                 ->name('candidate-duplicates.destroy');
             Route::post('candidates/export/{run}/cancel', [CandidateController::class, 'cancelExport'])
-                ->middleware('permission:aspirants.create')
+                ->middleware(['superadmin', 'permission:aspirants.create'])
                 ->name('candidates.export.cancel');
             Route::get('candidates/transfer/{run}/status', [CandidateController::class, 'transferStatus'])
                 ->middleware('permission:aspirants.view')
@@ -514,8 +514,8 @@ Route::middleware('auth')->group(function () {
             Route::patch('/admin/events/{event}/approval', [AdminEventController::class, 'updateApproval'])->middleware(['permission:events.approve', 'throttle:30,1'])->name('events.approval');
 
             Route::get('/admin/links', [LinkController::class, 'index'])->middleware('permission:links.view')->name('links.index');
-            Route::get('/admin/links/export', [LinkController::class, 'export'])->middleware(['permission:links.view', 'throttle:10,1'])->name('links.export');
-            Route::get('/admin/links/export-submitters', [LinkController::class, 'exportSubmitters'])->middleware(['permission:links.view', 'throttle:10,1'])->name('links.export-submitters');
+            Route::get('/admin/links/export', [LinkController::class, 'export'])->middleware(['superadmin', 'permission:links.view', 'throttle:10,1'])->name('links.export');
+            Route::get('/admin/links/export-submitters', [LinkController::class, 'exportSubmitters'])->middleware(['superadmin', 'permission:links.view', 'throttle:10,1'])->name('links.export-submitters');
             Route::get('/admin/links/create', [LinkController::class, 'create'])->middleware('permission:links.create')->name('links.create');
             Route::post('/admin/links', [LinkController::class, 'store'])->middleware(['permission:links.create', 'throttle:3,10'])->name('links.store');
             Route::get('/admin/links/{resourceLink}/edit', [LinkController::class, 'edit'])->middleware('permission:links.update')->name('links.edit');

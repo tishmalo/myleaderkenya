@@ -35,9 +35,9 @@ class CandidateTransferService
         private CandidateTransferRunRepositoryInterface $runs
     ) {}
 
-    public function recentRuns(int $limit = 10): Collection
+    public function recentRuns(int $limit = 10, bool $includeExports = true): Collection
     {
-        return $this->runs->recent($limit);
+        return $this->runs->recent($limit, $includeExports);
     }
 
     public function queueImport(UploadedFile $file, int $requestedBy): CandidateTransferRun

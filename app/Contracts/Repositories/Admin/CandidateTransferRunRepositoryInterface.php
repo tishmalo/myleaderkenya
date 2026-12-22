@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 
 interface CandidateTransferRunRepositoryInterface
 {
-    public function recent(int $limit = 10): Collection;
+    public function recent(int $limit = 10, bool $includeExports = true): Collection;
 
     public function create(array $data): CandidateTransferRun;
 }

@@ -65,7 +65,7 @@ class CandidateController extends Controller
             'duplicateKeys' => array_flip($this->duplicates->duplicateKeysAmong($candidates->items())),
             'duplicateGroupCount' => $this->duplicates->groupCount(),
             'locationOptions' => $this->candidateService->locationFilterOptions($request->filters()),
-            'transferRuns' => $this->candidateTransferService->recentRuns(),
+            'transferRuns' => $this->candidateTransferService->recentRuns(10, (bool) $request->user()?->isSuperAdmin()),
         ]);
     }
 
@@ -486,8 +486,10 @@ class CandidateController extends Controller
         );
     }
 
-    public function transferStatus(CandidateTransferRun $run): JsonResponse
+    public function transferStatus(Request $request, CandidateTransferRun $run): JsonResponse
     {
+        abort_if($run->type === 'export' && ! $request->user()?->isSuperAdmin(), 403);
+
         return response()->json($this->candidateTransferService->statusPayload($run));
     }
 

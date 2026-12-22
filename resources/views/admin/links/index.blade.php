@@ -78,14 +78,16 @@
                     &middot; {{ number_format($summary->sum('total')) }} {{ \Illuminate\Support\Str::plural('link', $summary->sum('total')) }}
                 </p>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('links.export-submitters', $filters) }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export-submitters>
-                    <i class="fas fa-file-excel"></i> Download submitter counts (Excel)
-                </a>
-                <a href="{{ route('links.export', $filters) }}" class="bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export>
-                    <i class="fas fa-file-excel"></i> Download {{ number_format($links->total()) }} {{ \Illuminate\Support\Str::plural('link', $links->total()) }} (Excel)
-                </a>
-            </div>
+            @if(auth()->user()?->isSuperAdmin())
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('links.export-submitters', $filters) }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export-submitters>
+                        <i class="fas fa-file-excel"></i> Download submitter counts (Excel)
+                    </a>
+                    <a href="{{ route('links.export', $filters) }}" class="bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-300 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2" data-links-export>
+                        <i class="fas fa-file-excel"></i> Download {{ number_format($links->total()) }} {{ \Illuminate\Support\Str::plural('link', $links->total()) }} (Excel)
+                    </a>
+                </div>
+            @endif
         </div>
         @if($summary->isEmpty())
             <p class="px-6 py-6 text-sm text-zinc-500">No links were submitted for these filters.</p>
@@ -123,7 +125,12 @@
                 </table>
             </div>
             @if($summary->count() > $summaryShown)
-                <p class="px-6 py-3 text-xs text-zinc-500 border-t border-zinc-800">Showing the top {{ $summaryShown }} of {{ number_format($summary->count()) }} submitters. The download has all of them.</p>
+                <p class="px-6 py-3 text-xs text-zinc-500 border-t border-zinc-800">
+                    Showing the top {{ $summaryShown }} of {{ number_format($summary->count()) }} submitters.
+                    @if(auth()->user()?->isSuperAdmin())
+                        The download has all of them.
+                    @endif
+                </p>
             @endif
         @endif
     </section>

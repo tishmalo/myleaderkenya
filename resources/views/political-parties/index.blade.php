@@ -7,9 +7,11 @@
     <div class="flex justify-between items-center mb-8">
         <h1 class="text-3xl font-semibold flex items-center gap-3 text-white"><i class="fas fa-landmark text-emerald-500"></i> Political Parties</h1>
         <div class="flex items-center gap-3">
-            <a href="{{ route('political-parties.export', request()->query()) }}" class="bg-zinc-700 hover:bg-zinc-600 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
-                <i class="fas fa-file-csv"></i> Export CSV
-            </a>
+            @if(auth()->user()?->isSuperAdmin())
+                <a href="{{ route('political-parties.export', request()->query()) }}" class="bg-zinc-700 hover:bg-zinc-600 px-5 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </a>
+            @endif
             <a href="{{ route('political-parties.create') }}" class="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-2xl text-sm font-medium flex items-center gap-2">
                 <i class="fas fa-plus"></i> New Political Party
             </a>

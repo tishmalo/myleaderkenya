@@ -8,9 +8,10 @@ use Illuminate\Support\Collection;
 
 class CandidateTransferRunRepository implements CandidateTransferRunRepositoryInterface
 {
-    public function recent(int $limit = 10): Collection
+    public function recent(int $limit = 10, bool $includeExports = true): Collection
     {
         return CandidateTransferRun::query()
+            ->when(! $includeExports, fn ($query) => $query->where('type', '!=', 'export'))
             ->with('requester:id,name')
             ->latest()
             ->limit($limit)
